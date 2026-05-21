@@ -6,6 +6,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
 import { Chat } from "stream-chat-react";
 import { StreamChat } from "stream-chat";
+import type { CallRingEvent } from "@stream-io/video-client";
 import {
   StreamVideo,
   StreamVideoClient,
@@ -118,11 +119,12 @@ export function StreamProviders({ children }: StreamProvidersProps) {
             }),
         });
 
-        video.on("call.ring", (event) => {
+        video.on("call.ring", (event: CallRingEvent) => {
           const callId = event.call_cid?.split(":")[1];
           if (!callId) return;
           const custom = event.call?.custom as { callMode?: string } | undefined;
-          const mode = custom?.callMode === "audio" ? "audio" : "video";
+          const isAudio = custom?.callMode === "audio" || event.video === false;
+          const mode = isAudio ? "audio" : "video";
           router.push(
             `/messages/call/${callId}?caller=false&mode=${mode}`,
           );

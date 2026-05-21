@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
@@ -28,9 +28,8 @@ import {
   getRemoteChatMember,
   resolveCallId,
 } from "@/lib/call-display";
+import { resolveCallMode, type CallMode } from "@/lib/call-mode";
 import { upsertStreamUser } from "@/lib/stream";
-
-export type CallMode = "video" | "audio";
 
 type BroadcastCallScreenProps = {
   rawCallId: string;
@@ -52,8 +51,6 @@ export function BroadcastCallScreen({
   const [call, setCall] = useState<Call | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [effectiveCallMode, setEffectiveCallMode] =
-    useState<CallMode>(callMode);
   const [remotePeer, setRemotePeer] = useState<{
     name: string;
     image?: string;
@@ -94,8 +91,9 @@ export function BroadcastCallScreen({
           ),
         );
 
+        // Fresh instance for outgoing calls — avoids reusing a prior voice session.
         let streamCall = videoClient.call("default", callId, {
-          reuseInstance: true,
+          reuseInstance: !isCaller,
         });
 
         if (!isCaller && !streamCall.ringing) {
@@ -130,13 +128,7 @@ export function BroadcastCallScreen({
           await streamCall.microphone.enable();
         } else {
           if (!streamCall.ringing) {
-            await streamCall.get({ ring: true });
-          }
-          const custom = streamCall.state?.custom as
-            | { callMode?: string }
-            | undefined;
-          if (custom?.callMode === "audio" && !cancelled) {
-            setEffectiveCallMode("audio");
+            await streamCall.get({ ring: true, video: callMode === "video" });
           }
         }
 
@@ -206,7 +198,7 @@ export function BroadcastCallScreen({
       <StreamCall call={call}>
         <CallUI
           isCaller={isCaller}
-          callMode={effectiveCallMode}
+          urlCallMode={callMode}
           remotePeer={remotePeer}
           onExit={() => router.back()}
         />
@@ -237,18 +229,23 @@ function CallShell({ children }: { children: React.ReactNode }) {
 
 function CallUI({
   isCaller,
-  callMode,
+  urlCallMode,
   remotePeer,
   onExit,
 }: {
   isCaller: boolean;
-  callMode: CallMode;
+  urlCallMode: CallMode;
   remotePeer: { name: string; image?: string };
   onExit: () => void;
 }) {
   const call = useCall();
   const { useCallCallingState } = useCallStateHooks();
   const callingState = useCallCallingState();
+
+  const callMode = useMemo(
+    () => resolveCallMode(call, { urlMode: urlCallMode, isCaller }),
+    [call, urlCallMode, isCaller, call?.state.custom],
+  );
   const isVideoCall = callMode === "video";
 
   const isRinging =
@@ -283,6 +280,23 @@ function CallUI({
 
     return call.on("call.accepted", onAccepted);
   }, [call, isCaller, isVideoCall]);
+
+  useEffect(() => {
+    if (!call || callingState !== CallingState.JOINED) return;
+
+    void (async () => {
+      try {
+        await call.microphone.enable();
+        if (isVideoCall) {
+          await call.camera.enable();
+        } else {
+          await call.camera.disable();
+        }
+      } catch (e) {
+        console.error("Failed to enable call media:", e);
+      }
+    })();
+  }, [call, callingState, isVideoCall]);
 
   useEffect(() => {
     if (callingState === CallingState.LEFT) {
@@ -339,10 +353,13 @@ function CallUI({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-black">
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1 [&_.str-video__speaker-layout]:h-full">
         <SpeakerLayout />
       </div>
       <div className="border-t border-white/10 bg-[#0b0b0f] px-6 py-6">
+        <p className="mb-4 text-center text-xs font-medium text-white/50">
+          Video call · {remotePeer.name}
+        </p>
         <BroadcastActiveCallControls showCamera onHangup={hangup} />
       </div>
     </div>
