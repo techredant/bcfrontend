@@ -25,7 +25,7 @@ export async function startDirectChat(
   });
 
   try {
-    await client.queryUsers({ filter: { id: { $in: [targetId] } } });
+    await client.queryUsers({ id: { $in: [targetId] } });
   } catch {
     /* non-fatal */
   }
