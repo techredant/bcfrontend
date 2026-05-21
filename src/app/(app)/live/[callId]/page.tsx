@@ -1,6 +1,7 @@
 "use client";
 
 import { use } from "react";
+import { useSearchParams } from "next/navigation";
 import { LiveViewer } from "@/components/live/live-viewer";
 
 export default function LiveCallPage({
@@ -9,5 +10,8 @@ export default function LiveCallPage({
   params: Promise<{ callId: string }>;
 }) {
   const { callId } = use(params);
-  return <LiveViewer callId={callId} />;
+  const searchParams = useSearchParams();
+  const isHost = searchParams.get("host") === "true";
+
+  return <LiveViewer callId={callId} isHost={isHost} />;
 }

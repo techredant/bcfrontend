@@ -39,7 +39,7 @@ export function AudioRooms() {
         custom: { title: "New Space", callMode: "audio" },
       },
     });
-    window.location.href = `/spaces/${call.id}`;
+    window.location.href = `/spaces/${call.id}?host=true`;
   };
 
   return (

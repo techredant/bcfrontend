@@ -123,7 +123,9 @@ export function StreamProviders({ children }: StreamProvidersProps) {
           if (!callId) return;
           const custom = event.call?.custom as { callMode?: string } | undefined;
           const mode = custom?.callMode === "audio" ? "audio" : "video";
-          router.push(`/messages/call/${callId}?mode=${mode}`);
+          router.push(
+            `/messages/call/${callId}?caller=false&mode=${mode}`,
+          );
         });
 
         if (!cancelled) {

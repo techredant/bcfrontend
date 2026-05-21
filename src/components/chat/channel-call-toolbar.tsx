@@ -1,0 +1,112 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useChatContext } from "stream-chat-react";
+import { ArrowLeft, Phone, User, Video } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { displayNameFromChatUser, getRemoteChatMember } from "@/lib/call-display";
+import { cn } from "@/lib/utils";
+
+export function ChannelCallToolbar({ channelId }: { channelId: string }) {
+  const { client } = useChatContext();
+  const router = useRouter();
+  const [displayName, setDisplayName] = useState("Chat");
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
+  const [otherUserId, setOtherUserId] = useState<string | undefined>();
+  const isAiChannel = channelId.startsWith("ai-assistant-");
+
+  useEffect(() => {
+    if (!client || !channelId) return;
+
+    const channel = client.channel("messaging", channelId);
+    void channel.watch().then(() => {
+      if (channelId.startsWith("ai-assistant-")) {
+        setDisplayName("AI Assistant");
+        setAvatarUrl(undefined);
+        setOtherUserId(undefined);
+        return;
+      }
+
+      const myId = client.userID!;
+      const remote = getRemoteChatMember(channel, myId);
+      const otherId = remote?.user?.id || remote?.user_id || "";
+      setOtherUserId(otherId || undefined);
+      setDisplayName(displayNameFromChatUser(remote?.user));
+      setAvatarUrl(remote?.user?.image);
+    });
+  }, [client, channelId]);
+
+  const startCall = (mode: "video" | "audio") => {
+    if (!channelId || isAiChannel) return;
+    router.push(
+      `/messages/call/${channelId}?caller=true&mode=${mode}`,
+    );
+  };
+
+  return (
+    <div className="flex items-center gap-2 border-b border-border px-2 py-2">
+      <Link href="/messages">
+        <Button variant="ghost" size="icon" aria-label="Back">
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+      </Link>
+
+      <button
+        type="button"
+        className="flex min-w-0 flex-1 items-center gap-2 text-left"
+        onClick={() => {
+          if (otherUserId) router.push(`/profile/${otherUserId}`);
+        }}
+      >
+        {avatarUrl ? (
+          <Image
+            src={avatarUrl}
+            alt=""
+            width={36}
+            height={36}
+            className="h-9 w-9 shrink-0 rounded-full object-cover"
+            unoptimized
+          />
+        ) : (
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
+            <User className="h-4 w-4 text-muted-foreground" />
+          </div>
+        )}
+        <span className="truncate font-semibold">{displayName}</span>
+      </button>
+
+      {!isAiChannel ? (
+        <div
+          className={cn(
+            "flex items-center rounded-full border border-border bg-muted/40",
+          )}
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 rounded-full"
+            aria-label="Video call"
+            onClick={() => startCall("video")}
+          >
+            <Video className="h-[18px] w-[18px]" />
+          </Button>
+          <div className="h-5 w-px bg-border" />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 rounded-full"
+            aria-label="Voice call"
+            onClick={() => startCall("audio")}
+          >
+            <Phone className="h-[18px] w-[18px]" />
+          </Button>
+        </div>
+      ) : null}
+    </div>
+  );
+}

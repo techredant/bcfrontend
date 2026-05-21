@@ -60,7 +60,7 @@ export function LiveDashboard() {
     const call = client.call("livestream", `live-${userId}-${Date.now()}`);
     await call.getOrCreate();
     await call.join({ create: true });
-    window.location.href = `/live/${call.id}`;
+    window.location.href = `/live/${call.id}?host=true`;
   };
 
   return (

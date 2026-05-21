@@ -1,6 +1,7 @@
 "use client";
 
 import { use } from "react";
+import { useSearchParams } from "next/navigation";
 import { SpaceRoom } from "@/components/spaces/space-room";
 
 export default function SpaceRoomPage({
@@ -9,5 +10,8 @@ export default function SpaceRoomPage({
   params: Promise<{ roomId: string }>;
 }) {
   const { roomId } = use(params);
-  return <SpaceRoom roomId={roomId} />;
+  const searchParams = useSearchParams();
+  const isHost = searchParams.get("host") === "true";
+
+  return <SpaceRoom roomId={roomId} isHost={isHost} />;
 }

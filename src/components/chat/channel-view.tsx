@@ -4,12 +4,12 @@ import { useEffect } from "react";
 import { useChatContext } from "stream-chat-react";
 import {
   Channel,
-  ChannelHeader,
   MessageComposer,
   MessageList,
   Thread,
   Window,
 } from "stream-chat-react";
+import { ChannelCallToolbar } from "@/components/chat/channel-call-toolbar";
 import { useUiStore } from "@/stores/uiStore";
 
 export function ChannelView({ channelId }: { channelId: string }) {
@@ -29,13 +29,15 @@ export function ChannelView({ channelId }: { channelId: string }) {
   }, [client, channelId, setActiveChannel, setActiveChatChannelId]);
 
   return (
-    <Channel>
-      <Window>
-        <ChannelHeader />
-        <MessageList />
-        <MessageComposer />
-      </Window>
-      <Thread />
-    </Channel>
+    <div className="flex h-full flex-col">
+      <ChannelCallToolbar channelId={channelId} />
+      <Channel>
+        <Window>
+          <MessageList />
+          <MessageComposer />
+        </Window>
+        <Thread />
+      </Channel>
+    </div>
   );
 }
