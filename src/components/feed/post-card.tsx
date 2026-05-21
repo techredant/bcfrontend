@@ -22,7 +22,10 @@ import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { getPostBody } from "@/components/feed/post-body";
 import { LikeBubbles } from "@/components/feed/like-bubbles";
 import { CommentModal } from "@/components/feed/comment-modal";
+import { MediaViewerModal } from "@/components/feed/media-viewer-modal";
+import { PostMediaTile } from "@/components/feed/post-media-tile";
 import { PostOptionsMenu } from "@/components/feed/post-options-menu";
+import { resolveMediaUrl } from "@/lib/media-utils";
 import type { Post } from "@/types/post";
 import { useFeedStore } from "@/stores/feedStore";
 import { motion } from "framer-motion";
@@ -56,7 +59,7 @@ function ActionItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-2 transition-colors hover:bg-muted/40 disabled:opacity-50",
+        "flex shrink-0 items-center justify-center rounded-full px-1.5 py-1 transition-colors hover:bg-muted/40 disabled:opacity-50",
         active && "text-[#E0245E]",
       )}
     >
@@ -76,7 +79,7 @@ function ActionCount({
   return (
     <span
       className={cn(
-        "text-[10px] font-extrabold tabular-nums leading-none",
+        "text-[11px] font-extrabold tabular-nums leading-none",
         className,
       )}
     >
@@ -94,6 +97,8 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
   const [likeBurst, setLikeBurst] = useState(0);
   const [localLikes, setLocalLikes] = useState<string[]>(post.likes ?? []);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const [mediaIndex, setMediaIndex] = useState(0);
   const isHome = variant === "home";
   const body = getPostBody(post);
   const civic = getPoliticalColors(resolvedTheme === "dark");
@@ -232,27 +237,31 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
               post.media.length > 1 && "grid grid-cols-2 gap-1 p-1",
             )}
           >
-            {post.media.slice(0, 4).map((url, i) => (
-              <img
-                key={`${url}-${i}`}
-                src={url}
-                alt=""
-                className={cn(
-                  "max-h-[420px] w-full object-cover",
-                  (post.media?.length ?? 0) > 1 ? "rounded-xl" : "",
-                )}
-              />
-            ))}
+            {post.media.slice(0, 4).map((url, i) => {
+              const src = resolveMediaUrl(url) ?? url;
+              return (
+                <PostMediaTile
+                  key={`${url}-${i}`}
+                  src={src}
+                  rounded={(post.media?.length ?? 0) > 1}
+                  onClick={() => {
+                    setMediaIndex(i);
+                    setMediaOpen(true);
+                  }}
+                />
+              );
+            })}
           </div>
         )}
 
-        <div
-          className="mx-4 mt-3 flex items-end justify-between rounded-full px-1 py-2"
-          style={{ backgroundColor: civic.actionBar }}
-        >
+        <div className="mx-4 mt-2">
+          <div
+            className="inline-flex items-center gap-0.5 rounded-full px-2 py-1"
+            style={{ backgroundColor: civic.actionBar }}
+          >
               <ActionItem onClick={() => setCommentsOpen(true)}>
-                <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <MessageCircle className="h-[17px] w-[17px]" strokeWidth={2} />
+                <div className="flex flex-row items-center gap-0.5 text-muted-foreground">
+                  <MessageCircle className="h-5 w-5" strokeWidth={2} />
                   <ActionCount count={post.commentCount} />
                 </div>
               </ActionItem>
@@ -262,36 +271,36 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
                   toast.message("Recite — use mobile app for full quote flow")
                 }
               >
-                <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <Quote className="h-[17px] w-[17px]" strokeWidth={2} />
+                <div className="flex flex-row items-center gap-0.5 text-muted-foreground">
+                  <Quote className="h-5 w-5" strokeWidth={2} />
                   <ActionCount count={quoteCount} />
                 </div>
               </ActionItem>
 
               <ActionItem onClick={() => void handleRecast()}>
                 <div
-                  className="flex flex-row items-center gap-1"
+                  className="flex flex-row items-center gap-0.5"
                   style={{ color: "var(--muted-foreground)" }}
                 >
-                  <Repeat2 className="h-[17px] w-[17px]" strokeWidth={2} />
+                  <Repeat2 className="h-5 w-5" strokeWidth={2} />
                   <ActionCount count={recastCount} />
                 </div>
               </ActionItem>
 
               <div className="relative overflow-visible">
                 <ActionItem onClick={() => void handleLike()} active={liked}>
-                  <div className="relative flex min-h-[28px] flex-row items-center gap-1">
+                  <div className="relative flex flex-row items-center gap-0.5">
                     <LikeBubbles burstKey={likeBurst} />
                     <motion.span
                       key={liked ? "liked" : "unliked"}
                       initial={{ scale: 1 }}
                       animate={{ scale: liked ? [1, 1.35, 1] : 1 }}
                       transition={{ duration: 0.35, ease: "easeOut" }}
-                      className="relative flex flex-row items-center gap-1"
+                      className="relative flex flex-row items-center gap-0.5"
                     >
                       <Heart
                         className={cn(
-                          "h-[17px] w-[17px]",
+                          "h-5 w-5",
                           liked && "fill-[#E0245E] text-[#E0245E]",
                         )}
                         strokeWidth={2}
@@ -306,11 +315,12 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
               </div>
 
               <ActionItem disabled>
-                <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <Eye className="h-[17px] w-[17px]" strokeWidth={2} />
+                <div className="flex flex-row items-center gap-0.5 text-muted-foreground">
+                  <Eye className="h-5 w-5" strokeWidth={2} />
                   <ActionCount count={post.views} />
                 </div>
               </ActionItem>
+          </div>
         </div>
       </motion.article>
 
@@ -318,6 +328,13 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
         post={post}
         open={commentsOpen}
         onOpenChange={setCommentsOpen}
+      />
+
+      <MediaViewerModal
+        open={mediaOpen}
+        onOpenChange={setMediaOpen}
+        media={post.media ?? []}
+        initialIndex={mediaIndex}
       />
     </>
   );

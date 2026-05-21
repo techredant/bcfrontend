@@ -29,6 +29,7 @@ import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useUiStore } from "@/stores/uiStore";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import { BroadcastLogo } from "@/components/shared/broadcast-logo";
 
 const navItems = [
   { href: "/home", label: "Home", icon: Home },
@@ -63,10 +64,14 @@ export function LeftSidebar() {
         isDark ? "bg-[#0a0a0a]" : "bg-card",
       )}
     >
+      <div className="px-4 pb-2 pt-6">
+        <BroadcastLogo size={36} showLabel />
+      </div>
+
       {/* Profile header — matches mobile drawer */}
       <Link
         href="/profile"
-        className="flex items-center gap-3 px-4 pb-4 pt-12 transition-opacity hover:opacity-90"
+        className="flex items-center gap-3 px-4 pb-4 pt-2 transition-opacity hover:opacity-90"
       >
         <AccountAvatar size="sm" className="shrink-0" />
         <div className="min-w-0 flex-1">

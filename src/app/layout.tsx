@@ -14,9 +14,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Broadcast — Desktop",
+  title: "Broadcast",
   description:
     "Premium social platform for community broadcasting — web & desktop",
+  icons: {
+    icon: [{ url: "/broadcast-icon.png", type: "image/png" }],
+    apple: [{ url: "/broadcast-icon.png", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({
