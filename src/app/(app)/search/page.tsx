@@ -1,0 +1,105 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { useAuth } from "@clerk/nextjs";
+import Link from "next/link";
+import { Search } from "lucide-react";
+import { apiGet } from "@/lib/api";
+import { useUiStore } from "@/stores/uiStore";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import { formatNickHandle } from "@/lib/utils";
+import type { AppUser } from "@/types/user";
+
+export default function SearchPage() {
+  const { getToken } = useAuth();
+  const searchQuery = useUiStore((s) => s.searchQuery);
+  const setSearchQuery = useUiStore((s) => s.setSearchQuery);
+  const [results, setResults] = useState<AppUser[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  const runSearch = useCallback(
+    async (q: string) => {
+      if (!q.trim()) {
+        setResults([]);
+        return;
+      }
+      setLoading(true);
+      try {
+        const token = await getToken();
+        const data = await apiGet<{ users?: AppUser[] } | AppUser[]>(
+          `/api/users/search?q=${encodeURIComponent(q)}`,
+          token,
+        );
+        const list = Array.isArray(data)
+          ? data
+          : (data as { users?: AppUser[] }).users ?? [];
+        setResults(list);
+      } catch (err) {
+        console.error(err);
+        setResults([]);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [getToken],
+  );
+
+  return (
+    <>
+      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
+        <h1 className="px-4 py-3 text-xl font-bold">Search</h1>
+      </header>
+      <div className="p-4">
+        <div className="flex items-center gap-2 rounded-full bg-muted px-4 py-3">
+          <Search className="h-5 w-5 text-muted-foreground" />
+          <input
+            type="search"
+            placeholder="Search people"
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              void runSearch(e.target.value);
+            }}
+            className="w-full bg-transparent outline-none"
+          />
+        </div>
+        {loading && (
+          <p className="mt-4 text-sm text-muted-foreground">Searching…</p>
+        )}
+        <ul className="mt-4 divide-y divide-border">
+          {results.map((u) => {
+            const name =
+              `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() ||
+              u.companyName ||
+              "Member";
+            return (
+              <li key={u.clerkId}>
+                <Link
+                  href={`/profile/${u.clerkId}`}
+                  className="flex items-center gap-3 px-2 py-4 transition-colors hover:bg-accent/40"
+                >
+                  <Avatar>
+                    <AvatarImage src={u.image} />
+                    <AvatarFallback>{name[0]}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1">
+                      <span className="font-bold">{name}</span>
+                      {u.isVerified && <VerifiedBadge size={14} />}
+                    </div>
+                    {u.nickName && (
+                      <p className="text-sm text-muted-foreground">
+                        {formatNickHandle(u.nickName)}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </>
+  );
+}

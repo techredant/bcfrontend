@@ -1,0 +1,175 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useAuth } from "@clerk/nextjs";
+import Link from "next/link";
+import { Settings } from "lucide-react";
+import { apiGet } from "@/lib/api";
+import { API_PUBLIC_URL } from "@/constants/api";
+import { formatNickHandle } from "@/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import { PostCard } from "@/components/feed/post-card";
+import type { AppUser } from "@/types/user";
+import type { Post } from "@/types/post";
+import { Skeleton } from "@/components/ui/skeleton";
+
+type ProfileViewProps = {
+  clerkId: string;
+  isOwnProfile?: boolean;
+};
+
+export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
+  const { getToken, userId: meId } = useAuth();
+  const [user, setUser] = useState<AppUser | null>(null);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [isFollowing, setIsFollowing] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [followLoading, setFollowLoading] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const token = await getToken();
+      const userData = await apiGet<AppUser>(`/api/users/${clerkId}`, token);
+      setUser(userData);
+
+      if (meId && !isOwnProfile) {
+        const myState = await apiGet<{ following?: string[] }>(
+          `/api/users/${meId}/follow-state`,
+          token,
+        );
+        setIsFollowing((myState.following ?? []).includes(clerkId));
+      }
+
+      const feed = await apiGet<Post[]>(`/api/posts/${clerkId}`, token);
+      setPosts(Array.isArray(feed) ? feed : []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [clerkId, getToken, meId, isOwnProfile]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const handleFollow = async () => {
+    if (!meId || isOwnProfile) return;
+    setFollowLoading(true);
+    const action = isFollowing ? "unfollow" : "follow";
+    try {
+      const token = await getToken();
+      await fetch(
+        `${API_PUBLIC_URL}/api/users/${meId}/follow-action/${clerkId}?action=${action}`,
+        {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        },
+      );
+      setIsFollowing(!isFollowing);
+      void load();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setFollowLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="space-y-4 p-4">
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-20 w-full" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <p className="p-8 text-center text-muted-foreground">Profile not found</p>
+    );
+  }
+
+  const name =
+    `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim() ||
+    user.companyName ||
+    "Member";
+
+  return (
+    <>
+      <div className="relative h-48 bg-gradient-to-br from-primary/30 via-violet-900/20 to-background" />
+      <div className="px-4 pb-4">
+        <div className="-mt-16 flex items-end justify-between">
+          <Avatar className="h-32 w-32 border-4 border-background">
+            <AvatarImage src={user.image} />
+            <AvatarFallback className="text-2xl">{name[0]}</AvatarFallback>
+          </Avatar>
+          <div className="flex gap-2">
+            {isOwnProfile ? (
+              <Link href="/settings">
+                <Button variant="outline" size="sm">
+                  <Settings className="h-4 w-4" />
+                  Edit profile
+                </Button>
+              </Link>
+            ) : (
+              <Button
+                variant={isFollowing ? "outline" : "default"}
+                onClick={handleFollow}
+                disabled={followLoading}
+              >
+                {isFollowing ? "Following" : "Follow"}
+              </Button>
+            )}
+          </div>
+        </div>
+        <div className="mt-3">
+          <div className="flex items-center gap-1">
+            <h1 className="text-xl font-bold">{name}</h1>
+            {user.isVerified && <VerifiedBadge />}
+          </div>
+          {user.nickName && (
+            <p className="text-muted-foreground">
+              {formatNickHandle(user.nickName)}
+            </p>
+          )}
+          <div className="mt-3 flex gap-4 text-sm">
+            <span>
+              <strong>{user.following?.length ?? 0}</strong>{" "}
+              <span className="text-muted-foreground">Following</span>
+            </span>
+            <span>
+              <strong>{user.followers?.length ?? 0}</strong>{" "}
+              <span className="text-muted-foreground">Followers</span>
+            </span>
+          </div>
+          {(user.county || user.ward) && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {[user.ward, user.constituency, user.county]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="border-b border-border">
+        <nav className="flex">
+          <button
+            type="button"
+            className="flex-1 border-b-2 border-primary py-4 text-center font-bold"
+          >
+            Posts
+          </button>
+        </nav>
+      </div>
+      {posts.length === 0 ? (
+        <p className="py-12 text-center text-muted-foreground">No posts yet</p>
+      ) : (
+        posts.map((post) => <PostCard key={post._id} post={post} />)
+      )}
+    </>
+  );
+}

@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "stream-chat-react/dist/css/index.css";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f1419;
+  --card: #f7f9f9;
+  --card-foreground: #0f1419;
+  --primary: #1d9bf0;
+  --primary-foreground: #ffffff;
+  --secondary: #eff3f4;
+  --secondary-foreground: #0f1419;
+  --muted: #eff3f4;
+  --muted-foreground: #536471;
+  --accent: #eff3f4;
+  --accent-foreground: #0f1419;
+  --border: #eff3f4;
+  --destructive: #f4212e;
+  --destructive-foreground: #ffffff;
+  --ring: #1d9bf0;
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #e7e9ea;
+  --card: #16181c;
+  --card-foreground: #e7e9ea;
+  --primary: #1d9bf0;
+  --primary-foreground: #ffffff;
+  --secondary: #202327;
+  --secondary-foreground: #e7e9ea;
+  --muted: #202327;
+  --muted-foreground: #71767b;
+  --accent: #202327;
+  --accent-foreground: #e7e9ea;
+  --border: #2f3336;
+  --destructive: #f4212e;
+  --destructive-foreground: #ffffff;
+  --ring: #1d9bf0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Stream Chat theme alignment */
+.str-chat {
+  --str-chat__background-color: var(--background);
+  --str-chat__secondary-background-color: var(--card);
+  --str-chat__primary-color: var(--primary);
+  --str-chat__border-radius-circle: 9999px;
+}
+
+.str-chat__channel-list {
+  background: transparent !important;
+}
+
+.str-chat__main-panel {
+  background: var(--background) !important;
+}
+
+/* Smooth page transitions */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

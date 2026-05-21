@@ -1,0 +1,27 @@
+export type AppUser = {
+  _id?: string;
+  clerkId: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  nickName?: string;
+  image?: string;
+  accountType?: string;
+  companyName?: string;
+  home?: string;
+  county?: string;
+  constituency?: string;
+  ward?: string;
+  isVerified?: boolean;
+  verificationType?: "personal" | "business";
+  role?: "user" | "admin";
+  followers?: string[];
+  following?: string[];
+  createdAt?: string;
+  updatedAt?: string;
+};
+
+export type Level = {
+  type: "home" | "county" | "constituency" | "ward" | string;
+  value: string;
+};
