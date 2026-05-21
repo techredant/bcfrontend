@@ -43,7 +43,9 @@ export function ChatInbox() {
 
   const syncProfilesFromChannels = useCallback(
     (channels: Channel[]) => {
-      const ids = channels.flatMap((ch) => collectOtherMemberIds(ch, userId));
+      const ids = channels.flatMap((ch) =>
+        collectOtherMemberIds(ch, userId ?? undefined),
+      );
       if (ids.length) void ensureProfiles(ids);
       return channels;
     },
