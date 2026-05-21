@@ -49,6 +49,9 @@ export function useAppUser() {
     }
   }, [
     user?.id,
+    user?.imageUrl,
+    user?.firstName,
+    user?.lastName,
     getToken,
     setUserDetails,
     setLoadingUser,

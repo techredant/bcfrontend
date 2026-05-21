@@ -15,7 +15,7 @@ export function isVideoMedia(uri: string): boolean {
 
 export function resolveMediaUrl(uri: string | undefined | null): string | null {
   if (!uri || typeof uri !== "string") return null;
-  let trimmed = uri.trim();
+  const trimmed = uri.trim();
   if (!trimmed) return null;
 
   if (trimmed.startsWith("/")) {

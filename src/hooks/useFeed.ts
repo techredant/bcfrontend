@@ -79,7 +79,7 @@ export function useFeed() {
       resetFeed();
       void fetchPage(1, true);
     }
-  }, [currentLevel?.type, currentLevel?.value]);
+  }, [currentLevel, fetchPage, resetFeed]);
 
   return {
     posts,
