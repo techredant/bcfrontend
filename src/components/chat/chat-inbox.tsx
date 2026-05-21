@@ -1,17 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
-import { ChannelList, ChannelListItem } from "stream-chat-react";
+import { ChannelList } from "stream-chat-react";
 import { useChatContext } from "stream-chat-react";
-import type { ChannelFilters, ChannelSort } from "stream-chat";
+import type { Channel, ChannelFilters, ChannelSort } from "stream-chat";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { startDirectChat } from "@/lib/start-chat";
 import { useChatContacts } from "@/hooks/useChatContacts";
+import { BroadcastChannelListItem } from "@/components/chat/broadcast-channel-list-item";
 import { ChatContactsList } from "@/components/chat/chat-contacts-list";
+import { useChatMemberProfiles } from "@/providers/chat-member-profiles-provider";
 import type { AppUser } from "@/types/user";
+
+function collectOtherMemberIds(channel: Channel, myId?: string) {
+  return Object.values(channel.state.members)
+    .map((m) => m.user_id || m.user?.id)
+    .filter((id): id is string => !!id && id !== myId && id !== "ai-assistant");
+}
 
 const sort: ChannelSort = { last_message_at: -1 };
 
@@ -31,6 +39,16 @@ export function ChatInbox() {
   const [startingId, setStartingId] = useState<string | null>(null);
   const { following, followers, loading, error, refresh, myId } =
     useChatContacts();
+  const { ensureProfiles } = useChatMemberProfiles();
+
+  const syncProfilesFromChannels = useCallback(
+    (channels: Channel[]) => {
+      const ids = channels.flatMap((ch) => collectOtherMemberIds(ch, userId));
+      if (ids.length) void ensureProfiles(ids);
+      return channels;
+    },
+    [ensureProfiles, userId],
+  );
 
   if (!userId || !client) return null;
 
@@ -99,6 +117,7 @@ export function ChatInbox() {
             filters={filters}
             sort={sort}
             options={{ state: true, presence: true, watch: true }}
+            channelRenderFilterFn={syncProfilesFromChannels}
             renderChannels={(channels) => (
               <div className="flex flex-col">
                 {channels.length === 0 ? (
@@ -107,7 +126,7 @@ export function ChatInbox() {
                   </p>
                 ) : (
                   channels.map((channel) => (
-                    <ChannelListItem
+                    <BroadcastChannelListItem
                       key={channel.cid}
                       channel={channel}
                       onSelect={() => {

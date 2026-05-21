@@ -19,6 +19,7 @@ import {
   upsertStreamUser,
 } from "@/lib/stream";
 import { useUserStore } from "@/stores/userStore";
+import { ChatMemberProfilesProvider } from "@/providers/chat-member-profiles-provider";
 import { Button } from "@/components/ui/button";
 import "stream-chat-react/dist/css/index.css";
 import "@stream-io/video-react-sdk/dist/css/styles.css";
@@ -204,7 +205,7 @@ export function StreamProviders({ children }: StreamProvidersProps) {
 
   return (
     <Chat client={chatClient} theme={chatTheme}>
-      {content}
+      <ChatMemberProfilesProvider>{content}</ChatMemberProfilesProvider>
     </Chat>
   );
 }

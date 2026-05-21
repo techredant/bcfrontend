@@ -8,10 +8,18 @@ type Props = {
   src: string;
   className?: string;
   rounded?: boolean;
+  /** Square grid cells (e.g. Media page) */
+  grid?: boolean;
   onClick: () => void;
 };
 
-export function PostMediaTile({ src, className, rounded, onClick }: Props) {
+export function PostMediaTile({
+  src,
+  className,
+  rounded,
+  grid = false,
+  onClick,
+}: Props) {
   const isVideo = isVideoMedia(src);
 
   return (
@@ -34,7 +42,11 @@ export function PostMediaTile({ src, className, rounded, onClick }: Props) {
             loop
             autoPlay
             preload="metadata"
-            className="max-h-[420px] w-full object-cover"
+            className={
+              grid
+                ? "h-full w-full object-cover"
+                : "max-h-[420px] w-full object-cover"
+            }
           />
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/50">
@@ -47,7 +59,11 @@ export function PostMediaTile({ src, className, rounded, onClick }: Props) {
         <img
           src={src}
           alt=""
-          className="max-h-[420px] w-full object-cover transition-opacity hover:opacity-95"
+          className={
+            grid
+              ? "h-full w-full object-cover transition-opacity hover:opacity-95"
+              : "max-h-[420px] w-full object-cover transition-opacity hover:opacity-95"
+          }
         />
       )}
     </button>

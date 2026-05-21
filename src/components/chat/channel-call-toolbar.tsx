@@ -7,15 +7,14 @@ import { useRouter } from "next/navigation";
 import { useChatContext } from "stream-chat-react";
 import { ArrowLeft, Phone, User, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  displayNameFromChatUser,
-  getRemoteChatMember,
-  streamVideoCallId,
-} from "@/lib/call-display";
+import { getRemoteChatMember, streamVideoCallId } from "@/lib/call-display";
+import { resolveChatDisplayName } from "@/lib/stream";
 import { cn } from "@/lib/utils";
+import { useChatMemberProfiles } from "@/providers/chat-member-profiles-provider";
 
 export function ChannelCallToolbar({ channelId }: { channelId: string }) {
   const { client } = useChatContext();
+  const { getProfile, ensureProfiles } = useChatMemberProfiles();
   const router = useRouter();
   const [displayName, setDisplayName] = useState("Chat");
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
@@ -26,7 +25,7 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
     if (!client || !channelId) return;
 
     const channel = client.channel("messaging", channelId);
-    void channel.watch().then(() => {
+    void channel.watch().then(async () => {
       if (channelId.startsWith("ai-assistant-")) {
         setDisplayName("AI Assistant");
         setAvatarUrl(undefined);
@@ -38,10 +37,16 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
       const remote = getRemoteChatMember(channel, myId);
       const otherId = remote?.user?.id || remote?.user_id || "";
       setOtherUserId(otherId || undefined);
-      setDisplayName(displayNameFromChatUser(remote?.user));
-      setAvatarUrl(remote?.user?.image);
+
+      if (otherId) await ensureProfiles([otherId]);
+
+      const profile = getProfile(otherId);
+      setDisplayName(
+        resolveChatDisplayName(otherId, remote?.user?.name, profile),
+      );
+      setAvatarUrl(profile?.image || remote?.user?.image || undefined);
     });
-  }, [client, channelId]);
+  }, [client, channelId, ensureProfiles, getProfile]);
 
   const startCall = (mode: "video" | "audio") => {
     if (!channelId || isAiChannel) return;

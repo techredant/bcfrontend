@@ -44,6 +44,23 @@ export function buildStreamDisplayName(target: StreamChatTarget): string {
   return "Member";
 }
 
+export function looksLikeClerkId(value?: string | null): boolean {
+  return !!value && /^user_[a-zA-Z0-9]+$/.test(value);
+}
+
+/** Prefer DB profile; never show raw clerk ids in the UI. */
+export function resolveChatDisplayName(
+  userId: string | undefined,
+  streamName: string | undefined,
+  profile?: ChatMemberProfile | null,
+): string {
+  if (userId === "ai-assistant") return "AI Assistant";
+  if (profile?.name?.trim()) return profile.name.trim();
+  const name = streamName?.trim();
+  if (name && name !== userId && !looksLikeClerkId(name)) return name;
+  return "Member";
+}
+
 export async function upsertStreamUser(params: {
   userId: string;
   name: string;
