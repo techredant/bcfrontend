@@ -56,7 +56,7 @@ function ActionItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 transition-colors disabled:opacity-50",
+        "flex min-w-[52px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-2 transition-colors hover:bg-muted/40 disabled:opacity-50",
         active && "text-[#E0245E]",
       )}
     >
@@ -173,26 +173,16 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
   return (
     <>
       <motion.article
-        layout
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.18 }}
         className={cn(
-          "px-3 py-4 transition-colors",
-          isHome
-            ? "mx-1 rounded-2xl border border-transparent hover:border-border/60 hover:bg-muted/30"
-            : "border-b border-border hover:bg-accent/20",
+          "relative isolate py-3 transition-colors",
+          isHome ? "hover:bg-muted/30" : "hover:bg-accent/20",
         )}
-        style={
-          isHome
-            ? {
-                backgroundColor: civic.cardBg,
-                borderColor: civic.cardBorder,
-              }
-            : undefined
-        }
+        style={isHome ? { backgroundColor: civic.cardBg } : undefined}
       >
-        <div className="flex gap-3">
+        <div className="flex items-center gap-2 px-4">
           <Link
             href={profileId ? `/profile/${profileId}` : "#"}
             className="shrink-0"
@@ -203,65 +193,63 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
             </Avatar>
           </Link>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex items-start justify-between gap-2">
-              <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-0">
-                <Link
-                  href={profileId ? `/profile/${profileId}` : "#"}
-                  className="truncate font-bold hover:opacity-80"
-                >
-                  {authorName(post)}
-                </Link>
-                {post.user?.isVerified && <VerifiedBadge size={15} />}
-                {post.user?.nickName && (
-                  <span className="truncate text-[15px] text-muted-foreground">
-                    {formatNickHandle(post.user.nickName)}
-                  </span>
-                )}
-                <span className="text-muted-foreground/60">·</span>
-                <time className="shrink-0 text-[15px] text-muted-foreground">
-                  {post.createdAt
-                    ? formatDistanceToNow(new Date(post.createdAt), {
-                        addSuffix: false,
-                      })
-                    : ""}
-                </time>
-              </div>
-              <PostOptionsMenu post={post} isOwner={isOwner} />
-            </div>
-
-            {body && (
-              <p className="mt-1.5 whitespace-pre-wrap text-[15px] leading-[1.45]">
-                {body}
-              </p>
-            )}
-
-            {post.media && post.media.length > 0 && (
-              <div
-                className={cn(
-                  "mt-3 overflow-hidden rounded-2xl bg-muted/30",
-                  post.media.length > 1 && "grid grid-cols-2 gap-1",
-                )}
-              >
-                {post.media.slice(0, 4).map((url, i) => (
-                  <img
-                    key={`${url}-${i}`}
-                    src={url}
-                    alt=""
-                    className="max-h-[420px] w-full object-cover"
-                  />
-                ))}
-              </div>
-            )}
-
-            {/* Civic engagement bar — matches mobile */}
-            <div
-              className="relative z-20 mt-3 flex items-end justify-between overflow-visible rounded-xl border px-1 py-2"
-              style={{
-                backgroundColor: civic.actionBar,
-                borderColor: civic.cardBorder,
-              }}
+          <div className="flex min-w-0 flex-1 items-center gap-x-1 overflow-hidden">
+            <Link
+              href={profileId ? `/profile/${profileId}` : "#"}
+              className="truncate font-bold hover:opacity-80"
             >
+              {authorName(post)}
+            </Link>
+            {post.user?.isVerified && <VerifiedBadge size={15} />}
+            {post.user?.nickName && (
+              <span className="truncate text-[15px] text-muted-foreground">
+                {formatNickHandle(post.user.nickName)}
+              </span>
+            )}
+          </div>
+
+          {post.createdAt && (
+            <time className="shrink-0 text-[13px] text-muted-foreground">
+              {formatDistanceToNow(new Date(post.createdAt), {
+                addSuffix: false,
+              })}
+            </time>
+          )}
+
+          <PostOptionsMenu post={post} isOwner={isOwner} />
+        </div>
+
+        {body && (
+          <p className="mt-2 whitespace-pre-wrap px-4 text-[15px] leading-[1.45]">
+            {body}
+          </p>
+        )}
+
+        {post.media && post.media.length > 0 && (
+          <div
+            className={cn(
+              "mt-2 w-full overflow-hidden rounded-2xl bg-muted/30",
+              post.media.length > 1 && "grid grid-cols-2 gap-1 p-1",
+            )}
+          >
+            {post.media.slice(0, 4).map((url, i) => (
+              <img
+                key={`${url}-${i}`}
+                src={url}
+                alt=""
+                className={cn(
+                  "max-h-[420px] w-full object-cover",
+                  (post.media?.length ?? 0) > 1 ? "rounded-xl" : "",
+                )}
+              />
+            ))}
+          </div>
+        )}
+
+        <div
+          className="mx-4 mt-3 flex items-end justify-between rounded-full px-1 py-2"
+          style={{ backgroundColor: civic.actionBar }}
+        >
               <ActionItem onClick={() => setCommentsOpen(true)}>
                 <div className="flex flex-row items-center gap-1 text-muted-foreground">
                   <MessageCircle className="h-[17px] w-[17px]" strokeWidth={2} />
@@ -290,16 +278,16 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
                 </div>
               </ActionItem>
 
-              <div className="relative z-30">
+              <div className="relative overflow-visible">
                 <ActionItem onClick={() => void handleLike()} active={liked}>
-                  <div className="relative flex flex-row items-center gap-1">
+                  <div className="relative flex min-h-[28px] flex-row items-center gap-1">
                     <LikeBubbles burstKey={likeBurst} />
                     <motion.span
                       key={liked ? "liked" : "unliked"}
                       initial={{ scale: 1 }}
                       animate={{ scale: liked ? [1, 1.35, 1] : 1 }}
                       transition={{ duration: 0.35, ease: "easeOut" }}
-                      className="relative z-10 flex flex-row items-center gap-1"
+                      className="relative flex flex-row items-center gap-1"
                     >
                       <Heart
                         className={cn(
@@ -323,8 +311,6 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
                   <ActionCount count={post.views} />
                 </div>
               </ActionItem>
-            </div>
-          </div>
         </div>
       </motion.article>
 

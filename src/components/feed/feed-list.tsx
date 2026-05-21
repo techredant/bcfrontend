@@ -63,7 +63,7 @@ export function FeedList({ variant = "default" }: FeedListProps) {
   }
 
   return (
-    <div className={cn(isHome && "space-y-0.5 px-1 pb-8")}>
+    <div className={cn(isHome && "pb-8")}>
       {posts.map((post) => (
         <PostCard key={post._id} post={post} variant={variant} />
       ))}

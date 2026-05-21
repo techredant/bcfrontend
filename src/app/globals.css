@@ -97,8 +97,38 @@ body {
   overflow-wrap: anywhere;
 }
 
+.str-chat__list,
+.str-chat__ul {
+  width: 100% !important;
+}
+
+.str-chat__channel-preview-messenger,
+.str-chat__channel-preview {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.str-chat__channel-preview-end,
+.str-chat__channel-preview-messenger--name,
+.str-chat__channel-preview-messenger--last-message {
+  min-width: 0 !important;
+  flex: 1 !important;
+}
+
+.str-chat__message,
+.str-chat__message-simple,
 .str-chat__message-bubble {
-  max-width: min(42rem, 85%) !important;
+  max-width: min(32rem, 78%) !important;
+}
+
+.str-chat__message--me .str-chat__message-bubble,
+.str-chat__message-simple--me .str-chat__message-bubble {
+  max-width: min(32rem, 78%) !important;
+}
+
+.str-chat__message-input,
+.str-chat__message-textarea-container {
+  width: 100% !important;
 }
 
 /* Smooth page transitions */

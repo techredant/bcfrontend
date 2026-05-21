@@ -36,8 +36,8 @@ export function RightPanel() {
         </div>
 
         {currentLevel && (
-          <section className="mb-4 overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="border-b border-border px-4 py-3">
+          <section className="mb-4 overflow-hidden rounded-2xl bg-card">
+            <div className="px-4 py-3">
               <h2 className="text-xl font-bold">Your level</h2>
             </div>
             <div className="px-4 py-3">
@@ -54,8 +54,8 @@ export function RightPanel() {
           </section>
         )}
 
-        <section className="mb-4 overflow-hidden rounded-2xl border border-border bg-card">
-          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <section className="mb-4 overflow-hidden rounded-2xl bg-card">
+          <div className="flex items-center gap-2 px-4 py-3">
             <TrendingUp className="h-5 w-5 text-primary" />
             <h2 className="text-xl font-bold">Trends for you</h2>
           </div>
@@ -83,8 +83,8 @@ export function RightPanel() {
           </Link>
         </section>
 
-        <section className="mb-4 overflow-hidden rounded-2xl border border-border bg-card">
-          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <section className="mb-4 overflow-hidden rounded-2xl bg-card">
+          <div className="flex items-center gap-2 px-4 py-3">
             <Radio className="h-5 w-5 text-red-500" />
             <h2 className="text-xl font-bold">Live now</h2>
           </div>
@@ -100,8 +100,8 @@ export function RightPanel() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-border bg-card">
-          <div className="flex items-center gap-2 border-b border-border px-4 py-3">
+        <section className="overflow-hidden rounded-2xl bg-card">
+          <div className="flex items-center gap-2 px-4 py-3">
             <Users className="h-5 w-5" />
             <h2 className="text-xl font-bold">Who to follow</h2>
           </div>

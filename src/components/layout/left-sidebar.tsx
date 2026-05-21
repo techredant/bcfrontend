@@ -20,7 +20,11 @@ import {
 } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  accountDisplayName,
+  accountNickname,
+} from "@/lib/account-display";
+import { AccountAvatar } from "@/components/shared/account-avatar";
 import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useUiStore } from "@/stores/uiStore";
@@ -49,36 +53,27 @@ export function LeftSidebar() {
   const isAdmin = userDetails?.role === "admin";
   const isDark = resolvedTheme === "dark";
 
-  const displayName =
-    `${userDetails?.firstName ?? ""} ${userDetails?.lastName ?? ""} ${userDetails?.companyName ?? ""}`.trim() ||
-    userDetails?.nickName ||
-    "Account";
-
-  const handle = userDetails?.nickName?.replace(/^@/, "") ?? "member";
+  const displayName = accountDisplayName(userDetails, user);
+  const handle = accountNickname(userDetails, user);
 
   return (
     <aside
       className={cn(
-        "sticky top-0 flex h-screen w-[260px] shrink-0 flex-col border-r border-border",
+        "sticky top-0 flex h-screen w-[260px] shrink-0 flex-col",
         isDark ? "bg-[#0a0a0a]" : "bg-card",
       )}
     >
       {/* Profile header — matches mobile drawer */}
       <Link
         href="/profile"
-        className="flex items-center gap-3 border-b border-border px-4 pb-4 pt-12 transition-opacity hover:opacity-90"
+        className="flex items-center gap-3 px-4 pb-4 pt-12 transition-opacity hover:opacity-90"
       >
-        <Avatar className="h-10 w-10 shrink-0">
-          <AvatarImage src={userDetails?.image ?? user?.imageUrl} />
-          <AvatarFallback>
-            {displayName.slice(0, 1).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
+        <AccountAvatar size="sm" className="shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-semibold leading-tight">
             {displayName}
           </p>
-          <p className="truncate text-xs text-muted-foreground">@{handle}</p>
+          <p className="truncate text-xs text-muted-foreground">{handle}</p>
         </div>
         {userDetails?.isVerified && <VerifiedBadge size={16} />}
         <ChevronRight className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
@@ -144,7 +139,7 @@ export function LeftSidebar() {
       </nav>
 
       {/* Post — plus icon like mobile FAB */}
-      <div className="border-t border-border px-4 py-4">
+      <div className="px-4 py-4">
         <button
           type="button"
           onClick={() => setComposeOpen(true)}

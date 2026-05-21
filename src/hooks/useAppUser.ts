@@ -33,7 +33,12 @@ export function useAppUser() {
     try {
       const token = await getToken();
       const data = await apiGet<AppUser>(`/api/users/${user.id}`, token);
-      setUserDetails(data);
+      setUserDetails({
+        ...data,
+        image: user.imageUrl ?? data.image,
+        firstName: data.firstName ?? user.firstName ?? undefined,
+        lastName: data.lastName ?? user.lastName ?? undefined,
+      });
       if (!currentLevel) {
         setCurrentLevel(deriveInitialLevel(data));
       }
@@ -55,7 +60,15 @@ export function useAppUser() {
     if (isLoaded && user?.id) {
       void refreshUser();
     }
-  }, [isLoaded, user?.id, refreshUser]);
+  }, [isLoaded, user?.id, user?.imageUrl, user?.firstName, user?.lastName, refreshUser]);
+
+  useEffect(() => {
+    const onFocus = () => {
+      if (user?.id) void refreshUser();
+    };
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [user?.id, refreshUser]);
 
   return {
     clerkUser: user,

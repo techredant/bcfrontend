@@ -61,8 +61,8 @@ export function ChatInbox() {
   };
 
   return (
-    <div className="flex h-full w-[240px] shrink-0 flex-col border-r border-border lg:w-[260px]">
-      <div className="flex border-b border-border">
+    <div className="flex h-full w-[min(100%,320px)] shrink-0 flex-col sm:w-[300px] md:w-[340px]">
+      <div className="flex">
         {tabs.map((t) => (
           <button
             key={t.id}

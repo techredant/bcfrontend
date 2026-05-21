@@ -1,16 +1,19 @@
 "use client";
 
-import { useTheme } from "next-themes";
-import { UserButton, useClerk } from "@clerk/nextjs";
-import { Moon, Sun, Monitor, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { UserButton, useClerk, useUser } from "@clerk/nextjs";
+import { ShieldCheck } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
+import { accountDisplayName, accountNickname } from "@/lib/account-display";
+import { AccountAvatar } from "@/components/shared/account-avatar";
+import { AppearancePicker } from "@/components/layout/appearance-picker";
 import { Button } from "@/components/ui/button";
-
 export default function SettingsPage() {
-  const { theme, setTheme } = useTheme();
   const { signOut } = useClerk();
+  const { user: clerkUser } = useUser();
   const userDetails = useUserStore((s) => s.userDetails);
+  const name = accountDisplayName(userDetails, clerkUser);
+  const nickname = accountNickname(userDetails, clerkUser);
 
   return (
     <>
@@ -22,17 +25,27 @@ export default function SettingsPage() {
           <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
             Account
           </h2>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <UserButton />
-              <div>
-                <p className="font-semibold">
-                  {userDetails?.firstName} {userDetails?.lastName}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {userDetails?.email}
-                </p>
-              </div>
+          <div className="flex items-center gap-4">
+            <AccountAvatar size="lg" />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">{name}</p>
+              <p className="text-sm text-muted-foreground">{nickname}</p>
+              <Link
+                href="/profile"
+                className="mt-1 inline-block text-sm font-medium text-primary hover:underline"
+              >
+                View profile
+              </Link>
+            </div>
+            <div className="shrink-0">
+              <UserButton
+                appearance={{
+                  elements: { avatarBox: "h-10 w-10" },
+                }}
+              />
+              <p className="mt-1 max-w-[72px] text-center text-[10px] text-muted-foreground">
+                Edit photo
+              </p>
             </div>
           </div>
         </section>
@@ -41,24 +54,7 @@ export default function SettingsPage() {
           <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
             Appearance
           </h2>
-          <div className="flex gap-2">
-            {[
-              { id: "light", icon: Sun, label: "Light" },
-              { id: "dark", icon: Moon, label: "Dark" },
-              { id: "system", icon: Monitor, label: "System" },
-            ].map(({ id, icon: Icon, label }) => (
-              <Button
-                key={id}
-                variant={theme === id ? "default" : "outline"}
-                size="sm"
-                onClick={() => setTheme(id)}
-                className="gap-1.5"
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </Button>
-            ))}
-          </div>
+          <AppearancePicker />
         </section>
 
         <section className="p-4">

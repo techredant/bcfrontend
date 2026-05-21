@@ -15,7 +15,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <LeftSidebar />
       <main
         className={cn(
-          "min-h-screen w-full min-w-0 flex-1 shadow-[inset_0_0_0_1px] shadow-border/40",
+          "min-h-screen w-full min-w-0 flex-1",
           isChatRoute ? "max-w-[960px]" : "max-w-[600px]",
         )}
       >

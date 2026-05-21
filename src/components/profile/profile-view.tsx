@@ -14,6 +14,7 @@ import { PostCard } from "@/components/feed/post-card";
 import type { AppUser } from "@/types/user";
 import type { Post } from "@/types/post";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useUserStore } from "@/stores/userStore";
 
 type ProfileViewProps = {
   clerkId: string;
@@ -22,6 +23,7 @@ type ProfileViewProps = {
 
 export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const { getToken, userId: meId } = useAuth();
+  const setUserDetails = useUserStore((s) => s.setUserDetails);
   const [user, setUser] = useState<AppUser | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
   const [isFollowing, setIsFollowing] = useState(false);
@@ -34,6 +36,9 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
       const token = await getToken();
       const userData = await apiGet<AppUser>(`/api/users/${clerkId}`, token);
       setUser(userData);
+      if (isOwnProfile) {
+        setUserDetails(userData);
+      }
 
       if (meId && !isOwnProfile) {
         const myState = await apiGet<{ following?: string[] }>(
@@ -50,7 +55,7 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
     } finally {
       setLoading(false);
     }
-  }, [clerkId, getToken, meId, isOwnProfile]);
+  }, [clerkId, getToken, meId, isOwnProfile, setUserDetails]);
 
   useEffect(() => {
     void load();
