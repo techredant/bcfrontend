@@ -80,6 +80,25 @@ body {
 
 .str-chat__main-panel {
   background: var(--background) !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.str-chat__channel,
+.str-chat__container,
+.str-chat__window {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.str-chat__message-text-inner,
+.str-chat__message-text {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.str-chat__message-bubble {
+  max-width: min(42rem, 85%) !important;
 }
 
 /* Smooth page transitions */

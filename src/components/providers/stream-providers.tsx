@@ -12,6 +12,7 @@ import {
   StreamVideoClient,
 } from "@stream-io/video-react-sdk";
 import { STREAM_API_KEY } from "@/constants/api";
+import { callModeFromRingEvent } from "@/lib/call-mode";
 import {
   buildStreamDisplayName,
   fetchStreamToken,
@@ -122,11 +123,9 @@ export function StreamProviders({ children }: StreamProvidersProps) {
         video.on("call.ring", (event: CallRingEvent) => {
           const callId = event.call_cid?.split(":")[1];
           if (!callId) return;
-          const custom = event.call?.custom as { callMode?: string } | undefined;
-          const isAudio = custom?.callMode === "audio" || event.video === false;
-          const mode = isAudio ? "audio" : "video";
+          const mode = callModeFromRingEvent(event);
           router.push(
-            `/messages/call/${callId}?caller=false&mode=${mode}`,
+            `/messages/call/${encodeURIComponent(callId)}?caller=false&mode=${mode}`,
           );
         });
 

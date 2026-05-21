@@ -7,6 +7,7 @@ import {
   useCall,
   useCallStateHooks,
 } from "@stream-io/video-react-sdk";
+import { joinCallWithMedia } from "@/lib/call-media";
 import { cn } from "@/lib/utils";
 
 type ControlProps = {
@@ -37,13 +38,7 @@ export function BroadcastIncomingCallControls({
     if (!call) return;
     setBusy("accept");
     try {
-      if (isVideoCall) {
-        await call.camera.enable();
-      } else {
-        await call.camera.disable();
-      }
-      await call.microphone.enable();
-      await call.join();
+      await joinCallWithMedia(call, isVideoCall);
     } finally {
       setBusy(null);
     }

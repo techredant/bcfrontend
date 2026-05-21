@@ -7,7 +7,11 @@ import { useRouter } from "next/navigation";
 import { useChatContext } from "stream-chat-react";
 import { ArrowLeft, Phone, User, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { displayNameFromChatUser, getRemoteChatMember } from "@/lib/call-display";
+import {
+  displayNameFromChatUser,
+  getRemoteChatMember,
+  streamVideoCallId,
+} from "@/lib/call-display";
 import { cn } from "@/lib/utils";
 
 export function ChannelCallToolbar({ channelId }: { channelId: string }) {
@@ -41,8 +45,9 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
 
   const startCall = (mode: "video" | "audio") => {
     if (!channelId || isAiChannel) return;
+    const callId = streamVideoCallId(channelId);
     router.push(
-      `/messages/call/${channelId}?caller=true&mode=${mode}`,
+      `/messages/call/${encodeURIComponent(callId)}?caller=true&mode=${mode}`,
     );
   };
 

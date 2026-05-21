@@ -31,6 +31,31 @@ export function getRemoteChatMember(channel: Channel, myId: string) {
   );
 }
 
+/** Decode route param / cid fragment to a messaging channel id. */
+export function messagingChannelIdFromRoute(raw: string) {
+  const decoded = decodeURIComponent(raw);
+  const id = decoded.includes(":") ? decoded.split(":").pop()! : decoded;
+  // Video routes use a stripped id; member DMs need the leading `!` for Stream Chat.
+  if (id.startsWith("members-") && !id.startsWith("!")) {
+    return `!${id}`;
+  }
+  return id;
+}
+
+/** @deprecated Use messagingChannelIdFromRoute + streamVideoCallId */
 export function resolveCallId(raw: string) {
-  return raw.includes(":") ? raw.split(":").pop()! : raw;
+  return messagingChannelIdFromRoute(raw);
+}
+
+/**
+ * Stream Video call ids must be URL-safe. Member DM channels use `!members-…`
+ * which breaks coordinator POST paths if passed verbatim.
+ */
+export function streamVideoCallId(channelId: string) {
+  const id = channelId.startsWith("!") ? channelId.slice(1) : channelId;
+  return id.replace(/[^a-zA-Z0-9_-]/g, "_");
+}
+
+export function messagingChannelCid(channelId: string) {
+  return channelId.includes(":") ? channelId : `messaging:${channelId}`;
 }

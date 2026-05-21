@@ -19,6 +19,8 @@ export type Post = {
   likes?: string[];
   recasts?: string[];
   recites?: string[];
+  recastCount?: number;
+  quoteCount?: number;
   views?: number;
   commentCount?: number;
   createdAt?: string;

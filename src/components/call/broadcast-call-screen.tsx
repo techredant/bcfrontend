@@ -26,9 +26,17 @@ import {
   buildCallMemberDisplayNames,
   displayNameFromChatUser,
   getRemoteChatMember,
-  resolveCallId,
+  messagingChannelCid,
+  messagingChannelIdFromRoute,
+  streamVideoCallId,
 } from "@/lib/call-display";
-import { resolveCallMode, type CallMode } from "@/lib/call-mode";
+import {
+  buildOutgoingCallRequest,
+  endStaleCallBeforeOutgoing,
+  resolveCallMode,
+  type CallMode,
+} from "@/lib/call-mode";
+import { joinCallWithMedia } from "@/lib/call-media";
 import { upsertStreamUser } from "@/lib/stream";
 
 type BroadcastCallScreenProps = {
@@ -42,7 +50,8 @@ export function BroadcastCallScreen({
   isCaller,
   callMode,
 }: BroadcastCallScreenProps) {
-  const callId = resolveCallId(rawCallId);
+  const channelId = messagingChannelIdFromRoute(rawCallId);
+  const videoCallId = streamVideoCallId(channelId);
   const videoClient = useStreamVideoClient();
   const { client: chatClient } = useChatContext();
   const { userId } = useAuth();
@@ -57,7 +66,7 @@ export function BroadcastCallScreen({
   }>({ name: "User" });
 
   useEffect(() => {
-    if (!videoClient || !callId || !chatClient?.userID || !userId) return;
+    if (!videoClient || !videoCallId || !chatClient?.userID || !userId) return;
 
     let cancelled = false;
 
@@ -66,7 +75,7 @@ export function BroadcastCallScreen({
       setError(null);
 
       try {
-        const channel = chatClient.channel("messaging", callId);
+        const channel = chatClient.channel("messaging", channelId);
         await channel.watch();
 
         const myId = chatClient.userID!;
@@ -91,14 +100,18 @@ export function BroadcastCallScreen({
           ),
         );
 
+        if (isCaller) {
+          await endStaleCallBeforeOutgoing(videoClient, videoCallId);
+        }
+
         // Fresh instance for outgoing calls — avoids reusing a prior voice session.
-        let streamCall = videoClient.call("default", callId, {
+        let streamCall = videoClient.call("default", videoCallId, {
           reuseInstance: !isCaller,
         });
 
         if (!isCaller && !streamCall.ringing) {
           await new Promise((r) => setTimeout(r, 400));
-          streamCall = videoClient.call("default", callId, {
+          streamCall = videoClient.call("default", videoCallId, {
             reuseInstance: true,
           });
         }
@@ -111,21 +124,14 @@ export function BroadcastCallScreen({
             if (m.user_id) memberIds.add(m.user_id);
           });
 
-          await streamCall.getOrCreate({
-            ring: true,
-            video: isVideoCall,
-            data: {
-              members: Array.from(memberIds).map((user_id) => ({ user_id })),
-              custom: { triggeredBy: myId, callMode },
-            },
-          });
-
-          if (isVideoCall) {
-            await streamCall.camera.enable();
-          } else {
-            await streamCall.camera.disable();
-          }
-          await streamCall.microphone.enable();
+          await streamCall.getOrCreate(
+            buildOutgoingCallRequest(
+              isVideoCall,
+              myId,
+              Array.from(memberIds),
+              messagingChannelCid(channelId),
+            ),
+          );
         } else {
           if (!streamCall.ringing) {
             await streamCall.get({ ring: true, video: callMode === "video" });
@@ -148,7 +154,7 @@ export function BroadcastCallScreen({
     return () => {
       cancelled = true;
     };
-  }, [videoClient, callId, isCaller, callMode, chatClient, userId]);
+  }, [videoClient, videoCallId, channelId, isCaller, callMode, chatClient, userId]);
 
   if (!videoClient) {
     return (
@@ -266,13 +272,7 @@ function CallUI({
       if (call.state.callingState === CallingState.JOINED) return;
 
       try {
-        if (isVideoCall) {
-          await call.camera.enable();
-        } else {
-          await call.camera.disable();
-        }
-        await call.microphone.enable();
-        await call.join();
+        await joinCallWithMedia(call, isVideoCall);
       } catch (e) {
         console.error("Caller join on accept failed:", e);
       }
@@ -286,14 +286,16 @@ function CallUI({
 
     void (async () => {
       try {
-        await call.microphone.enable();
+        const micOn = call.microphone.state.status === "enabled";
+        const camOn = call.camera.state.status === "enabled";
+        if (!micOn) await call.microphone.enable();
         if (isVideoCall) {
-          await call.camera.enable();
-        } else {
+          if (!camOn) await call.camera.enable();
+        } else if (camOn) {
           await call.camera.disable();
         }
       } catch (e) {
-        console.error("Failed to enable call media:", e);
+        console.warn("Post-join media sync failed:", e);
       }
     })();
   }, [call, callingState, isVideoCall]);

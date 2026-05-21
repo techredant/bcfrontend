@@ -45,7 +45,7 @@ export function RightPanel() {
                 {currentLevel.type}
               </p>
               <p className="font-semibold">{currentLevel.value}</p>
-              <Link href="/explore">
+              <Link href="/home">
                 <Button variant="ghost" size="sm" className="mt-2 px-0">
                   Switch level
                 </Button>
@@ -63,7 +63,7 @@ export function RightPanel() {
             {trendingTopics.map((t, i) => (
               <li key={t.tag}>
                 <Link
-                  href={`/explore?trend=${encodeURIComponent(t.tag)}`}
+                  href={`/home?trend=${encodeURIComponent(t.tag)}`}
                   className="block px-4 py-3 transition-colors hover:bg-accent/50"
                 >
                   <p className="text-xs text-muted-foreground">
@@ -76,7 +76,7 @@ export function RightPanel() {
             ))}
           </ul>
           <Link
-            href="/explore"
+            href="/home"
             className="block px-4 py-3 text-sm text-primary hover:bg-accent/50"
           >
             Show more
@@ -108,7 +108,7 @@ export function RightPanel() {
           <p className="px-4 py-3 text-sm text-muted-foreground">
             Discover verified voices in your ward and constituency.
           </p>
-          <Link href="/search">
+          <Link href="/members">
             <Button variant="outline" className="mx-4 mb-4 w-[calc(100%-2rem)]">
               Find people
             </Button>

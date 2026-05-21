@@ -1,0 +1,194 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useAuth } from "@clerk/nextjs";
+import { apiGet } from "@/lib/api";
+import { API_PUBLIC_URL } from "@/constants/api";
+import { formatNickHandle } from "@/lib/utils";
+import { useUserStore } from "@/stores/userStore";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import type { AppUser } from "@/types/user";
+
+type FilterKey = "all" | "following" | "discover";
+
+export default function MembersPage() {
+  const { getToken, userId } = useAuth();
+  const myId = useUserStore((s) => s.userDetails?.clerkId) ?? userId;
+  const [members, setMembers] = useState<AppUser[]>([]);
+  const [following, setFollowing] = useState<string[]>([]);
+  const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState<FilterKey>("all");
+  const [loading, setLoading] = useState(true);
+  const [followBusy, setFollowBusy] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!myId) return;
+    setLoading(true);
+    try {
+      const token = await getToken();
+      const [usersRes, stateRes] = await Promise.all([
+        apiGet<{ users?: AppUser[] }>(`/api/users?clerkId=${myId}`, token),
+        apiGet<{ following?: string[] }>(
+          `/api/users/${myId}/follow-state`,
+          token,
+        ),
+      ]);
+      setMembers(usersRes.users ?? []);
+      setFollowing(stateRes.following ?? []);
+    } catch (err) {
+      console.error(err);
+      setMembers([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [getToken, myId]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return members.filter((m) => {
+      const id = m.clerkId ?? "";
+      const isFollowing = following.includes(id);
+      if (filter === "following" && !isFollowing) return false;
+      if (filter === "discover" && isFollowing) return false;
+      if (!q) return true;
+      const name =
+        `${m.firstName ?? ""} ${m.lastName ?? ""} ${m.nickName ?? ""} ${m.companyName ?? ""}`.toLowerCase();
+      return name.includes(q);
+    });
+  }, [members, following, search, filter]);
+
+  const toggleFollow = async (targetId: string) => {
+    if (!myId) return;
+    setFollowBusy(targetId);
+    const isFollowing = following.includes(targetId);
+    const action = isFollowing ? "unfollow" : "follow";
+    setFollowing((prev) =>
+      isFollowing ? prev.filter((id) => id !== targetId) : [...prev, targetId],
+    );
+    try {
+      const token = await getToken();
+      await fetch(
+        `${API_PUBLIC_URL}/api/users/${myId}/follow-action/${targetId}?action=${action}`,
+        {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        },
+      );
+    } catch (err) {
+      console.error(err);
+      setFollowing((prev) =>
+        isFollowing ? [...prev, targetId] : prev.filter((id) => id !== targetId),
+      );
+    } finally {
+      setFollowBusy(null);
+    }
+  };
+
+  const tabs: { key: FilterKey; label: string }[] = [
+    { key: "all", label: "All" },
+    { key: "following", label: "Following" },
+    { key: "discover", label: "Discover" },
+  ];
+
+  return (
+    <>
+      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
+        <h1 className="px-4 py-3 text-xl font-bold">Members</h1>
+        <p className="px-4 pb-3 text-sm text-muted-foreground">
+          Find and follow people in Broadcast
+        </p>
+      </header>
+
+      <div className="border-b border-border px-4 py-3">
+        <input
+          type="search"
+          placeholder="Search members"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full rounded-full border border-border bg-muted px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-ring"
+        />
+        <div className="mt-3 flex gap-2">
+          {tabs.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setFilter(t.key)}
+              className={`rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
+                filter === t.key
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground hover:bg-accent"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {loading ? (
+        <p className="p-8 text-center text-muted-foreground">Loading members…</p>
+      ) : filtered.length === 0 ? (
+        <p className="p-8 text-center text-muted-foreground">No members found.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {filtered.map((m) => {
+            const id = m.clerkId ?? "";
+            const isMe = id === myId;
+            const isFollowing = following.includes(id);
+            const name =
+              `${m.firstName ?? ""} ${m.lastName ?? ""}`.trim() ||
+              m.companyName ||
+              m.nickName ||
+              "Member";
+
+            return (
+              <li
+                key={id}
+                className="flex items-center gap-3 px-4 py-3"
+              >
+                <Link href={id ? `/profile/${id}` : "#"} className="shrink-0">
+                  <Avatar className="h-11 w-11">
+                    <AvatarImage src={m.image} />
+                    <AvatarFallback>{name[0]?.toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                </Link>
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={id ? `/profile/${id}` : "#"}
+                    className="flex items-center gap-1 font-semibold hover:underline"
+                  >
+                    {name}
+                    {m.isVerified && <VerifiedBadge size={14} />}
+                  </Link>
+                  {m.nickName && (
+                    <p className="text-sm text-muted-foreground">
+                      {formatNickHandle(m.nickName)}
+                    </p>
+                  )}
+                </div>
+                {!isMe && id && (
+                  <Button
+                    size="sm"
+                    variant={isFollowing ? "outline" : "default"}
+                    disabled={followBusy === id}
+                    onClick={() => void toggleFollow(id)}
+                    className="rounded-full font-bold"
+                  >
+                    {isFollowing ? "Following" : "Follow"}
+                  </Button>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}

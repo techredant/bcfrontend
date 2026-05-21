@@ -29,15 +29,17 @@ export function ChannelView({ channelId }: { channelId: string }) {
   }, [client, channelId, setActiveChannel, setActiveChatChannelId]);
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 w-full flex-col">
       <ChannelCallToolbar channelId={channelId} />
-      <Channel>
-        <Window>
-          <MessageList />
-          <MessageComposer />
-        </Window>
-        <Thread />
-      </Channel>
+      <div className="min-h-0 flex-1 [&_.str-chat]:h-full [&_.str-chat__channel]:!flex [&_.str-chat__channel]:!h-full [&_.str-chat__channel]:!min-h-0 [&_.str-chat__channel]:!w-full">
+        <Channel>
+          <Window>
+            <MessageList />
+            <MessageComposer />
+          </Window>
+          <Thread />
+        </Channel>
+      </div>
     </div>
   );
 }

@@ -2,69 +2,89 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
 import {
   Home,
-  Hash,
   Bell,
-  Mail,
+  MessageCircle,
+  Clock,
+  ShoppingCart,
+  Images,
+  Users,
   Radio,
   Mic2,
-  Search,
-  User,
   Settings,
-  PenSquare,
   Shield,
-  Sparkles,
+  Plus,
+  ChevronRight,
 } from "lucide-react";
 import { useUser } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUserStore } from "@/stores/userStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { useUiStore } from "@/stores/uiStore";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 
 const navItems = [
   { href: "/home", label: "Home", icon: Home },
-  { href: "/explore", label: "Explore", icon: Hash },
+  { href: "/messages", label: "Chat", icon: MessageCircle },
+  { href: "/status", label: "Status", icon: Clock },
+  { href: "/market", label: "Market", icon: ShoppingCart },
+  { href: "/members", label: "Members", icon: Users },
+  { href: "/media", label: "Media", icon: Images },
   { href: "/notifications", label: "Notifications", icon: Bell },
-  { href: "/messages", label: "Messages", icon: Mail },
-  { href: "/live", label: "Live", icon: Radio },
-  { href: "/spaces", label: "Spaces", icon: Mic2 },
-  { href: "/search", label: "Search", icon: Search },
-  { href: "/profile", label: "Profile", icon: User },
+  { href: "/live", label: "Live Streams", icon: Radio },
+  { href: "/spaces", label: "Audio Rooms", icon: Mic2 },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function LeftSidebar() {
   const pathname = usePathname();
+  const { resolvedTheme } = useTheme();
   const { user } = useUser();
   const userDetails = useUserStore((s) => s.userDetails);
   const unreadCount = useNotificationStore((s) => s.unreadCount);
   const setComposeOpen = useUiStore((s) => s.setComposeOpen);
   const isAdmin = userDetails?.role === "admin";
+  const isDark = resolvedTheme === "dark";
 
   const displayName =
-    `${userDetails?.firstName ?? ""} ${userDetails?.lastName ?? ""}`.trim() ||
+    `${userDetails?.firstName ?? ""} ${userDetails?.lastName ?? ""} ${userDetails?.companyName ?? ""}`.trim() ||
     userDetails?.nickName ||
     "Account";
 
-  return (
-    <aside className="sticky top-0 flex h-screen w-[275px] shrink-0 flex-col border-r border-border px-3 py-2">
-      <div className="mb-4 flex items-center justify-between px-3 py-3">
-        <Link
-          href="/home"
-          className="flex items-center gap-2 transition-opacity hover:opacity-80"
-        >
-          <Sparkles className="h-8 w-8 text-primary" />
-          <span className="text-xl font-bold tracking-tight">Broadcast</span>
-        </Link>
-        <ThemeToggle />
-      </div>
+  const handle = userDetails?.nickName?.replace(/^@/, "") ?? "member";
 
-      <nav className="flex flex-1 flex-col gap-0.5">
+  return (
+    <aside
+      className={cn(
+        "sticky top-0 flex h-screen w-[260px] shrink-0 flex-col border-r border-border",
+        isDark ? "bg-[#0a0a0a]" : "bg-card",
+      )}
+    >
+      {/* Profile header — matches mobile drawer */}
+      <Link
+        href="/profile"
+        className="flex items-center gap-3 border-b border-border px-4 pb-4 pt-12 transition-opacity hover:opacity-90"
+      >
+        <Avatar className="h-10 w-10 shrink-0">
+          <AvatarImage src={userDetails?.image ?? user?.imageUrl} />
+          <AvatarFallback>
+            {displayName.slice(0, 1).toUpperCase()}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[15px] font-semibold leading-tight">
+            {displayName}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">@{handle}</p>
+        </div>
+        {userDetails?.isVerified && <VerifiedBadge size={16} />}
+        <ChevronRight className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
+      </Link>
+
+      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto py-2">
         {navItems.map(({ href, label, icon: Icon }) => {
           const active =
             pathname === href || pathname.startsWith(`${href}/`);
@@ -75,23 +95,27 @@ export function LeftSidebar() {
               key={href}
               href={href}
               className={cn(
-                "group flex items-center gap-4 rounded-full px-4 py-3 text-[15px] font-medium transition-all duration-200",
+                "flex items-center gap-4 px-4 py-3 text-sm font-bold transition-colors",
                 active
-                  ? "font-bold"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                  ? "text-primary"
+                  : "text-foreground hover:bg-accent/50",
               )}
             >
-              <span className="relative">
+              <span className="relative shrink-0">
                 <Icon
-                  className={cn("h-[26px] w-[26px]", active && "stroke-[2.5]")}
+                  className={cn(
+                    "h-6 w-6",
+                    active ? "text-primary" : "text-foreground",
+                  )}
+                  strokeWidth={active ? 2.5 : 2}
                 />
                 {badge && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                  <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-white">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
               </span>
-              <span>{label}</span>
+              <span className="flex-1">{label}</span>
             </Link>
           );
         })}
@@ -100,45 +124,36 @@ export function LeftSidebar() {
           <Link
             href="/admin"
             className={cn(
-              "group flex items-center gap-4 rounded-full px-4 py-3 text-[15px] font-medium transition-all",
+              "flex items-center gap-4 px-4 py-3 text-sm font-bold transition-colors",
               pathname.startsWith("/admin")
-                ? "font-bold"
-                : "text-muted-foreground hover:bg-accent",
+                ? "text-primary"
+                : "text-foreground hover:bg-accent/50",
             )}
           >
-            <Shield className="h-[26px] w-[26px]" />
+            <Shield
+              className={cn(
+                "h-6 w-6",
+                pathname.startsWith("/admin")
+                  ? "text-primary"
+                  : "text-foreground",
+              )}
+            />
             <span>Admin</span>
           </Link>
         )}
       </nav>
 
-      <Button
-        className="mb-4 mt-2 w-full max-w-[220px] self-center text-base"
-        size="lg"
-        onClick={() => setComposeOpen(true)}
-      >
-        <PenSquare className="h-5 w-5" />
-        Post
-      </Button>
-
-      <Link
-        href="/profile"
-        className="mt-auto flex items-center gap-3 rounded-full p-3 transition-colors hover:bg-accent"
-      >
-        <Avatar className="h-10 w-10">
-          <AvatarImage src={userDetails?.image ?? user?.imageUrl} />
-          <AvatarFallback>
-            {displayName.slice(0, 1).toUpperCase()}
-          </AvatarFallback>
-        </Avatar>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold">{displayName}</p>
-          <p className="truncate text-sm text-muted-foreground">
-            @{userDetails?.nickName?.replace(/^@/, "") ?? "member"}
-          </p>
-        </div>
-        {userDetails?.isVerified && <VerifiedBadge size={18} />}
-      </Link>
+      {/* Post — plus icon like mobile FAB */}
+      <div className="border-t border-border px-4 py-4">
+        <button
+          type="button"
+          onClick={() => setComposeOpen(true)}
+          className="flex w-full items-center justify-center gap-2.5 rounded-full bg-[#1F2937] py-3.5 text-[15px] font-bold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-[0.98]"
+        >
+          <Plus className="h-7 w-7 stroke-[2.5]" />
+          Post
+        </button>
+      </div>
     </aside>
   );
 }

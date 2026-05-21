@@ -1,0 +1,142 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@clerk/nextjs";
+import { ChannelList, ChannelListItem } from "stream-chat-react";
+import { useChatContext } from "stream-chat-react";
+import type { ChannelFilters, ChannelSort } from "stream-chat";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { startDirectChat } from "@/lib/start-chat";
+import { useChatContacts } from "@/hooks/useChatContacts";
+import { ChatContactsList } from "@/components/chat/chat-contacts-list";
+import type { AppUser } from "@/types/user";
+
+const sort: ChannelSort = { last_message_at: -1 };
+
+type InboxTab = "chats" | "following" | "followers";
+
+const tabs: { id: InboxTab; label: string }[] = [
+  { id: "chats", label: "Chats" },
+  { id: "following", label: "Following" },
+  { id: "followers", label: "Followers" },
+];
+
+export function ChatInbox() {
+  const { userId } = useAuth();
+  const { client } = useChatContext();
+  const router = useRouter();
+  const [tab, setTab] = useState<InboxTab>("chats");
+  const [startingId, setStartingId] = useState<string | null>(null);
+  const { following, followers, loading, error, refresh, myId } =
+    useChatContacts();
+
+  if (!userId || !client) return null;
+
+  const filters: ChannelFilters = {
+    type: "messaging",
+    members: { $in: [userId] },
+  };
+
+  const handleStartChat = async (user: AppUser) => {
+    if (!user.clerkId || user.clerkId === myId) return;
+    setStartingId(user.clerkId);
+    try {
+      const channelId = await startDirectChat(client, userId, {
+        clerkId: user.clerkId,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        companyName: user.companyName,
+        nickName: user.nickName,
+        image: user.image,
+      });
+      router.push(`/messages/${channelId}`);
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not open chat. Try again.");
+    } finally {
+      setStartingId(null);
+    }
+  };
+
+  return (
+    <div className="flex h-full w-[240px] shrink-0 flex-col border-r border-border lg:w-[260px]">
+      <div className="flex border-b border-border">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={cn(
+              "flex-1 py-3 text-center text-xs font-bold transition-colors",
+              tab === t.id
+                ? "border-b-2 border-primary text-primary"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {error && tab !== "chats" ? (
+        <div className="px-3 py-2 text-center text-xs text-destructive">
+          {error}
+          <button
+            type="button"
+            className="ml-2 underline"
+            onClick={() => void refresh()}
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
+
+      {tab === "chats" ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <ChannelList
+            filters={filters}
+            sort={sort}
+            options={{ state: true, presence: true, watch: true }}
+            renderChannels={(channels) => (
+              <div className="flex flex-col">
+                {channels.length === 0 ? (
+                  <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+                    No conversations yet. Message someone you follow.
+                  </p>
+                ) : (
+                  channels.map((channel) => (
+                    <ChannelListItem
+                      key={channel.cid}
+                      channel={channel}
+                      onSelect={() => {
+                        if (channel.id) router.push(`/messages/${channel.id}`);
+                      }}
+                    />
+                  ))
+                )}
+              </div>
+            )}
+          />
+        </div>
+      ) : tab === "following" ? (
+        <ChatContactsList
+          users={following}
+          loading={loading}
+          emptyLabel="You're not following anyone yet. Find people under Members."
+          startingId={startingId}
+          onStartChat={(u) => void handleStartChat(u)}
+        />
+      ) : (
+        <ChatContactsList
+          users={followers}
+          loading={loading}
+          emptyLabel="No followers yet."
+          startingId={startingId}
+          onStartChat={(u) => void handleStartChat(u)}
+        />
+      )}
+    </div>
+  );
+}
