@@ -11,6 +11,7 @@ export type PostAuthor = {
 export type Post = {
   _id: string;
   text?: string;
+  caption?: string;
   media?: string[];
   levelType?: string;
   levelValue?: string;

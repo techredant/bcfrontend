@@ -4,7 +4,14 @@ import { useUserStore } from "@/stores/userStore";
 import type { Level } from "@/types/user";
 import { cn } from "@/lib/utils";
 
-export function LevelSwitcher() {
+const LEVEL_LABELS: Record<string, string> = {
+  home: "National",
+  county: "County",
+  constituency: "Constituency",
+  ward: "Ward",
+};
+
+export function LevelSwitcher({ variant = "tabs" }: { variant?: "tabs" | "pills" }) {
   const userDetails = useUserStore((s) => s.userDetails);
   const currentLevel = useUserStore((s) => s.currentLevel);
   const setCurrentLevel = useUserStore((s) => s.setCurrentLevel);
@@ -24,25 +31,67 @@ export function LevelSwitcher() {
 
   if (options.length === 0) return null;
 
+  if (variant === "pills") {
+    return (
+      <div className="flex flex-wrap gap-2 px-4 py-2">
+        {options.map((level) => {
+          const active =
+            currentLevel?.type === level.type &&
+            currentLevel?.value === level.value;
+          return (
+            <button
+              key={`${level.type}-${level.value}`}
+              type="button"
+              onClick={() => setCurrentLevel(level)}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-semibold transition-all",
+                active
+                  ? "bg-primary/15 text-primary"
+                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+              )}
+            >
+              {LEVEL_LABELS[level.type] ?? level.type}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-wrap gap-2 border-b border-border px-4 py-3">
+    <div
+      className="flex overflow-x-auto px-2 scrollbar-none"
+      role="tablist"
+      aria-label="Community level"
+    >
       {options.map((level) => {
         const active =
           currentLevel?.type === level.type &&
           currentLevel?.value === level.value;
+        const label = LEVEL_LABELS[level.type] ?? level.type;
         return (
           <button
             key={`${level.type}-${level.value}`}
             type="button"
+            role="tab"
+            aria-selected={active}
             onClick={() => setCurrentLevel(level)}
             className={cn(
-              "rounded-full px-4 py-1.5 text-sm font-medium capitalize transition-all",
+              "relative shrink-0 px-4 py-3 text-sm font-semibold transition-colors",
               active
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:bg-accent",
+                ? "text-foreground"
+                : "text-muted-foreground hover:text-foreground/80",
             )}
           >
-            {level.type}: {level.value}
+            <span className="block max-w-[140px] truncate">
+              {label}
+            </span>
+            <span className="mt-0.5 block truncate text-[11px] font-normal opacity-70">
+              {level.value}
+            </span>
+            {active && (
+              <span className="absolute bottom-0 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary" />
+            )}
           </button>
         );
       })}
