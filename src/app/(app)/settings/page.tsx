@@ -1,22 +1,36 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { UserButton, useClerk, useUser } from "@clerk/nextjs";
-import { ShieldCheck } from "lucide-react";
+import { useClerk, useUser } from "@clerk/nextjs";
+import { Pencil, ShieldCheck } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
+import { useAppUser } from "@/hooks/useAppUser";
 import { accountDisplayName, accountNickname } from "@/lib/account-display";
+import { ProfileUpdateCountdown } from "@/components/profile/profile-update-countdown";
 import { AccountAvatar } from "@/components/shared/account-avatar";
 import { AppearancePicker } from "@/components/layout/appearance-picker";
+import { EditProfileDialog } from "@/components/profile/edit-profile-dialog";
 import { Button } from "@/components/ui/button";
+
 export default function SettingsPage() {
   const { signOut } = useClerk();
   const { user: clerkUser } = useUser();
   const userDetails = useUserStore((s) => s.userDetails);
+  const { refreshUser } = useAppUser();
+  const [editOpen, setEditOpen] = useState(false);
   const name = accountDisplayName(userDetails, clerkUser);
   const nickname = accountNickname(userDetails, clerkUser);
 
   return (
     <>
+      {userDetails ? (
+        <EditProfileDialog
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          userDetails={userDetails}
+        />
+      ) : null}
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
         <h1 className="px-4 py-3 text-xl font-bold">Settings</h1>
       </header>
@@ -25,27 +39,35 @@ export default function SettingsPage() {
           <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
             Account
           </h2>
+          {userDetails ? (
+            <ProfileUpdateCountdown
+              user={userDetails}
+              onExpired={() => void refreshUser()}
+            />
+          ) : null}
           <div className="flex items-center gap-4">
             <AccountAvatar size="lg" />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">{name}</p>
               <p className="text-sm text-muted-foreground">{nickname}</p>
-              <Link
-                href="/profile"
-                className="mt-1 inline-block text-sm font-medium text-primary hover:underline"
-              >
-                View profile
-              </Link>
-            </div>
-            <div className="shrink-0">
-              <UserButton
-                appearance={{
-                  elements: { avatarBox: "h-10 w-10" },
-                }}
-              />
-              <p className="mt-1 max-w-[72px] text-center text-[10px] text-muted-foreground">
-                Edit photo
-              </p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Link
+                  href="/profile"
+                  className="text-sm font-medium text-primary hover:underline"
+                >
+                  View profile
+                </Link>
+                {userDetails ? (
+                  <button
+                    type="button"
+                    onClick={() => setEditOpen(true)}
+                    className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                    Edit profile
+                  </button>
+                ) : null}
+              </div>
             </div>
           </div>
         </section>

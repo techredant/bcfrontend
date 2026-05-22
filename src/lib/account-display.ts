@@ -10,6 +10,18 @@ type ClerkUserLike = {
   primaryEmailAddress?: { emailAddress?: string } | null;
 } | null;
 
+/** Published profile fields — pending values apply only after the countdown ends. */
+export function getLiveProfileFields(user: AppUser | null | undefined) {
+  if (!user) return null;
+  return {
+    firstName: user.firstName,
+    lastName: user.lastName,
+    companyName: user.companyName,
+    image: user.image,
+    nickName: user.nickName,
+  };
+}
+
 /** Single source for sidebar, settings, and profile chrome. */
 export function accountImage(
   userDetails: AppUser | null | undefined,

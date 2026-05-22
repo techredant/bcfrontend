@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
@@ -13,6 +20,7 @@ import {
 } from "@stream-io/video-react-sdk";
 import { STREAM_API_KEY } from "@/constants/api";
 import { callModeFromRingEvent } from "@/lib/call-mode";
+import { getLiveProfileFields } from "@/lib/account-display";
 import {
   buildStreamDisplayName,
   fetchStreamToken,
@@ -20,21 +28,28 @@ import {
 } from "@/lib/stream";
 import { useUserStore } from "@/stores/userStore";
 import { ChatMemberProfilesProvider } from "@/providers/chat-member-profiles-provider";
-import { Button } from "@/components/ui/button";
-import "stream-chat-react/dist/css/index.css";
-import "@stream-io/video-react-sdk/dist/css/styles.css";
+import { ProfileSyncEffect } from "@/components/providers/profile-sync-effect";
 
 type StreamProvidersProps = {
   children: React.ReactNode;
 };
 
-function StreamLoading({ message }: { message: string }) {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-foreground">
-      <div className="h-10 w-10 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-      <p className="text-center text-sm text-muted-foreground">{message}</p>
-    </div>
-  );
+type StreamStatus = {
+  chatReady: boolean;
+  videoReady: boolean;
+  connecting: boolean;
+  error: string | null;
+};
+
+const StreamStatusContext = createContext<StreamStatus>({
+  chatReady: false,
+  videoReady: false,
+  connecting: false,
+  error: null,
+});
+
+export function useStreamStatus() {
+  return useContext(StreamStatusContext);
 }
 
 export function StreamProviders({ children }: StreamProvidersProps) {
@@ -46,25 +61,23 @@ export function StreamProviders({ children }: StreamProvidersProps) {
     null,
   );
   const [streamError, setStreamError] = useState<string | null>(null);
-  const [skipStream, setSkipStream] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const router = useRouter();
   const userDetailsRef = useRef(userDetails);
   userDetailsRef.current = userDetails;
+  const ringHandlerRef = useRef<(event: CallRingEvent) => void>(() => {});
 
-  const displayName = useMemo(() => {
-    if (!userDetails || !userId) return "Member";
-    return buildStreamDisplayName({
-      clerkId: userId,
-      firstName: userDetails.firstName,
-      lastName: userDetails.lastName,
-      companyName: userDetails.companyName,
-      nickName: userDetails.nickName,
-    });
-  }, [userDetails, userId]);
+  ringHandlerRef.current = (event: CallRingEvent) => {
+    const callId = event.call_cid?.split(":")[1];
+    if (!callId) return;
+    const mode = callModeFromRingEvent(event);
+    router.push(
+      `/messages/call/${encodeURIComponent(callId)}?caller=false&mode=${mode}`,
+    );
+  };
 
   const retryStream = useCallback(() => {
-    setSkipStream(false);
     setStreamError(null);
     setChatClient(null);
     setVideoClient(null);
@@ -78,6 +91,8 @@ export function StreamProviders({ children }: StreamProvidersProps) {
     let video: StreamVideoClient | null = null;
     let cancelled = false;
 
+    setConnecting(true);
+
     void (async () => {
       try {
         if (!STREAM_API_KEY) {
@@ -86,54 +101,66 @@ export function StreamProviders({ children }: StreamProvidersProps) {
         }
 
         const u = userDetailsRef.current;
+        const fields = getLiveProfileFields(u);
+        const displayName = buildStreamDisplayName({
+          clerkId: userId,
+          firstName: fields?.firstName,
+          lastName: fields?.lastName,
+          companyName: fields?.companyName,
+          nickName: fields?.nickName,
+        });
+        const profileImage = fields?.image;
+
         const token = await fetchStreamToken({
           userId,
-          name: buildStreamDisplayName({
-            clerkId: userId,
-            firstName: u?.firstName,
-            lastName: u?.lastName,
-            companyName: u?.companyName,
-            nickName: u?.nickName,
-          }),
-          image: u?.image,
+          name: displayName,
+          image: profileImage,
         });
 
+        if (cancelled) return;
+
         chat = StreamChat.getInstance(STREAM_API_KEY);
+        video = StreamVideoClient.getOrCreateInstance({
+          apiKey: STREAM_API_KEY,
+          user: { id: userId, name: displayName, image: profileImage },
+          tokenProvider: () => {
+            const live = getLiveProfileFields(userDetailsRef.current);
+            return fetchStreamToken({
+              userId,
+              name: buildStreamDisplayName({
+                clerkId: userId,
+                firstName: live?.firstName,
+                lastName: live?.lastName,
+                companyName: live?.companyName,
+                nickName: live?.nickName,
+              }),
+              image: live?.image,
+            });
+          },
+        });
+
+        video.on("call.ring", (event: CallRingEvent) => {
+          ringHandlerRef.current(event);
+        });
+
+        if (!cancelled) {
+          setVideoClient(video);
+        }
+
         await chat.connectUser(
-          { id: userId, name: displayName, image: u?.image },
+          { id: userId, name: displayName, image: profileImage },
           token,
         );
 
         void upsertStreamUser({
           userId,
           name: displayName,
-          image: u?.image,
+          image: profileImage,
         }).catch(() => {});
-
-        video = StreamVideoClient.getOrCreateInstance({
-          apiKey: STREAM_API_KEY,
-          user: { id: userId, name: displayName, image: u?.image },
-          tokenProvider: () =>
-            fetchStreamToken({
-              userId,
-              name: displayName,
-              image: u?.image,
-            }),
-        });
-
-        video.on("call.ring", (event: CallRingEvent) => {
-          const callId = event.call_cid?.split(":")[1];
-          if (!callId) return;
-          const mode = callModeFromRingEvent(event);
-          router.push(
-            `/messages/call/${encodeURIComponent(callId)}?caller=false&mode=${mode}`,
-          );
-        });
 
         if (!cancelled) {
           setStreamError(null);
           setChatClient(chat);
-          setVideoClient(video);
         }
       } catch (err) {
         if (!cancelled) {
@@ -142,70 +169,77 @@ export function StreamProviders({ children }: StreamProvidersProps) {
             err instanceof Error ? err.message : "Failed to connect to Stream",
           );
         }
+      } finally {
+        if (!cancelled) setConnecting(false);
       }
     })();
 
     return () => {
       cancelled = true;
+      setConnecting(false);
       chat?.disconnectUser().catch(() => {});
       video?.disconnectUser().catch(() => {});
       setChatClient(null);
       setVideoClient(null);
     };
-  }, [isLoaded, userId, displayName, router, retryCount]);
+  }, [isLoaded, userId, retryCount]);
 
-  // Don't block forever — after 12s allow feed/settings without Stream
-  useEffect(() => {
-    if (!userId || chatClient || skipStream || streamError) return;
-    const t = setTimeout(() => setSkipStream(true), 12000);
-    return () => clearTimeout(t);
-  }, [userId, chatClient, skipStream, streamError]);
-
-  if (!isLoaded) {
-    return <StreamLoading message="Loading account…" />;
-  }
-
-  if (!userId) {
-    return <>{children}</>;
-  }
-
-  if (streamError && !chatClient) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-6 text-center text-foreground">
-        <p className="text-lg font-semibold">Could not connect to Stream</p>
-        <p className="max-w-md text-sm text-muted-foreground">{streamError}</p>
-        <div className="flex gap-2">
-          <Button onClick={retryStream}>Retry</Button>
-          <Button variant="outline" onClick={() => setSkipStream(true)}>
-            Continue without chat
-          </Button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!chatClient && !skipStream) {
-    return <StreamLoading message="Connecting to Stream (chat & live)…" />;
-  }
-
-  if (!chatClient) {
-    return <>{children}</>;
-  }
+  const status: StreamStatus = {
+    chatReady: Boolean(chatClient),
+    videoReady: Boolean(videoClient),
+    connecting: connecting && !chatClient,
+    error: streamError,
+  };
 
   const chatTheme =
     resolvedTheme === "light"
       ? "str-chat__theme-light"
       : "str-chat__theme-dark";
 
-  const content = videoClient ? (
+  const inner = videoClient ? (
     <StreamVideo client={videoClient}>{children}</StreamVideo>
   ) : (
     children
   );
 
-  return (
+  const wrapped = chatClient ? (
     <Chat client={chatClient} theme={chatTheme}>
-      <ChatMemberProfilesProvider>{content}</ChatMemberProfilesProvider>
+      <ChatMemberProfilesProvider>
+        <ProfileSyncEffect chatClient={chatClient} />
+        {inner}
+      </ChatMemberProfilesProvider>
     </Chat>
+  ) : (
+    <ChatMemberProfilesProvider>
+      <ProfileSyncEffect chatClient={null} />
+      {inner}
+    </ChatMemberProfilesProvider>
+  );
+
+  return (
+    <StreamStatusContext.Provider value={status}>
+      {wrapped}
+      {streamError && !chatClient && userId && isLoaded ? (
+        <div className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-destructive/40 bg-card p-3 text-sm shadow-lg">
+          <p className="font-semibold text-destructive">Stream offline</p>
+          <p className="mt-1 text-muted-foreground">{streamError}</p>
+          <button
+            type="button"
+            className="mt-2 text-xs font-bold text-primary hover:underline"
+            onClick={retryStream}
+          >
+            Retry connection
+          </button>
+        </div>
+      ) : null}
+      {connecting && !chatClient && userId && isLoaded ? (
+        <div
+          className="pointer-events-none fixed bottom-4 left-[316px] z-40 rounded-full bg-card/90 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-md backdrop-blur"
+          aria-live="polite"
+        >
+          Connecting chat…
+        </div>
+      ) : null}
+    </StreamStatusContext.Provider>
   );
 }

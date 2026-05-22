@@ -1,19 +1,17 @@
 "use client";
 
-import { useUser } from "@clerk/nextjs";
 import { ImagePlus } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { accountDisplayName, accountImage } from "@/lib/account-display";
 import { useUiStore } from "@/stores/uiStore";
 import { useUserStore } from "@/stores/userStore";
 
 export function HomeComposeStrip() {
-  const { user } = useUser();
   const userDetails = useUserStore((s) => s.userDetails);
   const setComposeOpen = useUiStore((s) => s.setComposeOpen);
 
-  const name =
-    `${userDetails?.firstName ?? ""} ${userDetails?.lastName ?? ""}`.trim() ||
-    "You";
+  const name = accountDisplayName(userDetails, null) || "You";
+  const avatarSrc = accountImage(userDetails, null);
 
   return (
     <button
@@ -22,7 +20,7 @@ export function HomeComposeStrip() {
       className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-accent/40"
     >
       <Avatar className="h-11 w-11 shrink-0">
-        <AvatarImage src={userDetails?.image ?? user?.imageUrl} />
+        <AvatarImage src={avatarSrc} />
         <AvatarFallback>{name[0]?.toUpperCase()}</AvatarFallback>
       </Avatar>
       <span className="flex-1 rounded-full bg-muted/80 px-4 py-3 text-[15px] text-muted-foreground">

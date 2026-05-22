@@ -81,7 +81,7 @@ export function ChatInbox() {
   };
 
   return (
-    <div className="flex h-full w-[min(100%,320px)] shrink-0 flex-col sm:w-[300px] md:w-[340px]">
+    <div className="flex h-full w-full flex-col">
       <div className="flex">
         {tabs.map((t) => (
           <button

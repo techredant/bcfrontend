@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "stream-chat-react/dist/css/index.css";
+@import "@stream-io/video-react-sdk/dist/css/styles.css";
 
 :root {
   --background: #ffffff;
@@ -102,6 +103,40 @@ body {
   width: 100% !important;
 }
 
+/* Message list only — full width inside the chat column; composer stays default */
+.broadcast-chat-channel .str-chat__message-list-main-panel {
+  width: 100% !important;
+  max-width: 100% !important;
+  align-self: stretch !important;
+  --str-chat__message-list-scroll-max-width: 100% !important;
+}
+
+.broadcast-chat-channel .str-chat__message-list,
+.broadcast-chat-channel .str-chat__virtual-list {
+  width: 100% !important;
+  max-width: 100% !important;
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+}
+
+.broadcast-chat-channel .str-chat__message-list .str-chat__message-list-scroll,
+.broadcast-chat-channel .str-chat__virtual-list .str-chat__message-list-scroll {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+  padding-inline: 8px !important;
+}
+
+.broadcast-chat-channel .str-chat__virtual-list {
+  --str-chat__message-list-scroll-max-width: 100% !important;
+}
+
+.broadcast-chat-channel .str-chat__virtual-list .str-chat__virtual-list-message-wrapper {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+
 .str-chat__channel-preview-messenger,
 .str-chat__channel-preview {
   width: 100% !important;
@@ -115,15 +150,15 @@ body {
   flex: 1 !important;
 }
 
-.str-chat__message,
-.str-chat__message-simple,
-.str-chat__message-bubble {
-  max-width: min(32rem, 78%) !important;
+.broadcast-chat-channel .str-chat__message,
+.broadcast-chat-channel .str-chat__message-simple,
+.broadcast-chat-channel .str-chat__message-bubble {
+  max-width: min(36rem, 88%) !important;
 }
 
-.str-chat__message--me .str-chat__message-bubble,
-.str-chat__message-simple--me .str-chat__message-bubble {
-  max-width: min(32rem, 78%) !important;
+.broadcast-chat-channel .str-chat__message--me .str-chat__message-bubble,
+.broadcast-chat-channel .str-chat__message-simple--me .str-chat__message-bubble {
+  max-width: min(36rem, 88%) !important;
 }
 
 .str-chat__message-input,

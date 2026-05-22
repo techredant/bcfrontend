@@ -31,7 +31,7 @@ export function ChannelView({ channelId }: { channelId: string }) {
   return (
     <div className="flex h-full min-h-0 w-full flex-col">
       <ChannelCallToolbar channelId={channelId} />
-      <div className="min-h-0 flex-1 [&_.str-chat]:h-full [&_.str-chat__channel]:!flex [&_.str-chat__channel]:!h-full [&_.str-chat__channel]:!min-h-0 [&_.str-chat__channel]:!w-full">
+      <div className="broadcast-chat-channel min-h-0 flex-1 [&_.str-chat]:h-full [&_.str-chat__channel]:!flex [&_.str-chat__channel]:!h-full [&_.str-chat__channel]:!min-h-0 [&_.str-chat__channel]:!w-full">
         <Channel>
           <Window>
             <MessageList />

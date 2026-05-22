@@ -59,7 +59,7 @@ function ActionItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full px-1.5 py-1 transition-colors hover:bg-muted/40 disabled:opacity-50",
+        "flex shrink-0 items-center justify-center rounded-full px-2 py-1.5 transition-colors hover:bg-muted/40 disabled:opacity-50",
         active && "text-[#E0245E]",
       )}
     >
@@ -79,7 +79,7 @@ function ActionCount({
   return (
     <span
       className={cn(
-        "text-[11px] font-extrabold tabular-nums leading-none",
+        "text-xs font-extrabold tabular-nums leading-none",
         className,
       )}
     >
@@ -256,12 +256,12 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
 
         <div className="mx-4 mt-2">
           <div
-            className="inline-flex items-center gap-0.5 rounded-full px-2 py-1"
+            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5"
             style={{ backgroundColor: civic.actionBar }}
           >
               <ActionItem onClick={() => setCommentsOpen(true)}>
-                <div className="flex flex-row items-center gap-0.5 text-muted-foreground">
-                  <MessageCircle className="h-5 w-5" strokeWidth={2} />
+                <div className="flex flex-row items-center gap-1 text-muted-foreground">
+                  <MessageCircle className="h-[22px] w-[22px]" strokeWidth={2} />
                   <ActionCount count={post.commentCount} />
                 </div>
               </ActionItem>
@@ -271,36 +271,36 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
                   toast.message("Recite — use mobile app for full quote flow")
                 }
               >
-                <div className="flex flex-row items-center gap-0.5 text-muted-foreground">
-                  <Quote className="h-5 w-5" strokeWidth={2} />
+                <div className="flex flex-row items-center gap-1 text-muted-foreground">
+                  <Quote className="h-[22px] w-[22px]" strokeWidth={2} />
                   <ActionCount count={quoteCount} />
                 </div>
               </ActionItem>
 
               <ActionItem onClick={() => void handleRecast()}>
                 <div
-                  className="flex flex-row items-center gap-0.5"
+                  className="flex flex-row items-center gap-1"
                   style={{ color: "var(--muted-foreground)" }}
                 >
-                  <Repeat2 className="h-5 w-5" strokeWidth={2} />
+                  <Repeat2 className="h-[22px] w-[22px]" strokeWidth={2} />
                   <ActionCount count={recastCount} />
                 </div>
               </ActionItem>
 
               <div className="relative overflow-visible">
                 <ActionItem onClick={() => void handleLike()} active={liked}>
-                  <div className="relative flex flex-row items-center gap-0.5">
+                  <div className="relative flex flex-row items-center gap-1">
                     <LikeBubbles burstKey={likeBurst} />
                     <motion.span
                       key={liked ? "liked" : "unliked"}
                       initial={{ scale: 1 }}
                       animate={{ scale: liked ? [1, 1.35, 1] : 1 }}
                       transition={{ duration: 0.35, ease: "easeOut" }}
-                      className="relative flex flex-row items-center gap-0.5"
+                      className="relative flex flex-row items-center gap-1"
                     >
                       <Heart
                         className={cn(
-                          "h-5 w-5",
+                          "h-[22px] w-[22px]",
                           liked && "fill-[#E0245E] text-[#E0245E]",
                         )}
                         strokeWidth={2}
@@ -315,8 +315,8 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
               </div>
 
               <ActionItem disabled>
-                <div className="flex flex-row items-center gap-0.5 text-muted-foreground">
-                  <Eye className="h-5 w-5" strokeWidth={2} />
+                <div className="flex flex-row items-center gap-1 text-muted-foreground">
+                  <Eye className="h-[22px] w-[22px]" strokeWidth={2} />
                   <ActionCount count={post.views} />
                 </div>
               </ActionItem>

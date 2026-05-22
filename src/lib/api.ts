@@ -32,6 +32,17 @@ export async function apiPost<T>(
   return res.data;
 }
 
+export async function apiPut<T>(
+  path: string,
+  body?: unknown,
+  token?: string | null,
+): Promise<T> {
+  const res = await api.put<T>(path, body, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  return res.data;
+}
+
 export async function apiPatch<T>(
   path: string,
   body?: unknown,

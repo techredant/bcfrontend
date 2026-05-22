@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { useAuth } from "@clerk/nextjs";
+import axios from "axios";
 import { X, ImagePlus } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { toast } from "sonner";
 import { apiPost } from "@/lib/api";
 import { useUiStore } from "@/stores/uiStore";
 import { useUserStore } from "@/stores/userStore";
@@ -18,7 +20,7 @@ export function ComposeModal() {
   const currentLevel = useUserStore((s) => s.currentLevel);
   const userDetails = useUserStore((s) => s.userDetails);
   const prependPost = useFeedStore((s) => s.prependPost);
-  const { getToken } = useAuth();
+  const { getToken, userId: clerkUserId } = useAuth();
   const [text, setText] = useState("");
   const [media, setMedia] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -44,25 +46,29 @@ export function ComposeModal() {
 
   const handlePost = async () => {
     if (!text.trim() && media.length === 0) return;
-    if (!currentLevel) return;
+    if (!currentLevel) {
+      toast.error("Select a feed level first (home, county, etc.)");
+      return;
+    }
+
+    const userId = userDetails?.clerkId ?? clerkUserId;
+    if (!userId) {
+      toast.error("Sign in to post");
+      return;
+    }
+
     setPosting(true);
     try {
       const token = await getToken();
       const created = await apiPost<Post>(
         "/api/posts",
         {
-          text: text.trim(),
+          userId,
+          caption: text.trim(),
           media,
           levelType: currentLevel.type,
           levelValue: currentLevel.value,
-          user: {
-            clerkId: userDetails?.clerkId,
-            firstName: userDetails?.firstName,
-            lastName: userDetails?.lastName,
-            nickName: userDetails?.nickName,
-            image: userDetails?.image,
-            isVerified: userDetails?.isVerified,
-          },
+          type: "post",
         },
         token,
       );
@@ -70,7 +76,13 @@ export function ComposeModal() {
       setText("");
       setMedia([]);
       setComposeOpen(false);
+      toast.success("Posted to feed");
     } catch (err) {
+      const message = axios.isAxiosError(err)
+        ? (err.response?.data as { message?: string })?.message ||
+          "Could not post"
+        : "Could not post";
+      toast.error(message);
       console.error(err);
     } finally {
       setPosting(false);
@@ -84,10 +96,11 @@ export function ComposeModal() {
         <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-0 shadow-2xl outline-none">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
             <Dialog.Close asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" aria-label="Close">
                 <X className="h-5 w-5" />
               </Button>
             </Dialog.Close>
+            <Dialog.Title className="text-lg font-bold">Post to feed</Dialog.Title>
             <Button
               disabled={posting || (!text.trim() && media.length === 0)}
               onClick={handlePost}

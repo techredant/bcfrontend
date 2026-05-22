@@ -51,6 +51,7 @@ export type ProductFilters = {
   county?: string | null;
   verifiedOnly?: boolean;
   sort?: SortOption;
+  userId?: string;
 };
 
 export type FeedResponse = {
@@ -59,4 +60,37 @@ export type FeedResponse = {
   limit: number;
   total: number;
   hasMore: boolean;
+};
+
+export type SellerAnalytics = {
+  totalListings: number;
+  activeListings: number;
+  soldListings: number;
+  boostedListings: number;
+  totalViews: number;
+  totalFavorites: number;
+  totalChats: number;
+  averageRating: number;
+  reviewCount: number;
+  isPremiumSeller: boolean;
+  premiumExpiresAt?: string | null;
+  listingQuota: {
+    allowed: boolean;
+    count: number;
+    limit: number;
+    isPremium: boolean;
+  };
+};
+
+export type BoostPlan = {
+  id: string;
+  label: string;
+  durationDays: number;
+  amount: number;
+  rankWeight: number;
+};
+
+export type MarketPlansResponse = {
+  boostPlans: BoostPlan[];
+  sellerSubscription: { amount: number; label: string; durationDays: number };
 };

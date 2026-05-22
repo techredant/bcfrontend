@@ -10,6 +10,13 @@ export function resolveProductMediaUrl(url?: string | null): string {
   return `${API_PUBLIC_URL}${path}`;
 }
 
+export function isListingOwner(
+  product: { userId: string },
+  clerkId: string | null | undefined,
+): boolean {
+  return Boolean(clerkId && product.userId === clerkId);
+}
+
 export function isProductBoosted(item: {
   isPromoted?: boolean;
   boostExpiresAt?: string | null;

@@ -19,6 +19,12 @@ export type AppUser = {
   following?: string[];
   createdAt?: string;
   updatedAt?: string;
+  profileUpdateAt?: string;
+  pendingFirstName?: string;
+  pendingLastName?: string;
+  pendingCompanyName?: string;
+  pendingImage?: string;
+  provider?: string;
 };
 
 export type Level = {

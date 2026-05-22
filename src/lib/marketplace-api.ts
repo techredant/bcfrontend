@@ -1,8 +1,10 @@
-import { apiGet, apiPost } from "@/lib/api";
+import { api, apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
 import type {
   FeedResponse,
+  MarketPlansResponse,
   MarketplaceProduct,
   ProductFilters,
+  SellerAnalytics,
 } from "@/types/marketplace";
 
 export const MARKET_CATEGORIES = [
@@ -35,6 +37,7 @@ function feedParams(
   if (filters.maxPrice) params.maxPrice = filters.maxPrice;
   if (filters.county) params.county = filters.county;
   if (filters.verifiedOnly) params.verifiedOnly = "true";
+  if (filters.userId) params.userId = filters.userId;
   return params;
 }
 
@@ -46,6 +49,20 @@ export async function fetchProductFeed(
   const params = feedParams(page, filters, limit);
   const qs = new URLSearchParams(params).toString();
   return apiGet<FeedResponse>(`/api/products/feed?${qs}`);
+}
+
+export async function fetchSellerListings(
+  userId: string,
+  limit = 50,
+): Promise<MarketplaceProduct[]> {
+  const qs = new URLSearchParams({
+    page: "1",
+    limit: String(limit),
+    sort: "newest",
+    userId,
+  }).toString();
+  const res = await apiGet<FeedResponse>(`/api/products/feed?${qs}`);
+  return res.products ?? [];
 }
 
 export async function fetchPromoted(): Promise<MarketplaceProduct[]> {
@@ -62,6 +79,30 @@ export async function fetchProduct(id: string): Promise<MarketplaceProduct> {
 
 export async function fetchRelated(id: string): Promise<MarketplaceProduct[]> {
   return apiGet<MarketplaceProduct[]>(`/api/products/related/${id}`);
+}
+
+export async function createProduct(body: {
+  title: string;
+  price: number;
+  description: string;
+  category: string;
+  media: string[];
+  userId: string;
+  phoneNumber: string;
+  condition?: "new" | "used";
+}): Promise<MarketplaceProduct> {
+  return apiPost<MarketplaceProduct>("/api/products", body);
+}
+
+export async function updateProduct(
+  id: string,
+  body: Record<string, unknown>,
+): Promise<MarketplaceProduct> {
+  return apiPut<MarketplaceProduct>(`/api/products/${id}`, body);
+}
+
+export async function deleteProduct(id: string, userId: string): Promise<void> {
+  await api.delete(`/api/products/${id}`, { data: { userId } });
 }
 
 export async function toggleFavorite(
@@ -86,3 +127,37 @@ export async function reportProduct(body: {
 export async function trackChatStarted(productId: string) {
   await apiPost("/api/marketplace/chat-started", { productId });
 }
+
+export async function fetchSellerAnalytics(
+  userId: string,
+): Promise<SellerAnalytics> {
+  return apiGet<SellerAnalytics>(`/api/marketplace/analytics/${userId}`);
+}
+
+export async function fetchMarketPlans(): Promise<MarketPlansResponse> {
+  return apiGet<MarketPlansResponse>("/api/marketplace/plans");
+}
+
+export async function payBoost(body: {
+  productId: string;
+  userId: string;
+  planId: string;
+  phoneNumber: string;
+}) {
+  return apiPost<{
+    activated?: boolean;
+    message?: string;
+  }>("/api/marketplace/boost/pay", body);
+}
+
+export async function paySellerSubscription(body: {
+  userId: string;
+  phoneNumber: string;
+}) {
+  return apiPost<{
+    activated?: boolean;
+    message?: string;
+  }>("/api/marketplace/subscribe/pay", body);
+}
+
+export const KENYA_PHONE_RE = /^(\+254|0)[0-9]{9}$/;

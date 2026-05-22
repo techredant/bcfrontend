@@ -33,12 +33,7 @@ export function useAppUser() {
     try {
       const token = await getToken();
       const data = await apiGet<AppUser>(`/api/users/${user.id}`, token);
-      setUserDetails({
-        ...data,
-        image: user.imageUrl ?? data.image,
-        firstName: data.firstName ?? user.firstName ?? undefined,
-        lastName: data.lastName ?? user.lastName ?? undefined,
-      });
+      setUserDetails(data);
       if (!currentLevel) {
         setCurrentLevel(deriveInitialLevel(data));
       }
@@ -49,9 +44,6 @@ export function useAppUser() {
     }
   }, [
     user?.id,
-    user?.imageUrl,
-    user?.firstName,
-    user?.lastName,
     getToken,
     setUserDetails,
     setLoadingUser,
@@ -63,7 +55,7 @@ export function useAppUser() {
     if (isLoaded && user?.id) {
       void refreshUser();
     }
-  }, [isLoaded, user?.id, user?.imageUrl, user?.firstName, user?.lastName, refreshUser]);
+  }, [isLoaded, user?.id, refreshUser]);
 
   useEffect(() => {
     const onFocus = () => {

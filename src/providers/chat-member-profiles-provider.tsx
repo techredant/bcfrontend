@@ -16,6 +16,8 @@ import {
 type ChatMemberProfilesContextValue = {
   getProfile: (clerkId: string | undefined) => ChatMemberProfile | undefined;
   ensureProfiles: (ids: string[]) => Promise<void>;
+  upsertProfile: (profile: ChatMemberProfile) => void;
+  invalidateProfile: (clerkId: string) => void;
 };
 
 const ChatMemberProfilesContext =
@@ -57,9 +59,19 @@ export function ChatMemberProfilesProvider({
     return cacheRef.current.get(clerkId);
   }, []);
 
+  const upsertProfile = useCallback((profile: ChatMemberProfile) => {
+    cacheRef.current.set(profile.clerkId, profile);
+    bump((n) => n + 1);
+  }, []);
+
+  const invalidateProfile = useCallback((clerkId: string) => {
+    if (!cacheRef.current.delete(clerkId)) return;
+    bump((n) => n + 1);
+  }, []);
+
   const value = useMemo(
-    () => ({ getProfile, ensureProfiles }),
-    [getProfile, ensureProfiles],
+    () => ({ getProfile, ensureProfiles, upsertProfile, invalidateProfile }),
+    [getProfile, ensureProfiles, upsertProfile, invalidateProfile],
   );
 
   return (

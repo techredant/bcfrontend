@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BarChart3,
@@ -31,7 +32,6 @@ export function MarketScreen() {
   const [filterOpen, setFilterOpen] = useState(false);
   const [promoted, setPromoted] = useState<MarketplaceProduct[]>([]);
   const [trending, setTrending] = useState<MarketplaceProduct[]>([]);
-  const [desktopNotice, setDesktopNotice] = useState<string | null>(null);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
 
   const activeFilters: ProductFilters = {
@@ -88,13 +88,6 @@ export function MarketScreen() {
     return () => obs.disconnect();
   }, [loadMore, products.length]);
 
-  const showSellerNotice = () => {
-    setDesktopNotice(
-      "Seller dashboard and listing tools are available in the mobile app for now.",
-    );
-    setTimeout(() => setDesktopNotice(null), 4000);
-  };
-
   if (loading && products.length === 0) {
     return <MarketSkeleton />;
   }
@@ -105,22 +98,20 @@ export function MarketScreen() {
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <h1 className="text-xl font-extrabold tracking-tight">Marketplace</h1>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={showSellerNotice}
+            <Link
+              href="/market/seller"
               className="rounded-xl border border-border bg-card p-2.5 text-primary hover:bg-muted"
               title="Seller dashboard"
               aria-label="Seller dashboard"
             >
               <BarChart3 className="h-[18px] w-[18px]" />
-            </button>
-            <button
-              type="button"
-              onClick={showSellerNotice}
-              className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground hover:opacity-90"
+            </Link>
+            <Link
+              href="/market/sell"
+              className="rounded-full bg-[#4caf50] px-4 py-2 text-sm font-bold text-white hover:opacity-95"
             >
               Sell
-            </button>
+            </Link>
           </div>
         </div>
 
@@ -178,12 +169,6 @@ export function MarketScreen() {
           })}
         </div>
       </header>
-
-      {desktopNotice && (
-        <p className="border-b border-border bg-muted/60 px-4 py-2 text-center text-sm text-muted-foreground">
-          {desktopNotice}
-        </p>
-      )}
 
       <div className="p-4">
         {promoted.length > 0 && (

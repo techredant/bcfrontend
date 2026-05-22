@@ -4,27 +4,36 @@ import { use, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
-import { useChatContext } from "stream-chat-react";
 import {
   ArrowLeft,
   Heart,
   Loader2,
   MapPin,
-  MessageCircle,
+  Pencil,
   Share2,
   Star,
+  Zap,
 } from "lucide-react";
+import { BoostListingDialog } from "@/components/market/boost-listing-dialog";
+import { EditProductDialog } from "@/components/market/edit-product-dialog";
+import { MarketMessageSellerButton } from "@/components/market/market-message-seller-button";
+import { RequireChat } from "@/components/providers/require-chat";
 import { ProductCard } from "@/components/market/product-card";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { stripNickPrefix } from "@/lib/utils";
 import {
   fetchProduct,
   fetchRelated,
   toggleFavorite,
-  trackChatStarted,
 } from "@/lib/marketplace-api";
-import { resolveProductMediaUrl } from "@/lib/marketplace-utils";
-import { startDirectChat } from "@/lib/start-chat";
+import { resolveMediaUrl } from "@/lib/media-utils";
+import {
+  isListingOwner,
+  isProductBoosted,
+  resolveProductMediaUrl,
+} from "@/lib/marketplace-utils";
 import type { MarketplaceProduct } from "@/types/marketplace";
 
 export default function ProductDetailPage({
@@ -35,14 +44,14 @@ export default function ProductDetailPage({
   const { id } = use(params);
   const router = useRouter();
   const { user } = useUser();
-  const { client } = useChatContext();
 
   const [product, setProduct] = useState<MarketplaceProduct | null>(null);
   const [related, setRelated] = useState<MarketplaceProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
   const [favorited, setFavorited] = useState(false);
-  const [chatLoading, setChatLoading] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [boostOpen, setBoostOpen] = useState(false);
 
   const loadProduct = useCallback(async () => {
     if (!id) return;
@@ -83,52 +92,6 @@ export default function ProductDetailPage({
     }
   };
 
-  const messageSeller = async () => {
-    if (!client?.userID || !product?.userId || !product.seller) return;
-    setChatLoading(true);
-    try {
-      const channelId = await startDirectChat(client, client.userID, {
-        clerkId: product.userId,
-        nickName: product.seller.name,
-        image: product.seller.image,
-      });
-      const channel = client.channel("messaging", channelId);
-      await channel.watch();
-      const imageUrl = resolveProductMediaUrl(product.media?.[0]);
-      await channel.sendMessage({
-        text: `Hi, I'm interested in "${product.title}" (KES ${product.price.toLocaleString("en-KE")})`,
-        // Custom product fields match mobile Stream messages
-        ...({
-          productId: product._id,
-          product: {
-            id: product._id,
-            title: product.title,
-            price: product.price,
-            image: imageUrl,
-            category: product.category,
-          },
-        } as Record<string, unknown>),
-        attachments: [
-          {
-            type: "image",
-            image_url: imageUrl,
-            ...({
-              productId: product._id,
-              title: product.title,
-              price: product.price,
-            } as Record<string, unknown>),
-          },
-        ],
-      });
-      await trackChatStarted(product._id);
-      router.push(`/messages/${channelId}`);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setChatLoading(false);
-    }
-  };
-
   if (loading) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
@@ -149,6 +112,21 @@ export default function ProductDetailPage({
   ]
     .filter(Boolean)
     .join(", ");
+
+  const sellerAvatarUrl = product.seller?.image
+    ? resolveMediaUrl(product.seller.image)
+    : null;
+  const isOwner = isListingOwner(product, user?.id);
+  const boosted = isProductBoosted(product);
+  const boostDaysLeft = product.boostExpiresAt
+    ? Math.max(
+        0,
+        Math.ceil(
+          (new Date(product.boostExpiresAt).getTime() - Date.now()) /
+            (1000 * 60 * 60 * 24),
+        ),
+      )
+    : 0;
 
   return (
     <div className="pb-8">
@@ -222,11 +200,56 @@ export default function ProductDetailPage({
           </p>
         </div>
 
+        {isOwner && (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl bg-[#FF6B00]/10 px-3 py-3">
+            <Zap className="h-4 w-4 shrink-0 text-[#FF6B00]" />
+            <p className="min-w-0 flex-1 text-sm text-muted-foreground">
+              {boosted && boostDaysLeft > 0
+                ? `Promoted · ${boostDaysLeft} day${boostDaysLeft === 1 ? "" : "s"} left`
+                : "Boost this listing to reach more buyers"}
+            </p>
+            <Button
+              size="sm"
+              className="bg-[#FF6B00] hover:bg-[#e55f00]"
+              onClick={() => setBoostOpen(true)}
+            >
+              {boosted ? "Extend" : "Boost"}
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1"
+              onClick={() => setEditOpen(true)}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              Edit
+            </Button>
+          </div>
+        )}
+
         {product.seller && (
-          <div className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
-              {(product.seller.name || "S")[0]}
-            </div>
+          <Link
+            href={`/profile/${product.seller.clerkId}`}
+            className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 transition-colors hover:bg-accent/30"
+          >
+            <Avatar className="h-11 w-11 shrink-0">
+              {sellerAvatarUrl ? (
+                <AvatarImage
+                  src={sellerAvatarUrl}
+                  alt={product.seller.name}
+                />
+              ) : null}
+              <AvatarFallback className="bg-primary/10 text-sm font-bold text-primary">
+                {(
+                  stripNickPrefix(product.seller.name) ||
+                  product.seller.name ||
+                  "S"
+                )
+                  .trim()
+                  .charAt(0)
+                  .toUpperCase() || "S"}
+              </AvatarFallback>
+            </Avatar>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1">
                 <span className="truncate font-semibold">
@@ -242,7 +265,7 @@ export default function ProductDetailPage({
                 </span>
               )}
             </div>
-          </div>
+          </Link>
         )}
 
         {location && (
@@ -261,20 +284,17 @@ export default function ProductDetailPage({
           </div>
         )}
 
-        {product.userId !== user?.id && (
-          <Button
-            className="w-full gap-2"
-            size="lg"
-            onClick={() => void messageSeller()}
-            disabled={chatLoading || !client}
+        {!isOwner && (
+          <RequireChat
+            fallback={
+              <Button className="w-full gap-2" size="lg" disabled>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Connecting chat…
+              </Button>
+            }
           >
-            {chatLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <MessageCircle className="h-4 w-4" />
-            )}
-            Message seller
-          </Button>
+            <MarketMessageSellerButton product={product} />
+          </RequireChat>
         )}
 
         {related.length > 0 && (
@@ -292,6 +312,26 @@ export default function ProductDetailPage({
           </section>
         )}
       </div>
+
+      {isOwner && (
+        <>
+          <EditProductDialog
+            open={editOpen}
+            onOpenChange={setEditOpen}
+            product={product}
+            onUpdated={() => void loadProduct()}
+            onDeleted={() => router.push("/market/seller")}
+          />
+          <BoostListingDialog
+            open={boostOpen}
+            onOpenChange={setBoostOpen}
+            productId={product._id}
+            productTitle={product.title}
+            ownerUserId={product.userId}
+            onSuccess={() => void loadProduct()}
+          />
+        </>
+      )}
     </div>
   );
 }
