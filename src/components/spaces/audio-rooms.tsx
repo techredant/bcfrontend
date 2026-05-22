@@ -225,7 +225,7 @@ export function AudioRooms() {
                 <Mic2 className="h-5 w-5 text-white" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-base font-extrabold text-white">Open space</p>
+                <p className="text-base font-extrabold text-white">Audio</p>
                 <p className="text-xs text-white/85">
                   Host a live audio conversation
                 </p>
@@ -285,28 +285,17 @@ export function AudioRooms() {
           ) : filteredRooms.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center">
               <Mic2 className="mx-auto h-10 w-10 text-muted-foreground/50" />
-              <p className="mt-3 font-semibold">Nothing on air</p>
+              <p className="mt-3 font-semibold">No rooms yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                Start a stream or open an audio room
+                Host a live audio conversation
               </p>
-              <div className="mt-4 flex justify-center gap-2">
-                <Link href="/live">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    className="rounded-full font-bold"
-                  >
-                    Go live
-                  </Button>
-                </Link>
-                <Button
-                  size="sm"
-                  className="rounded-full bg-gradient-to-r from-[#7B2FF7] to-[#FE2C55] font-bold hover:opacity-90"
-                  onClick={() => setModalOpen(true)}
-                >
-                  Open space
-                </Button>
-              </div>
+              <Button
+                size="sm"
+                className="mt-4 rounded-full bg-gradient-to-r from-[#7B2FF7] to-[#FE2C55] font-bold hover:opacity-90"
+                onClick={() => setModalOpen(true)}
+              >
+                Audio
+              </Button>
             </div>
           ) : (
             <ul className="space-y-2.5">

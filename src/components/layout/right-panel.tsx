@@ -220,8 +220,6 @@ export function RightPanel() {
     };
   }, [client, videoReady]);
 
-  const onAirCount = liveCalls.length + spaceCalls.length;
-
   const levelLabel = useMemo(() => {
     if (!currentLevel) return null;
     const type = currentLevel.type?.replace(/_/g, " ") ?? "Community";
@@ -294,113 +292,130 @@ export function RightPanel() {
           </section>
         )}
 
-        {/* Live wire */}
+        {/* Live streams */}
         <section className={cn("mb-4 overflow-hidden", panelCard)}>
           <div className="flex items-center justify-between gap-2 px-4 pt-4">
             <div className="flex items-center gap-2">
               <LiveDot />
               <h2 className="text-[15px] font-extrabold tracking-tight">
-                On air now
+                Live
               </h2>
             </div>
-            {onAirCount > 0 && (
+            {liveCalls.length > 0 && (
               <span className="rounded-full bg-[#FE2C55]/15 px-2 py-0.5 text-[10px] font-bold text-[#FE2C55]">
-                {onAirCount} live
+                {liveCalls.length} on air
               </span>
             )}
           </div>
           <p className="px-4 pb-3 text-[11px] text-muted-foreground">
-            Tune in to streams and audio spaces from your network
+            Tune in to livestreams from your network
           </p>
 
-          <div className="space-y-3 px-3 pb-3">
+          <div className="space-y-2 px-3 pb-3">
             {liveCalls.length > 0 ? (
-              <div className="space-y-2">
-                <p className="px-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-                  Live streams
-                </p>
-                {liveCalls.map((call) => (
-                  <Link
-                    key={call.id}
-                    href={`/live/${call.id}`}
-                    className={cn(
-                      "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#FE2C55]/10 to-card/80 p-3 transition-all",
-                      itemLift,
-                    )}
-                  >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FE2C55]/20">
-                      <Radio className="h-5 w-5 text-[#FE2C55]" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold group-hover:text-[#FE2C55]">
-                        {callTitle(call)}
-                      </p>
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#FE2C55]">
-                        Live stream
-                      </p>
-                    </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-
-            {spaceCalls.length > 0 ? (
-              <div className="space-y-2">
-                <p className="px-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-                  Audio spaces
-                </p>
-                {spaceCalls.map((call) => (
-                  <Link
-                    key={call.id}
-                    href={`/spaces/${call.id}`}
-                    className={cn(
-                      "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-card/80 p-3 transition-all",
-                      itemLift,
-                    )}
-                  >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/20">
-                      <Mic2 className="h-5 w-5 text-violet-400" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-bold group-hover:text-violet-400">
-                        {callTitle(call)}
-                      </p>
-                      <p className="text-[10px] font-semibold uppercase tracking-wide text-violet-400">
-                        Audio space
-                      </p>
-                    </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-
-            {onAirCount === 0 && (
-              <div className="rounded-xl bg-muted/25 px-4 py-6 text-center">
-                <div className="relative mx-auto flex h-10 w-10 items-center justify-center">
-                  <Radio className="h-8 w-8 text-muted-foreground/60" />
-                  <Mic2 className="absolute -bottom-0.5 -right-0.5 h-4 w-4 text-violet-400" />
-                </div>
-                <p className="mt-2 text-sm font-semibold">Nothing on air</p>
+              liveCalls.map((call) => (
+                <Link
+                  key={call.id}
+                  href={`/live/${call.id}`}
+                  className={cn(
+                    "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#FE2C55]/10 to-card/80 p-3 transition-all",
+                    itemLift,
+                  )}
+                >
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FE2C55]/20">
+                    <Radio className="h-5 w-5 text-[#FE2C55]" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold group-hover:text-[#FE2C55]">
+                      {callTitle(call)}
+                    </p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-[#FE2C55]">
+                      Live stream
+                    </p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                </Link>
+              ))
+            ) : (
+              <div className="rounded-xl bg-muted/25 px-4 py-5 text-center">
+                <Radio className="mx-auto h-8 w-8 text-muted-foreground/60" />
+                <p className="mt-2 text-sm font-semibold">Nothing live</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Start a stream or open an audio room
+                  Start a stream for your community
                 </p>
-                <div className="mt-3 flex justify-center gap-2">
-                  <Link href="/live">
-                    <Button
-                      size="sm"
-                      className="rounded-full bg-[#FE2C55] font-bold hover:bg-[#FE2C55]/90"
-                    >
-                      Go live
-                    </Button>
-                  </Link>
-                  <Link href="/spaces">
-                    <Button size="sm" variant="secondary" className="rounded-full">
-                      Open space
-                    </Button>
-                  </Link>
-                </div>
+                <Link href="/live" className="mt-3 inline-block">
+                  <Button
+                    size="sm"
+                    className="rounded-full bg-[#FE2C55] font-bold hover:bg-[#FE2C55]/90"
+                  >
+                    Go live
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Audio rooms */}
+        <section className={cn("mb-4 overflow-hidden", panelCard)}>
+          <div className="flex items-center justify-between gap-2 px-4 pt-4">
+            <div className="flex items-center gap-2">
+              <Mic2 className="h-[18px] w-[18px] text-violet-400" />
+              <h2 className="text-[15px] font-extrabold tracking-tight">
+                Audio
+              </h2>
+            </div>
+            {spaceCalls.length > 0 && (
+              <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[10px] font-bold text-violet-400">
+                {spaceCalls.length} on air
+              </span>
+            )}
+          </div>
+          <p className="px-4 pb-3 text-[11px] text-muted-foreground">
+            Join audio rooms from your network
+          </p>
+
+          <div className="space-y-2 px-3 pb-3">
+            {spaceCalls.length > 0 ? (
+              spaceCalls.map((call) => (
+                <Link
+                  key={call.id}
+                  href={`/spaces/${call.id}`}
+                  className={cn(
+                    "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-card/80 p-3 transition-all",
+                    itemLift,
+                  )}
+                >
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/20">
+                    <Mic2 className="h-5 w-5 text-violet-400" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold group-hover:text-violet-400">
+                      {callTitle(call)}
+                    </p>
+                    <p className="text-[10px] font-semibold uppercase tracking-wide text-violet-400">
+                      Audio room
+                    </p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                </Link>
+              ))
+            ) : (
+              <div className="rounded-xl bg-muted/25 px-4 py-5 text-center">
+                <Mic2 className="mx-auto h-8 w-8 text-violet-400/70" />
+                <p className="mt-2 text-sm font-semibold">No audio on air</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Host a live audio conversation
+                </p>
+                <Link href="/spaces" className="mt-3 inline-block">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="rounded-full font-bold"
+                  >
+                    Audio
+                  </Button>
+                </Link>
               </div>
             )}
           </div>
