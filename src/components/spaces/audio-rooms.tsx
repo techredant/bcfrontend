@@ -26,20 +26,12 @@ import {
   getStreamCallDisplayStatus,
   isStreamCallOnAir,
 } from "@/lib/stream-call-status";
+import { AudioMicPulse } from "@/components/layout/audio-mic-pulse";
 import { useUserStore } from "@/stores/userStore";
 import { cn } from "@/lib/utils";
 
 const CATEGORIES = ["All", "National", "County", "Debates", "Trending"] as const;
 type Category = (typeof CATEGORIES)[number];
-
-function LivePulseDot() {
-  return (
-    <span className="relative flex h-2 w-2">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FE2C55] opacity-60" />
-      <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FE2C55]" />
-    </span>
-  );
-}
 
 export function AudioRooms() {
   const client = useStreamVideoClient();
@@ -237,8 +229,8 @@ export function AudioRooms() {
           {/* On air strip */}
           <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
             <div className="flex items-center gap-2">
-              <LivePulseDot />
-              <span className="text-[11px] font-extrabold uppercase tracking-wide text-[#FE2C55]">
+              <AudioMicPulse size="sm" />
+              <span className="text-[11px] font-extrabold uppercase tracking-wide text-violet-400">
                 On air
               </span>
             </div>
@@ -284,7 +276,7 @@ export function AudioRooms() {
             </div>
           ) : filteredRooms.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center">
-              <Mic2 className="mx-auto h-10 w-10 text-muted-foreground/50" />
+              <AudioMicPulse size="lg" className="mx-auto opacity-80" />
               <p className="mt-3 font-semibold">No rooms yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Host a live audio conversation
