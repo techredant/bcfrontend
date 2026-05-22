@@ -313,58 +313,75 @@ export function RightPanel() {
             Tune in to streams and audio spaces from your network
           </p>
 
-          <div className="space-y-2 px-3 pb-3">
-            {liveCalls.map((call) => (
-              <Link
-                key={call.id}
-                href={`/live/${call.id}`}
-                className={cn(
-                  "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#FE2C55]/10 to-card/80 p-3 transition-all",
-                  itemLift,
-                )}
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FE2C55]/20">
-                  <Radio className="h-5 w-5 text-[#FE2C55]" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold group-hover:text-[#FE2C55]">
-                    {callTitle(call)}
-                  </p>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-[#FE2C55]">
-                    Live stream
-                  </p>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-              </Link>
-            ))}
+          <div className="space-y-3 px-3 pb-3">
+            {liveCalls.length > 0 ? (
+              <div className="space-y-2">
+                <p className="px-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                  Live streams
+                </p>
+                {liveCalls.map((call) => (
+                  <Link
+                    key={call.id}
+                    href={`/live/${call.id}`}
+                    className={cn(
+                      "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#FE2C55]/10 to-card/80 p-3 transition-all",
+                      itemLift,
+                    )}
+                  >
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FE2C55]/20">
+                      <Radio className="h-5 w-5 text-[#FE2C55]" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold group-hover:text-[#FE2C55]">
+                        {callTitle(call)}
+                      </p>
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#FE2C55]">
+                        Live stream
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                  </Link>
+                ))}
+              </div>
+            ) : null}
 
-            {spaceCalls.map((call) => (
-              <Link
-                key={call.id}
-                href={`/spaces/${call.id}`}
-                className={cn(
-                  "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-card/80 p-3 transition-all",
-                  itemLift,
-                )}
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/20">
-                  <Mic2 className="h-5 w-5 text-violet-400" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-bold group-hover:text-violet-400">
-                    {callTitle(call)}
-                  </p>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-violet-400">
-                    Audio space
-                  </p>
-                </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-              </Link>
-            ))}
+            {spaceCalls.length > 0 ? (
+              <div className="space-y-2">
+                <p className="px-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
+                  Audio spaces
+                </p>
+                {spaceCalls.map((call) => (
+                  <Link
+                    key={call.id}
+                    href={`/spaces/${call.id}`}
+                    className={cn(
+                      "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-card/80 p-3 transition-all",
+                      itemLift,
+                    )}
+                  >
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/20">
+                      <Mic2 className="h-5 w-5 text-violet-400" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold group-hover:text-violet-400">
+                        {callTitle(call)}
+                      </p>
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-violet-400">
+                        Audio space
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+                  </Link>
+                ))}
+              </div>
+            ) : null}
 
             {onAirCount === 0 && (
               <div className="rounded-xl bg-muted/25 px-4 py-6 text-center">
-                <Radio className="mx-auto h-8 w-8 text-muted-foreground/60" />
+                <div className="relative mx-auto flex h-10 w-10 items-center justify-center">
+                  <Radio className="h-8 w-8 text-muted-foreground/60" />
+                  <Mic2 className="absolute -bottom-0.5 -right-0.5 h-4 w-4 text-violet-400" />
+                </div>
                 <p className="mt-2 text-sm font-semibold">Nothing on air</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Start a stream or open an audio room
