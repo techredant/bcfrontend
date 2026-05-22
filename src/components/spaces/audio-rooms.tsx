@@ -26,7 +26,6 @@ import {
   getStreamCallDisplayStatus,
   isStreamCallOnAir,
 } from "@/lib/stream-call-status";
-import { AudioMicPulse } from "@/components/layout/audio-mic-pulse";
 import { useUserStore } from "@/stores/userStore";
 import { cn } from "@/lib/utils";
 
@@ -229,7 +228,7 @@ export function AudioRooms() {
           {/* On air strip */}
           <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3.5">
             <div className="flex items-center gap-2">
-              <AudioMicPulse size="sm" />
+              <Mic2 className="h-4 w-4 text-violet-400" />
               <span className="text-[11px] font-extrabold uppercase tracking-wide text-violet-400">
                 On air
               </span>
@@ -276,7 +275,7 @@ export function AudioRooms() {
             </div>
           ) : filteredRooms.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-muted/20 px-6 py-10 text-center">
-              <AudioMicPulse size="lg" className="mx-auto opacity-80" />
+              <Mic2 className="mx-auto h-10 w-10 text-muted-foreground/50" />
               <p className="mt-3 font-semibold">No rooms yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Host a live audio conversation

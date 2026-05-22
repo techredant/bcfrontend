@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Search,
   Radio,
+  Mic2,
   MapPin,
   Megaphone,
   Landmark,
@@ -26,7 +27,6 @@ import {
   panelCardHover,
   panelItemHover,
 } from "@/components/layout/panel-card-styles";
-import { AudioMicPulse } from "@/components/layout/audio-mic-pulse";
 import { cn } from "@/lib/utils";
 
 const itemLift = panelItemHover;
@@ -360,7 +360,7 @@ export function RightPanel() {
         <section className={cn("mb-4 overflow-hidden", panelCard)}>
           <div className="flex items-center justify-between gap-2 px-4 pt-4">
             <div className="flex items-center gap-2">
-              <AudioMicPulse size="sm" />
+              <Mic2 className="h-[18px] w-[18px] text-violet-400" />
               <h2 className="text-[15px] font-extrabold tracking-tight">
                 Audio
               </h2>
@@ -386,7 +386,9 @@ export function RightPanel() {
                     itemLift,
                   )}
                 >
-                  <AudioMicPulse size="md" />
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-violet-500/20">
+                    <Mic2 className="h-5 w-5 text-violet-400" />
+                  </div>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-bold group-hover:text-violet-400">
                       {callTitle(call)}
@@ -400,7 +402,7 @@ export function RightPanel() {
               ))
             ) : (
               <div className="rounded-xl bg-muted/25 px-4 py-5 text-center">
-                <AudioMicPulse size="lg" className="mx-auto" />
+                <Mic2 className="mx-auto h-8 w-8 text-violet-400/70" />
                 <p className="mt-2 text-sm font-semibold">No audio on air</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Host a live audio conversation
