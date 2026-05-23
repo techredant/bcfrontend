@@ -5,11 +5,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   BarChart3,
   Loader2,
+  Radio,
   Search,
   SlidersHorizontal,
   TrendingUp,
   Zap,
 } from "lucide-react";
+import { useActiveMarketLives } from "@/hooks/use-active-market-lives";
+import { marketLiveWatchPath } from "@/lib/market-live";
 import { ProductCard } from "@/components/market/product-card";
 import { MarketSkeleton } from "@/components/market/market-skeleton";
 import { MarketFilterDialog } from "@/components/market/market-filter-dialog";
@@ -33,6 +36,7 @@ export function MarketScreen() {
   const [promoted, setPromoted] = useState<MarketplaceProduct[]>([]);
   const [trending, setTrending] = useState<MarketplaceProduct[]>([]);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const { isProductLive, getLiveCallId } = useActiveMarketLives();
 
   const activeFilters: ProductFilters = {
     ...filters,
@@ -98,6 +102,14 @@ export function MarketScreen() {
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <h1 className="text-xl font-extrabold tracking-tight">Marketplace</h1>
           <div className="flex items-center gap-2">
+            <Link
+              href="/market/live"
+              className="flex items-center gap-1.5 rounded-full bg-[#FE2C55]/10 px-3 py-2 text-xs font-bold text-[#FE2C55] hover:bg-[#FE2C55]/15"
+              title="Market live"
+            >
+              <Radio className="h-4 w-4" />
+              Live
+            </Link>
             <Link
               href="/market/seller"
               className="rounded-xl border border-border bg-card p-2.5 text-primary hover:bg-muted"
@@ -178,14 +190,20 @@ export function MarketScreen() {
               <h2 className="text-base font-bold">Promoted</h2>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
-              {promoted.map((item) => (
-                <ProductCard
-                  key={item._id}
-                  item={item}
-                  href={productHref(item._id)}
-                  compact
-                />
-              ))}
+              {promoted.map((item) => {
+                const live = isProductLive(item);
+                const callId = getLiveCallId(item);
+                return (
+                  <ProductCard
+                    key={item._id}
+                    item={item}
+                    href={productHref(item._id)}
+                    compact
+                    isLive={live}
+                    liveHref={callId ? marketLiveWatchPath(callId) : undefined}
+                  />
+                );
+              })}
             </div>
           </section>
         )}
@@ -197,14 +215,20 @@ export function MarketScreen() {
               <h2 className="text-base font-bold">Trending</h2>
             </div>
             <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
-              {trending.map((item) => (
-                <ProductCard
-                  key={`t-${item._id}`}
-                  item={item}
-                  href={productHref(item._id)}
-                  compact
-                />
-              ))}
+              {trending.map((item) => {
+                const live = isProductLive(item);
+                const callId = getLiveCallId(item);
+                return (
+                  <ProductCard
+                    key={`t-${item._id}`}
+                    item={item}
+                    href={productHref(item._id)}
+                    compact
+                    isLive={live}
+                    liveHref={callId ? marketLiveWatchPath(callId) : undefined}
+                  />
+                );
+              })}
             </div>
           </section>
         )}
@@ -230,13 +254,19 @@ export function MarketScreen() {
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {products.map((item) => (
-              <ProductCard
-                key={item._id}
-                item={item}
-                href={productHref(item._id)}
-              />
-            ))}
+            {products.map((item) => {
+              const live = isProductLive(item);
+              const callId = getLiveCallId(item);
+              return (
+                <ProductCard
+                  key={item._id}
+                  item={item}
+                  href={productHref(item._id)}
+                  isLive={live}
+                  liveHref={callId ? marketLiveWatchPath(callId) : undefined}
+                />
+              );
+            })}
           </div>
         )}
 

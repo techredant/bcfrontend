@@ -38,12 +38,9 @@ type NavGroup = {
 
 const navGroups: NavGroup[] = [
   {
-    title: "Feed",
-    items: [{ href: "/home", label: "Home", icon: Home }],
-  },
-  {
     title: "Community",
     items: [
+      { href: "/home", label: "Home", icon: Home },
       { href: "/messages", label: "Chat", icon: MessageCircle },
       { href: "/status", label: "Status", icon: Clock },
       { href: "/members", label: "Members", icon: Users },

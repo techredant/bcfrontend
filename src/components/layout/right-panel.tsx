@@ -98,6 +98,20 @@ const suggestedVoices: SuggestedVoice[] = [
   },
 ];
 
+const LEVEL_TYPE_LABELS: Record<string, string> = {
+  home: "National",
+  county: "County",
+  constituency: "Constituency",
+  ward: "Ward",
+};
+
+const LEVEL_SUBTITLES: Record<string, string> = {
+  home: "Posts and live rooms tuned to national level",
+  county: "Posts and live rooms tuned to this county",
+  constituency: "Posts and live rooms tuned to this constituency",
+  ward: "Posts and live rooms tuned to this ward",
+};
+
 const categoryStyles: Record<AgendaItem["category"], { chip: string }> = {
   National: {
     chip: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
@@ -222,8 +236,19 @@ export function RightPanel() {
 
   const levelLabel = useMemo(() => {
     if (!currentLevel) return null;
-    const type = currentLevel.type?.replace(/_/g, " ") ?? "Community";
-    return { type, value: currentLevel.value };
+    const typeKey = (currentLevel.type ?? "home").toLowerCase();
+    const typeLabel =
+      LEVEL_TYPE_LABELS[typeKey] ??
+      typeKey.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    return {
+      typeKey,
+      typeLabel,
+      value: currentLevel.value,
+      sectionTitle: `Your ${typeLabel.toLowerCase()}`,
+      subtitle:
+        LEVEL_SUBTITLES[typeKey] ??
+        "Posts and live rooms tuned to this level",
+    };
   }, [currentLevel]);
 
   return (
@@ -266,15 +291,15 @@ export function RightPanel() {
           >
             <SectionLabel
               icon={MapPin}
-              title="Your constituency"
-              subtitle="Posts and live rooms tuned to this level"
+              title={levelLabel.sectionTitle}
+              subtitle={levelLabel.subtitle}
               accent="text-emerald-500"
             />
             <div className="px-4 pb-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
-                    {levelLabel.type}
+                    {levelLabel.typeLabel}
                   </p>
                   <p className="text-lg font-extrabold capitalize leading-tight">
                     {levelLabel.value}

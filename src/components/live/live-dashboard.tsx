@@ -9,6 +9,7 @@ import { useStreamVideoClient } from "@stream-io/video-react-sdk";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { isCommunityLiveCall } from "@/lib/market-live";
 import {
   callListTitle,
   formatEndedAgo,
@@ -36,7 +37,8 @@ export function LiveDashboard() {
           limit: 25,
         });
         if (!cancelled) {
-          setCalls(sortCallsForDisplay(response.calls ?? []));
+          const community = (response.calls ?? []).filter(isCommunityLiveCall);
+          setCalls(sortCallsForDisplay(community));
         }
       } catch (err) {
         console.error("Live calls query:", err);
@@ -70,8 +72,14 @@ export function LiveDashboard() {
         <div>
           <h1 className="text-2xl font-bold">Live</h1>
           <p className="text-sm text-muted-foreground">
-            Stream Video livestreams — same channels as mobile
+            Community livestreams — market selling is separate
           </p>
+          <Link
+            href="/market/live"
+            className="mt-1 inline-block text-sm font-medium text-[#FE2C55] hover:underline"
+          >
+            Market live selling →
+          </Link>
         </div>
         <Button onClick={startLive}>
           <Plus className="h-4 w-4" />

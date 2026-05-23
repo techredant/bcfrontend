@@ -13,8 +13,13 @@ import {
   Package,
   Pencil,
   Plus,
+  Radio,
   Zap,
 } from "lucide-react";
+import {
+  marketLiveHubPath,
+  productToMarketLive,
+} from "@/lib/market-live";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EditProductDialog } from "@/components/market/edit-product-dialog";
@@ -163,6 +168,19 @@ export function SellerDashboardScreen() {
           </p>
         </div>
 
+        <Link
+          href="/market/live?startMarketLive=1"
+          className="flex items-center gap-3 rounded-xl border border-[#FE2C55]/30 bg-[#FE2C55]/10 p-4 transition-colors hover:bg-[#FE2C55]/15"
+        >
+          <Radio className="h-6 w-6 shrink-0 text-[#FE2C55]" />
+          <div className="min-w-0 flex-1">
+            <p className="font-bold text-[#FE2C55]">Go live selling</p>
+            <p className="text-sm text-muted-foreground">
+              Stream your listings and reach buyers in real time
+            </p>
+          </div>
+        </Link>
+
         <div className="rounded-xl border border-border bg-card p-4">
           <p className="font-bold">Listing quota</p>
           <p className="text-sm text-muted-foreground">
@@ -243,6 +261,13 @@ export function SellerDashboardScreen() {
                             <Zap className="h-3 w-3" />
                             {boosted ? "Extend" : "Boost"}
                           </button>
+                          <Link
+                            href={marketLiveHubPath(productToMarketLive(item))}
+                            className="inline-flex items-center gap-1 rounded-lg bg-[#FE2C55]/15 px-2.5 py-1 text-xs font-semibold text-[#FE2C55]"
+                          >
+                            <Radio className="h-3 w-3" />
+                            Go live
+                          </Link>
                         </div>
                       ) : null}
                     </div>

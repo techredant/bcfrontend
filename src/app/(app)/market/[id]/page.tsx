@@ -10,10 +10,18 @@ import {
   Loader2,
   MapPin,
   Pencil,
+  Radio,
   Share2,
   Star,
   Zap,
 } from "lucide-react";
+import { LivePulseBadge } from "@/components/market/live-pulse-badge";
+import { useActiveMarketLives } from "@/hooks/use-active-market-lives";
+import {
+  marketLiveHubPath,
+  marketLiveWatchPath,
+  productToMarketLive,
+} from "@/lib/market-live";
 import { BoostListingDialog } from "@/components/market/boost-listing-dialog";
 import { EditProductDialog } from "@/components/market/edit-product-dialog";
 import { MarketMessageSellerButton } from "@/components/market/market-message-seller-button";
@@ -52,6 +60,7 @@ export default function ProductDetailPage({
   const [favorited, setFavorited] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [boostOpen, setBoostOpen] = useState(false);
+  const { isProductLive, getLiveCallId } = useActiveMarketLives(!!product);
 
   const loadProduct = useCallback(async () => {
     if (!id) return;
@@ -118,6 +127,8 @@ export default function ProductDetailPage({
     : null;
   const isOwner = isListingOwner(product, user?.id);
   const boosted = isProductBoosted(product);
+  const listingLive = isProductLive(product);
+  const liveCallId = getLiveCallId(product);
   const boostDaysLeft = product.boostExpiresAt
     ? Math.max(
         0,
@@ -170,6 +181,17 @@ export default function ProductDetailPage({
           alt={product.title}
           className="h-full w-full object-cover"
         />
+        {listingLive && (
+          <div className="absolute left-3 top-3 z-10">
+            {liveCallId ? (
+              <Link href={marketLiveWatchPath(liveCallId)}>
+                <LivePulseBadge />
+              </Link>
+            ) : (
+              <LivePulseBadge />
+            )}
+          </div>
+        )}
         {media.length > 1 && (
           <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-2">
             {media.map((_, i) => (
@@ -223,6 +245,16 @@ export default function ProductDetailPage({
             >
               <Pencil className="h-3.5 w-3.5" />
               Edit
+            </Button>
+            <Button
+              size="sm"
+              className="gap-1 bg-[#FE2C55] hover:bg-[#e5284f]"
+              asChild
+            >
+              <Link href={marketLiveHubPath(productToMarketLive(product))}>
+                <Radio className="h-3.5 w-3.5" />
+                Go live
+              </Link>
             </Button>
           </div>
         )}
@@ -301,13 +333,21 @@ export default function ProductDetailPage({
           <section>
             <h2 className="mb-3 text-base font-bold">Related listings</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {related.map((item) => (
-                <ProductCard
-                  key={item._id}
-                  item={item}
-                  href={`/market/${item._id}`}
-                />
-              ))}
+              {related.map((item) => {
+                const live = isProductLive(item);
+                const callId = getLiveCallId(item);
+                return (
+                  <ProductCard
+                    key={item._id}
+                    item={item}
+                    href={`/market/${item._id}`}
+                    isLive={live}
+                    liveHref={
+                      callId ? marketLiveWatchPath(callId) : undefined
+                    }
+                  />
+                );
+              })}
             </div>
           </section>
         )}

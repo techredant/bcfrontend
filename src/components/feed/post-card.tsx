@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { apiPost } from "@/lib/api";
 import { cn, formatNickHandle, stripNickPrefix } from "@/lib/utils";
@@ -85,6 +85,68 @@ function ActionCount({
     >
       {count}
     </span>
+  );
+}
+
+function CollapsiblePostBody({
+  body,
+  accentColor,
+}: {
+  body: string;
+  accentColor: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const [showToggle, setShowToggle] = useState(false);
+
+  const measureClamp = useCallback(() => {
+    const el = textRef.current;
+    if (!el) return;
+    if (expanded) {
+      setShowToggle(true);
+      return;
+    }
+    setShowToggle(el.scrollHeight > el.clientHeight + 1);
+  }, [expanded]);
+
+  useEffect(() => {
+    setExpanded(false);
+  }, [body]);
+
+  useEffect(() => {
+    measureClamp();
+  }, [body, expanded, measureClamp]);
+
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => measureClamp());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [measureClamp]);
+
+  return (
+    <div className="mt-2 px-4">
+      <p
+        ref={textRef}
+        className={cn(
+          "whitespace-pre-wrap text-[15px] leading-[1.45]",
+          !expanded && "line-clamp-4",
+        )}
+      >
+        {body}
+      </p>
+      {showToggle ? (
+        <button
+          type="button"
+          onClick={() => setExpanded((prev) => !prev)}
+          className="mt-1 text-sm font-semibold hover:opacity-80"
+          style={{ color: accentColor }}
+        >
+          {expanded ? "Show less" : "Show more"}
+        </button>
+      ) : null}
+    </div>
   );
 }
 
@@ -224,11 +286,9 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
           <PostOptionsMenu post={post} isOwner={isOwner} />
         </div>
 
-        {body && (
-          <p className="mt-2 whitespace-pre-wrap px-4 text-[15px] leading-[1.45]">
-            {body}
-          </p>
-        )}
+        {body ? (
+          <CollapsiblePostBody body={body} accentColor={civic.chipText} />
+        ) : null}
 
         {post.media && post.media.length > 0 && (
           <div
@@ -254,9 +314,9 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
           </div>
         )}
 
-        <div className="mx-4 mt-2">
+        <div className="mx-4 mt-2 flex justify-center">
           <div
-            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5"
+            className="flex w-[80%] max-w-full items-center justify-between rounded-full px-4 py-1.5"
             style={{ backgroundColor: civic.actionBar }}
           >
               <ActionItem onClick={() => setCommentsOpen(true)}>
