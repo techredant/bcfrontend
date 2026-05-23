@@ -250,7 +250,7 @@ function CallUI({
 
   const callMode = useMemo(
     () => resolveCallMode(call, { urlMode: urlCallMode, isCaller }),
-    [call, urlCallMode, isCaller, call?.state.custom],
+    [call, urlCallMode, isCaller],
   );
   const isVideoCall = callMode === "video";
 

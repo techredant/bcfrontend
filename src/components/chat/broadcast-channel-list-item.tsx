@@ -54,7 +54,7 @@ export function BroadcastChannelListItem({ channel, onSelect }: Props) {
   useEffect(() => {
     const ids = memberIdsFromChannel(channel, myId);
     if (ids.length) void ensureProfiles(ids);
-  }, [channel.cid, myId, ensureProfiles]);
+  }, [channel, myId, ensureProfiles]);
 
   const profile = getProfile(remoteId);
   const displayName = resolveChatDisplayName(
@@ -66,7 +66,7 @@ export function BroadcastChannelListItem({ channel, onSelect }: Props) {
 
   const preview = useMemo(
     () => lastMessagePreview(channel, myId),
-    [channel.state.latestMessages, channel.state.messages, myId],
+    [channel, myId],
   );
 
   const lastAt =

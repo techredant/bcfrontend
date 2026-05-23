@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useAuth } from "@clerk/nextjs";
 import axios from "axios";
 import { X, ImagePlus } from "lucide-react";
@@ -119,10 +120,13 @@ export function ComposeModal() {
             {media.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-2">
                 {media.map((url) => (
-                  <img
+                  <Image
                     key={url}
                     src={url}
-                    alt=""
+                    alt="Upload preview"
+                    width={96}
+                    height={96}
+                    unoptimized
                     className="h-24 w-24 rounded-lg object-cover"
                   />
                 ))}

@@ -1,4 +1,4 @@
-import { api, apiDelete, apiGet, apiPost, apiPut } from "@/lib/api";
+import { api, apiGet, apiPost, apiPut } from "@/lib/api";
 import type {
   FeedResponse,
   MarketPlansResponse,

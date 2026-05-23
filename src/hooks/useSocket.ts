@@ -70,17 +70,24 @@ export function useSocket(clerkId?: string | null) {
     };
 
     const onPostUpdated = (post: Post) => {
-      updatePost(post);
+      if (
+        post.levelType === currentLevel.type &&
+        post.levelValue === currentLevel.value
+      ) {
+        updatePost(post);
+      }
     };
 
     socket.on("newPost", onNewPost);
     socket.on("postUpdated", onPostUpdated);
+    socket.on("updatePost", onPostUpdated);
 
     return () => {
       socket.off("connect", onConnect);
       socket.emit("leaveRoom", room);
       socket.off("newPost", onNewPost);
       socket.off("postUpdated", onPostUpdated);
+      socket.off("updatePost", onPostUpdated);
     };
   }, [currentLevel, prependPost, updatePost]);
 
