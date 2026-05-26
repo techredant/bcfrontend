@@ -19,6 +19,7 @@ import {
   Plus,
   Megaphone,
   Newspaper,
+  ListChecks,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { panelCard, panelCardHover } from "@/components/layout/panel-card-styles";
@@ -46,6 +47,7 @@ const navGroups: NavGroup[] = [
       { href: "/messages", label: "Chat", icon: MessageCircle },
       { href: "/status", label: "Status", icon: Clock },
       { href: "/news", label: "News", icon: Newspaper },
+      { href: "/polls", label: "Polls", icon: ListChecks },
       { href: "/members", label: "Members", icon: Users },
       { href: "/market", label: "Market", icon: ShoppingCart },
       { href: "/advertiser", label: "Promote", icon: Megaphone },

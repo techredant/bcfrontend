@@ -14,9 +14,6 @@ function LeftSidebarInner() {
       <ScrollArea className="h-full px-4 py-3">
         <div className={cn("mb-3 px-4 py-3.5", panelCard)}>
           <BroadcastLogo size={34} showLabel />
-          <p className="mt-1.5 text-[10px] font-medium tracking-wide text-muted-foreground">
-            Civic media · every ward
-          </p>
         </div>
 
         <LeftSidebarProfile />
