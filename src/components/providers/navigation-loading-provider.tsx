@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 const CLEAR_DELAY_MS = 180;
@@ -45,11 +45,7 @@ export function NavigationLoadingProvider({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const routeKey = useMemo(
-    () => `${pathname}?${searchParams.toString()}`,
-    [pathname, searchParams],
-  );
+  const [routeKey, setRouteKey] = useState(pathname);
   const [loading, setLoading] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -66,6 +62,10 @@ export function NavigationLoadingProvider({
       setLoading(false);
     }, FAILSAFE_TIMEOUT_MS);
   };
+
+  useEffect(() => {
+    setRouteKey(`${pathname}${window.location.search}`);
+  }, [pathname]);
 
   useEffect(() => {
     if (clearRef.current) clearTimeout(clearRef.current);
@@ -103,6 +103,9 @@ export function NavigationLoadingProvider({
   useEffect(() => {
     const originalPushState = window.history.pushState;
     const originalReplaceState = window.history.replaceState;
+    const notifyLocationChange = () => {
+      window.dispatchEvent(new Event("broadcast-location-change"));
+    };
 
     const maybeStartLoading = (url?: string | URL | null) => {
       if (!url) return;
@@ -114,17 +117,30 @@ export function NavigationLoadingProvider({
 
     window.history.pushState = function pushState(data, unused, url) {
       maybeStartLoading(url);
-      return originalPushState.apply(this, [data, unused, url]);
+      const result = originalPushState.apply(this, [data, unused, url]);
+      notifyLocationChange();
+      return result;
     };
 
     window.history.replaceState = function replaceState(data, unused, url) {
       maybeStartLoading(url);
-      return originalReplaceState.apply(this, [data, unused, url]);
+      const result = originalReplaceState.apply(this, [data, unused, url]);
+      notifyLocationChange();
+      return result;
     };
+
+    const handleLocationChange = () => {
+      setRouteKey(`${window.location.pathname}${window.location.search}`);
+    };
+
+    window.addEventListener("popstate", handleLocationChange);
+    window.addEventListener("broadcast-location-change", handleLocationChange);
 
     return () => {
       window.history.pushState = originalPushState;
       window.history.replaceState = originalReplaceState;
+      window.removeEventListener("popstate", handleLocationChange);
+      window.removeEventListener("broadcast-location-change", handleLocationChange);
     };
   }, []);
 
