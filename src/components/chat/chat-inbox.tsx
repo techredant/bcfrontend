@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { ChannelList } from "stream-chat-react";
 import { useChatContext } from "stream-chat-react";
 import type { Channel, ChannelFilters, ChannelSort } from "stream-chat";
+import { Users } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { startDirectChat } from "@/lib/start-chat";
 import { useChatContacts } from "@/hooks/useChatContacts";
@@ -82,6 +85,14 @@ export function ChatInbox() {
 
   return (
     <div className="flex h-full w-full flex-col">
+      <div className="border-b border-border px-3 py-2">
+        <Button variant="outline" size="sm" className="w-full gap-2" asChild>
+          <Link href="/messages/create-group">
+            <Users className="h-4 w-4" />
+            New group
+          </Link>
+        </Button>
+      </div>
       <div className="flex">
         {tabs.map((t) => (
           <button

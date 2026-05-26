@@ -8,9 +8,12 @@ export default function MessagesLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const isCallRoute = pathname?.startsWith("/messages/call/") ?? false;
+  const isFullWidth =
+    pathname?.startsWith("/messages/call/") ||
+    pathname?.startsWith("/messages/group/") ||
+    pathname === "/messages/create-group";
 
-  if (isCallRoute) {
+  if (isFullWidth) {
     return <>{children}</>;
   }
 

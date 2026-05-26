@@ -5,9 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useChatContext } from "stream-chat-react";
-import { ArrowLeft, Phone, User, Video } from "lucide-react";
+import { ArrowLeft, Phone, User, Users, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getRemoteChatMember, streamVideoCallId } from "@/lib/call-display";
+import {
+  getGroupChannelName,
+  isGroupChannel,
+  memberCountLabel,
+} from "@/lib/group-chat";
 import { resolveChatDisplayName } from "@/lib/stream";
 import { cn } from "@/lib/utils";
 import { useChatMemberProfiles } from "@/providers/chat-member-profiles-provider";
@@ -17,8 +22,10 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
   const { getProfile, ensureProfiles } = useChatMemberProfiles();
   const router = useRouter();
   const [displayName, setDisplayName] = useState("Chat");
+  const [subtitle, setSubtitle] = useState<string | undefined>();
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
   const [otherUserId, setOtherUserId] = useState<string | undefined>();
+  const [isGroup, setIsGroup] = useState(false);
   const isAiChannel = channelId.startsWith("ai-assistant-");
 
   useEffect(() => {
@@ -30,13 +37,28 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
         setDisplayName("AI Assistant");
         setAvatarUrl(undefined);
         setOtherUserId(undefined);
+        setIsGroup(false);
+        setSubtitle(undefined);
         return;
       }
 
       const myId = client.userID!;
+      const group = isGroupChannel(channel, myId);
+      setIsGroup(group);
+
+      if (group) {
+        setDisplayName(getGroupChannelName(channel));
+        setSubtitle(memberCountLabel(channel));
+        const data = channel.data as { image?: string } | undefined;
+        setAvatarUrl(data?.image);
+        setOtherUserId(undefined);
+        return;
+      }
+
       const remote = getRemoteChatMember(channel, myId);
       const otherId = remote?.user?.id || remote?.user_id || "";
       setOtherUserId(otherId || undefined);
+      setSubtitle(undefined);
 
       if (otherId) await ensureProfiles([otherId]);
 
@@ -56,6 +78,14 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
     );
   };
 
+  const onHeaderClick = () => {
+    if (isGroup) {
+      router.push(`/messages/group/${encodeURIComponent(channelId)}`);
+      return;
+    }
+    if (otherUserId) router.push(`/profile/${otherUserId}`);
+  };
+
   return (
     <div className="flex items-center gap-2 border-b border-border px-2 py-2">
       <Link href="/messages">
@@ -67,9 +97,7 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
       <button
         type="button"
         className="flex min-w-0 flex-1 items-center gap-2 text-left"
-        onClick={() => {
-          if (otherUserId) router.push(`/profile/${otherUserId}`);
-        }}
+        onClick={onHeaderClick}
       >
         {avatarUrl ? (
           <Image
@@ -82,10 +110,21 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
           />
         ) : (
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted">
-            <User className="h-4 w-4 text-muted-foreground" />
+            {isGroup ? (
+              <Users className="h-4 w-4 text-muted-foreground" />
+            ) : (
+              <User className="h-4 w-4 text-muted-foreground" />
+            )}
           </div>
         )}
-        <span className="truncate font-semibold">{displayName}</span>
+        <div className="min-w-0">
+          <span className="block truncate font-semibold">{displayName}</span>
+          {subtitle ? (
+            <span className="block truncate text-xs text-muted-foreground">
+              {subtitle}
+            </span>
+          ) : null}
+        </div>
       </button>
 
       {!isAiChannel ? (

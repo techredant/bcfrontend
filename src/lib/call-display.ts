@@ -1,4 +1,9 @@
 import type { Channel } from "stream-chat";
+import {
+  getGroupChannelName,
+  isGroupChannel,
+  memberCountLabel,
+} from "@/lib/group-chat";
 
 export function displayNameFromChatUser(
   user?: { id?: string; name?: string } | null,
@@ -58,4 +63,32 @@ export function streamVideoCallId(channelId: string) {
 
 export function messagingChannelCid(channelId: string) {
   return channelId.includes(":") ? channelId : `messaging:${channelId}`;
+}
+
+export type CallPeerInfo = {
+  name: string;
+  image?: string;
+  isGroup: boolean;
+  subtitle?: string;
+};
+
+export function getCallPeerInfo(channel: Channel, myId: string): CallPeerInfo {
+  const isGroup = isGroupChannel(channel, myId);
+
+  if (isGroup) {
+    const data = channel.data as { image?: string } | undefined;
+    return {
+      name: getGroupChannelName(channel),
+      image: data?.image,
+      isGroup: true,
+      subtitle: memberCountLabel(channel),
+    };
+  }
+
+  const remote = getRemoteChatMember(channel, myId);
+  return {
+    name: displayNameFromChatUser(remote?.user),
+    image: remote?.user?.image,
+    isGroup: false,
+  };
 }

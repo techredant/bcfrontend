@@ -24,8 +24,7 @@ import {
 import { BroadcastRingingCall } from "@/components/call/broadcast-ringing-call";
 import {
   buildCallMemberDisplayNames,
-  displayNameFromChatUser,
-  getRemoteChatMember,
+  getCallPeerInfo,
   messagingChannelCid,
   messagingChannelIdFromRoute,
   streamVideoCallId,
@@ -63,6 +62,8 @@ export function BroadcastCallScreen({
   const [remotePeer, setRemotePeer] = useState<{
     name: string;
     image?: string;
+    isGroup?: boolean;
+    subtitle?: string;
   }>({ name: "User" });
 
   useEffect(() => {
@@ -80,12 +81,15 @@ export function BroadcastCallScreen({
 
         const myId = chatClient.userID!;
         const nameMap = buildCallMemberDisplayNames(channel, myId);
-        const remote = getRemoteChatMember(channel, myId);
-        const remoteName = displayNameFromChatUser(remote?.user);
-        const remoteImage = remote?.user?.image;
+        const peer = getCallPeerInfo(channel, myId);
 
         if (!cancelled) {
-          setRemotePeer({ name: remoteName, image: remoteImage });
+          setRemotePeer({
+            name: peer.name,
+            image: peer.image,
+            isGroup: peer.isGroup,
+            subtitle: peer.subtitle,
+          });
         }
 
         await Promise.all(
@@ -241,7 +245,12 @@ function CallUI({
 }: {
   isCaller: boolean;
   urlCallMode: CallMode;
-  remotePeer: { name: string; image?: string };
+  remotePeer: {
+    name: string;
+    image?: string;
+    isGroup?: boolean;
+    subtitle?: string;
+  };
   onExit: () => void;
 }) {
   const call = useCall();
@@ -344,7 +353,11 @@ function CallUI({
             <span className="text-3xl">📞</span>
           </div>
           <p className="text-lg font-bold">{remotePeer.name}</p>
-          <p className="text-sm text-white/60">Voice call</p>
+          <p className="text-sm text-white/60">
+            {remotePeer.isGroup
+              ? remotePeer.subtitle || "Group voice call"
+              : "Voice call"}
+          </p>
         </div>
         <div className="border-t border-white/10 px-6 py-8">
           <BroadcastActiveCallControls showCamera={false} onHangup={hangup} />
@@ -360,7 +373,8 @@ function CallUI({
       </div>
       <div className="border-t border-white/10 bg-[#0b0b0f] px-6 py-6">
         <p className="mb-4 text-center text-xs font-medium text-white/50">
-          Video call · {remotePeer.name}
+          {remotePeer.isGroup ? "Group video" : "Video call"} · {remotePeer.name}
+          {remotePeer.subtitle ? ` · ${remotePeer.subtitle}` : ""}
         </p>
         <BroadcastActiveCallControls showCamera onHangup={hangup} />
       </div>

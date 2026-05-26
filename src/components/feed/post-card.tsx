@@ -33,6 +33,7 @@ import { motion } from "framer-motion";
 type PostCardProps = {
   post: Post;
   variant?: "default" | "home";
+  allPosts?: Post[];
 };
 
 function authorName(post: Post) {
@@ -150,7 +151,7 @@ function CollapsiblePostBody({
   );
 }
 
-export function PostCard({ post, variant = "default" }: PostCardProps) {
+export function PostCard({ post, variant = "default", allPosts }: PostCardProps) {
   const { resolvedTheme } = useTheme();
   const { getToken, userId } = useAuth();
   const userDetails = useUserStore((s) => s.userDetails);
@@ -395,6 +396,8 @@ export function PostCard({ post, variant = "default" }: PostCardProps) {
         onOpenChange={setMediaOpen}
         media={post.media ?? []}
         initialIndex={mediaIndex}
+        posts={allPosts}
+        initialPostId={post._id}
       />
     </>
   );

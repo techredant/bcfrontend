@@ -17,6 +17,8 @@ import {
   Settings,
   Shield,
   Plus,
+  Megaphone,
+  Newspaper,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { panelCard, panelCardHover } from "@/components/layout/panel-card-styles";
@@ -43,8 +45,10 @@ const navGroups: NavGroup[] = [
       { href: "/home", label: "Home", icon: Home },
       { href: "/messages", label: "Chat", icon: MessageCircle },
       { href: "/status", label: "Status", icon: Clock },
+      { href: "/news", label: "News", icon: Newspaper },
       { href: "/members", label: "Members", icon: Users },
       { href: "/market", label: "Market", icon: ShoppingCart },
+      { href: "/advertiser", label: "Promote", icon: Megaphone },
       { href: "/media", label: "Media", icon: Images },
     ],
   },
@@ -97,7 +101,7 @@ function NavLink({
       className={cn(
         "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all",
         active
-          ? "bg-gradient-to-r from-[#1e3a8a]/20 via-[#2563eb]/10 to-transparent text-foreground dark:from-[#1e3a8a]/30 dark:via-[#3b82f6]/12"
+          ? "bg-linear-to-r from-[#1e3a8a]/20 via-[#2563eb]/10 to-transparent text-foreground dark:from-[#1e3a8a]/30 dark:via-[#3b82f6]/12"
           : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
       )}
     >

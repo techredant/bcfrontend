@@ -11,6 +11,7 @@ import { ProfileUpdateCountdown } from "@/components/profile/profile-update-coun
 import { AccountAvatar } from "@/components/shared/account-avatar";
 import { AppearancePicker } from "@/components/layout/appearance-picker";
 import { EditProfileDialog } from "@/components/profile/edit-profile-dialog";
+import { NotificationPreferencesPanel } from "@/components/settings/notification-preferences";
 import { Button } from "@/components/ui/button";
 
 export default function SettingsPage() {
@@ -70,6 +71,13 @@ export default function SettingsPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section className="p-4">
+          <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
+            Notifications
+          </h2>
+          <NotificationPreferencesPanel />
         </section>
 
         <section className="p-4">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Moon, Sun, Monitor } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,11 @@ export function AppearancePicker({
   compact = false,
 }: AppearancePickerProps) {
   const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const options = [
     { id: "light", icon: Sun, label: "Light" },
@@ -34,10 +40,11 @@ export function AppearancePicker({
         <Button
           key={id}
           type="button"
-          variant={theme === id ? "default" : "outline"}
+          variant={mounted && theme === id ? "default" : "outline"}
           size={compact ? "sm" : "sm"}
           onClick={() => setTheme(id)}
           className="gap-1.5"
+          aria-pressed={mounted ? theme === id : false}
         >
           <Icon className="h-4 w-4" />
           {label}

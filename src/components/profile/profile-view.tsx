@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { Pencil } from "lucide-react";
 import { apiGet } from "@/lib/api";
@@ -25,6 +26,13 @@ type ProfileViewProps = {
   isOwnProfile?: boolean;
 };
 
+type ProfileTab = "posts" | "following" | "followers";
+
+function displayName(user: AppUser) {
+  const full = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
+  return full || user.companyName || user.nickName || "Member";
+}
+
 export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const { getToken, userId: meId } = useAuth();
   const setUserDetails = useUserStore((s) => s.setUserDetails);
@@ -32,9 +40,13 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const { refreshUser } = useAppUser();
   const [user, setUser] = useState<AppUser | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [members, setMembers] = useState<AppUser[]>([]);
+  const [myFollowing, setMyFollowing] = useState<string[]>([]);
+  const [activeTab, setActiveTab] = useState<ProfileTab>("posts");
   const [isFollowing, setIsFollowing] = useState(false);
   const [loading, setLoading] = useState(true);
   const [followLoading, setFollowLoading] = useState(false);
+  const [followBusy, setFollowBusy] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
 
   const load = useCallback(async () => {
@@ -47,11 +59,20 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
         setUserDetails(userData);
       }
 
+      const requesterId = meId ?? clerkId;
+      const [usersRes, myState] = await Promise.all([
+        apiGet<{ users?: AppUser[] }>(`/api/users?clerkId=${requesterId}`, token),
+        meId
+          ? apiGet<{ following?: string[] }>(
+              `/api/users/${meId}/follow-state`,
+              token,
+            )
+          : Promise.resolve({ following: [] }),
+      ]);
+
+      setMembers(usersRes.users ?? []);
+      setMyFollowing(myState.following ?? []);
       if (meId && !isOwnProfile) {
-        const myState = await apiGet<{ following?: string[] }>(
-          `/api/users/${meId}/follow-state`,
-          token,
-        );
         setIsFollowing((myState.following ?? []).includes(clerkId));
       }
 
@@ -59,6 +80,7 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
       setPosts(Array.isArray(feed) ? feed : []);
     } catch (err) {
       console.error(err);
+      setMembers([]);
     } finally {
       setLoading(false);
     }
@@ -82,11 +104,48 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
         },
       );
       setIsFollowing(!isFollowing);
+      setMyFollowing((prev) =>
+        isFollowing ? prev.filter((id) => id !== clerkId) : [...prev, clerkId],
+      );
       void load();
     } catch (err) {
       console.error(err);
     } finally {
       setFollowLoading(false);
+    }
+  };
+
+  const toggleMemberFollow = async (targetId: string) => {
+    if (!meId || targetId === meId) return;
+    setFollowBusy(targetId);
+    const alreadyFollowing = myFollowing.includes(targetId);
+    const action = alreadyFollowing ? "unfollow" : "follow";
+
+    setMyFollowing((prev) =>
+      alreadyFollowing
+        ? prev.filter((id) => id !== targetId)
+        : [...prev, targetId],
+    );
+
+    try {
+      const token = await getToken();
+      await fetch(
+        `${API_PUBLIC_URL}/api/users/${meId}/follow-action/${targetId}?action=${action}`,
+        {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        },
+      );
+      if (targetId === clerkId) setIsFollowing(!alreadyFollowing);
+    } catch (err) {
+      console.error(err);
+      setMyFollowing((prev) =>
+        alreadyFollowing
+          ? [...prev, targetId]
+          : prev.filter((id) => id !== targetId),
+      );
+    } finally {
+      setFollowBusy(null);
     }
   };
 
@@ -115,6 +174,21 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const avatarSrc = accountImage(displayUser, null);
   const profileUpdatePending =
     isOwnProfile && isProfileUpdatePending(displayUser);
+  const followers = displayUser.followers ?? [];
+  const following = displayUser.following ?? [];
+  const memberById = new Map(members.map((member) => [member.clerkId, member]));
+  const followersList = followers
+    .map((id) => memberById.get(id))
+    .filter((member): member is AppUser => Boolean(member));
+  const followingList = following
+    .map((id) => memberById.get(id))
+    .filter((member): member is AppUser => Boolean(member));
+  const tabs: { key: ProfileTab; label: string; count: number }[] = [
+    { key: "posts", label: "Posts", count: posts.length },
+    { key: "following", label: "Following", count: following.length },
+    { key: "followers", label: "Followers", count: followers.length },
+  ];
+  const tabUsers = activeTab === "following" ? followingList : followersList;
 
   return (
     <>
@@ -129,7 +203,7 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
           }}
         />
       )}
-      <div className="relative h-48 bg-gradient-to-br from-primary/30 via-violet-900/20 to-background" />
+      <div className="relative h-48 bg-linear-to-br from-primary/30 via-violet-900/20 to-background" />
       <div className="px-4 pb-4">
         <div className="-mt-16 flex items-end justify-between">
           <div className="relative">
@@ -189,14 +263,22 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
             </p>
           )}
           <div className="mt-3 flex gap-4 text-sm">
-            <span>
-              <strong>{displayUser.following?.length ?? 0}</strong>{" "}
+            <button
+              type="button"
+              onClick={() => setActiveTab("following")}
+              className="text-left hover:opacity-80"
+            >
+              <strong>{following.length}</strong>{" "}
               <span className="text-muted-foreground">Following</span>
-            </span>
-            <span>
-              <strong>{displayUser.followers?.length ?? 0}</strong>{" "}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("followers")}
+              className="text-left hover:opacity-80"
+            >
+              <strong>{followers.length}</strong>{" "}
               <span className="text-muted-foreground">Followers</span>
-            </span>
+            </button>
           </div>
           {(displayUser.county || displayUser.ward) && (
             <p className="mt-2 text-sm text-muted-foreground">
@@ -209,18 +291,100 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
       </div>
       <div className="border-b border-border">
         <nav className="flex">
-          <button
-            type="button"
-            className="flex-1 border-b-2 border-primary py-4 text-center font-bold"
-          >
-            Posts
-          </button>
+          {tabs.map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setActiveTab(tab.key)}
+              className={`flex-1 border-b-2 py-3 text-center transition-colors ${
+                activeTab === tab.key
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <span className="block text-sm font-extrabold">{tab.count}</span>
+              <span className="text-xs font-semibold">{tab.label}</span>
+            </button>
+          ))}
         </nav>
       </div>
-      {posts.length === 0 ? (
+      {activeTab === "posts" ? (
+        posts.length === 0 ? (
         <p className="py-12 text-center text-muted-foreground">No posts yet</p>
       ) : (
-        posts.map((post) => <PostCard key={post._id} post={post} />)
+        posts.map((post) => (
+          <PostCard key={post._id} post={post} allPosts={posts} />
+        ))
+        )
+      ) : tabUsers.length === 0 ? (
+        <p className="py-12 text-center text-muted-foreground">
+          {activeTab === "followers"
+            ? "No followers yet"
+            : "Not following anyone yet"}
+        </p>
+      ) : (
+        <>
+          <p className="px-4 py-3 text-sm text-muted-foreground">
+            {tabUsers.length} {tabUsers.length === 1 ? "person" : "people"} ·{" "}
+            {activeTab}
+          </p>
+          <ul className="divide-y divide-border">
+            {tabUsers.map((member) => {
+              const id = member.clerkId;
+              const isMe = id === meId;
+              const memberName = displayName(member);
+              const memberImage = accountImage(member, null);
+              const memberFollowing = myFollowing.includes(id);
+
+              return (
+                <li key={id} className="flex items-center gap-3 px-4 py-3">
+                  <Link href={`/profile/${id}`} className="shrink-0">
+                    <Avatar className="h-12 w-12">
+                      <AvatarImage src={memberImage} />
+                      <AvatarFallback>
+                        {memberName[0]?.toUpperCase() ?? "?"}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/profile/${id}`}
+                      className="flex items-center gap-1 font-semibold hover:underline"
+                    >
+                      <span className="truncate">{memberName}</span>
+                      {member.isVerified && <VerifiedBadge size={14} />}
+                    </Link>
+                    {member.nickName ? (
+                      <p className="truncate text-sm text-muted-foreground">
+                        {formatNickHandle(member.nickName)}
+                      </p>
+                    ) : null}
+                    {member.companyName && member.firstName ? (
+                      <p className="truncate text-sm text-muted-foreground">
+                        {member.companyName}
+                      </p>
+                    ) : null}
+                  </div>
+                  {isMe ? (
+                    <span className="rounded-full bg-muted px-3 py-1.5 text-xs font-bold text-muted-foreground">
+                      You
+                    </span>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant={memberFollowing ? "outline" : "default"}
+                      disabled={followBusy === id}
+                      onClick={() => void toggleMemberFollow(id)}
+                      className="rounded-full font-bold"
+                    >
+                      {memberFollowing ? "Following" : "Follow"}
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </>
   );

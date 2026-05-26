@@ -172,3 +172,12 @@ body {
     scroll-behavior: smooth;
   }
 }
+
+@keyframes navigation-loading {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(330%);
+  }
+}

@@ -12,7 +12,7 @@ import { useUiStore } from "@/stores/uiStore";
 import { useUserStore } from "@/stores/userStore";
 import { useFeedStore } from "@/stores/feedStore";
 import { Button } from "@/components/ui/button";
-import { API_PUBLIC_URL } from "@/constants/api";
+import { uploadMediaFile } from "@/lib/media-upload";
 import type { Post } from "@/types/post";
 
 export function ComposeModal() {
@@ -30,16 +30,15 @@ export function ComposeModal() {
   const handleUpload = async (file: File) => {
     setUploading(true);
     try {
-      const form = new FormData();
-      form.append("file", file);
-      const res = await fetch(`${API_PUBLIC_URL}/api/media/upload`, {
-        method: "POST",
-        body: form,
-      });
-      const data = await res.json();
-      if (data?.url) setMedia((m) => [...m, data.url]);
+      const url = await uploadMediaFile(file);
+      if (url) {
+        setMedia((m) => [...m, url]);
+      } else {
+        toast.error("Could not upload media. Check your connection and try again.");
+      }
     } catch (err) {
       console.error(err);
+      toast.error("Could not upload media. Check your connection and try again.");
     } finally {
       setUploading(false);
     }

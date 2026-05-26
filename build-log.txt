@@ -1,0 +1,33 @@
+﻿
+> desktop@0.1.0 build
+> next build
+
+   Γû▓ Next.js 15.5.18
+   - Environments: .env.local
+
+   Creating an optimized production build ...
+ Γ£ô Compiled successfully in 20.0s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/31) ...
+npm :  Γ¿» useSearchParams() should be wrapped in a suspense boundary at page "/market/live". Read more: 
+https://nextjs.org/docs/messages/missing-suspense-with-csr-bailout
+At C:\Users\Administrator\AppData\Local\Temp\ps-script-063966bd-6c26-4962-98fb-aadcfcdb0fd5.ps1:93 char:28
++ cd c:\BroadCastMobile\web; npm run build 2>&1 | Out-File -FilePath c: ...
++                            ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Γ¿» useSearchP...ith-csr-bailout:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    at g (C:\BroadCastMobile\web\.next\server\chunks\8181.js:14:26560)
+    at m (C:\BroadCastMobile\web\.next\server\chunks\8181.js:38:11873)
+    at t (C:\BroadCastMobile\web\.next\server\app\(app)\market\live\page.js:1:2036)
+    at n3 (C:\BroadCastMobile\web\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:82831)
+    at n6 (C:\BroadCastMobile\web\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:84601)
+    at n5 (C:\BroadCastMobile\web\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:104801)
+    at n7 (C:\BroadCastMobile\web\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:102219)
+    at n8 (C:\BroadCastMobile\web\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:83183)
+    at n6 (C:\BroadCastMobile\web\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:84647)
+    at n5 (C:\BroadCastMobile\web\node_modules\next\dist\compiled\next-server\app-page.runtime.prod.js:2:104801)
+Error occurred prerendering page "/market/live". Read more: https://nextjs.org/docs/messages/prerender-error
+Export encountered an error on /(app)/market/live/page: /market/live, exiting the build.
+ Γ¿» Next.js build worker exited with code: 1 and signal: null

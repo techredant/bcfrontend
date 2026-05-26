@@ -8,7 +8,6 @@ import {
   Mic2,
   MapPin,
   Megaphone,
-  Landmark,
   Users,
   Flame,
   ChevronRight,
@@ -153,7 +152,7 @@ function SectionLabel({
     <div className="flex items-start gap-2.5 px-4 pt-4">
       <div
         className={cn(
-          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#FE2C55]/20 to-[#7B2FF7]/15",
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-br from-[#FE2C55]/20 to-[#7B2FF7]/15",
           accent,
         )}
       >
@@ -258,7 +257,7 @@ export function RightPanel() {
         <div className="sticky top-0 z-10 pb-3 pt-1">
           <div
             className={cn(
-              "overflow-hidden rounded-2xl bg-gradient-to-br from-[#FE2C55]/8 via-card to-[#7B2FF7]/8",
+              "overflow-hidden rounded-2xl bg-linear-to-br from-[#FE2C55]/8 via-card to-[#7B2FF7]/8",
               panelCard,
             )}
           >
@@ -285,7 +284,7 @@ export function RightPanel() {
         {levelLabel && (
           <section
             className={cn(
-              "mb-4 overflow-hidden bg-gradient-to-br from-emerald-500/10 via-card to-card",
+              "mb-4 overflow-hidden bg-linear-to-br from-emerald-500/10 via-card to-card",
               panelCard,
             )}
           >
@@ -343,7 +342,7 @@ export function RightPanel() {
                   key={call.id}
                   href={`/live/${call.id}`}
                   className={cn(
-                    "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#FE2C55]/10 to-card/80 p-3 transition-all",
+                    "group flex items-center gap-3 rounded-xl bg-linear-to-r from-[#FE2C55]/10 to-card/80 p-3 transition-all",
                     itemLift,
                   )}
                 >
@@ -407,7 +406,7 @@ export function RightPanel() {
                   key={call.id}
                   href={`/spaces/${call.id}`}
                   className={cn(
-                    "group flex items-center gap-3 rounded-xl bg-gradient-to-r from-violet-500/10 to-card/80 p-3 transition-all",
+                    "group flex items-center gap-3 rounded-xl bg-linear-to-r from-violet-500/10 to-card/80 p-3 transition-all",
                     itemLift,
                   )}
                 >
@@ -449,9 +448,9 @@ export function RightPanel() {
         {/* Political agenda */}
         <section className={cn("mb-4 overflow-hidden", panelCard)}>
           <SectionLabel
-            icon={Landmark}
-            title="On the agenda"
-            subtitle="What your community is debating right now"
+            icon={Flame}
+            title="Trending now"
+            subtitle="Fast-moving topics across your community"
             accent="text-amber-600 dark:text-amber-400"
           />
           <ul className="pb-1">
@@ -489,7 +488,7 @@ export function RightPanel() {
                       {item.label}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {item.posts} voices in the conversation
+                      {item.posts} posts in the conversation
                     </p>
                   </Link>
                 </li>
@@ -500,7 +499,7 @@ export function RightPanel() {
             href="/home"
             className="mx-3 mb-3 flex items-center justify-center gap-1 rounded-xl bg-muted/50 py-2.5 text-sm font-bold text-foreground transition-colors hover:bg-muted/80"
           >
-            View full agenda
+            See more trends
             <ChevronRight className="h-4 w-4" />
           </Link>
         </section>
@@ -509,8 +508,8 @@ export function RightPanel() {
         <section className={cn("mb-4 overflow-hidden", panelCard)}>
           <SectionLabel
             icon={Users}
-            title="Voices to know"
-            subtitle="Leaders and hosts shaping the debate"
+            title="Community spotlight"
+            subtitle="People and hosts active in civic conversations"
           />
           <ul className="space-y-1 px-2 pb-2">
             {suggestedVoices.map((voice) => (
@@ -524,7 +523,7 @@ export function RightPanel() {
                 >
                   <div
                     className={cn(
-                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-xs font-extrabold text-foreground",
+                      "flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-xs font-extrabold text-foreground",
                       voice.accent,
                     )}
                   >
@@ -548,7 +547,7 @@ export function RightPanel() {
               variant="secondary"
               className="w-full rounded-xl font-bold"
             >
-              Discover more voices
+              Explore community
             </Button>
           </Link>
         </section>

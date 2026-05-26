@@ -1,20 +1,26 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { io, type Socket } from "socket.io-client";
 import { API_PUBLIC_URL } from "@/constants/api";
+import { getFeedRoomsForViewer } from "@/lib/feed-rooms";
+import {
+  handleNotificationDataRedirect,
+  mapSocketPayloadToNotification,
+} from "@/lib/notification-routing";
+import { showBrowserNotification } from "@/lib/browser-notifications";
 import { useUserStore } from "@/stores/userStore";
 import { useFeedStore } from "@/stores/feedStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import type { Post } from "@/types/post";
 
-/** Vercel deployments often don't support Socket.IO websockets — use polling only. */
 function socketOptions() {
   const isVercel = API_PUBLIC_URL.includes("vercel.app");
   return {
     transports: isVercel
       ? ["polling"]
-      : ["polling", "websocket"],
+      : (["polling", "websocket"] as ("polling" | "websocket")[]),
     reconnectionAttempts: isVercel ? 2 : 5,
     timeout: 10000,
   };
@@ -25,7 +31,9 @@ export function useSocket(clerkId?: string | null) {
   const currentLevel = useUserStore((s) => s.currentLevel);
   const prependPost = useFeedStore((s) => s.prependPost);
   const updatePost = useFeedStore((s) => s.updatePost);
-  const addNotification = useNotificationStore((s) => s.addNotification);
+  const mergeNotification = useNotificationStore((s) => s.mergeNotification);
+  const setUnreadCount = useNotificationStore((s) => s.setUnreadCount);
+  const router = useRouter();
 
   useEffect(() => {
     if (!clerkId) return;
@@ -33,13 +41,12 @@ export function useSocket(clerkId?: string | null) {
     const socket = io(API_PUBLIC_URL, socketOptions());
     socketRef.current = socket;
 
-    socket.on("connect", () => {
+    const onConnect = () => {
       socket.emit("join", clerkId);
-    });
+    };
 
-    socket.on("connect_error", () => {
-      // Feed still works via REST; avoid console spam from failed websocket
-    });
+    socket.on("connect", onConnect);
+    if (socket.connected) onConnect();
 
     return () => {
       socket.disconnect();
@@ -51,31 +58,28 @@ export function useSocket(clerkId?: string | null) {
     const socket = socketRef.current;
     if (!socket || !currentLevel) return;
 
-    const room = `level-${currentLevel.type}-${currentLevel.value}`;
+    const rooms = getFeedRoomsForViewer(
+      currentLevel.type,
+      currentLevel.value,
+    );
 
-    const onConnect = () => {
-      socket.emit("joinRoom", room);
+    const joinAll = () => {
+      if (rooms.length === 0) return;
+      socket.emit("joinRooms", rooms);
+      if (rooms.length === 1) {
+        socket.emit("joinRoom", rooms[0]);
+      }
     };
 
-    if (socket.connected) onConnect();
-    socket.on("connect", onConnect);
+    if (socket.connected) joinAll();
+    socket.on("connect", joinAll);
 
     const onNewPost = (post: Post) => {
-      if (
-        post.levelType === currentLevel.type &&
-        post.levelValue === currentLevel.value
-      ) {
-        prependPost(post);
-      }
+      prependPost(post);
     };
 
     const onPostUpdated = (post: Post) => {
-      if (
-        post.levelType === currentLevel.type &&
-        post.levelValue === currentLevel.value
-      ) {
-        updatePost(post);
-      }
+      updatePost(post);
     };
 
     socket.on("newPost", onNewPost);
@@ -83,8 +87,10 @@ export function useSocket(clerkId?: string | null) {
     socket.on("updatePost", onPostUpdated);
 
     return () => {
-      socket.off("connect", onConnect);
-      socket.emit("leaveRoom", room);
+      socket.off("connect", joinAll);
+      for (const room of rooms) {
+        socket.emit("leaveRoom", room);
+      }
       socket.off("newPost", onNewPost);
       socket.off("postUpdated", onPostUpdated);
       socket.off("updatePost", onPostUpdated);
@@ -96,19 +102,35 @@ export function useSocket(clerkId?: string | null) {
     if (!socket || !clerkId) return;
 
     const onNotify = (payload: {
+      _id?: string;
       id?: string;
       type?: string;
       title?: string;
       body?: string;
+      read?: boolean;
+      createdAt?: string;
+      data?: Record<string, unknown>;
+      unreadCount?: number;
     }) => {
-      addNotification({
-        id: payload.id ?? crypto.randomUUID(),
-        type: payload.type ?? "general",
-        title: payload.title ?? "Notification",
-        body: payload.body,
-        read: false,
-        createdAt: new Date().toISOString(),
-        data: payload as Record<string, unknown>,
+      const incoming = mapSocketPayloadToNotification(payload);
+      mergeNotification(incoming);
+
+      if (typeof payload.unreadCount === "number") {
+        setUnreadCount(payload.unreadCount);
+      } else if (!incoming.read) {
+        setUnreadCount(useNotificationStore.getState().unreadCount + 1);
+      }
+
+      const title = incoming.title || "Notification";
+      const body = incoming.body;
+      const data = incoming.data;
+
+      showBrowserNotification(title, {
+        body,
+        tag: incoming._id || incoming.type,
+        onClick: () => {
+          if (data) handleNotificationDataRedirect(router, data);
+        },
       });
     };
 
@@ -116,7 +138,7 @@ export function useSocket(clerkId?: string | null) {
     return () => {
       socket.off("newNotification", onNotify);
     };
-  }, [clerkId, addNotification]);
+  }, [clerkId, mergeNotification, setUnreadCount, router]);
 
   return socketRef;
 }

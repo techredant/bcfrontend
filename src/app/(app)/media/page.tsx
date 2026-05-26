@@ -17,6 +17,7 @@ export default function MediaPage() {
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerMedia, setViewerMedia] = useState<string[]>([]);
   const [viewerIndex, setViewerIndex] = useState(0);
+  const [viewerPostId, setViewerPostId] = useState<string | undefined>();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -49,6 +50,7 @@ export default function MediaPage() {
     if (media.length === 0) return;
     setViewerMedia(media);
     setViewerIndex(startIndex);
+    setViewerPostId(post._id);
     setViewerOpen(true);
   };
 
@@ -104,6 +106,8 @@ export default function MediaPage() {
         onOpenChange={setViewerOpen}
         media={viewerMedia}
         initialIndex={viewerIndex}
+        posts={postsWithMedia}
+        initialPostId={viewerPostId}
       />
     </>
   );

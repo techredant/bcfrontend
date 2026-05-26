@@ -16,7 +16,9 @@ export default function ExplorePage() {
       {loadingPosts && posts.length === 0 ? (
         <p className="p-8 text-center text-muted-foreground">Loading trends…</p>
       ) : (
-        posts.map((post) => <PostCard key={post._id} post={post} />)
+        posts.map((post) => (
+          <PostCard key={post._id} post={post} allPosts={posts} />
+        ))
       )}
     </>
   );
