@@ -44,7 +44,7 @@ export function useWebRTC(
     if (!call || !isActive) return;
 
     const unsubJoined = call.on("call.session_participant_joined", (e) => {
-      callDebug.log("participant-joined", e.participant?.userId);
+      callDebug.log("participant-joined", e.participant?.user?.id);
     });
 
     return () => {

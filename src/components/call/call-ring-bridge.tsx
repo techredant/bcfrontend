@@ -24,7 +24,7 @@ export function CallRingBridge() {
   userIdRef.current = userId;
 
   useEffect(() => {
-    registerCallVideoClient(videoClient);
+    registerCallVideoClient(videoClient ?? null);
     return () => registerCallVideoClient(null);
   }, [videoClient]);
 
