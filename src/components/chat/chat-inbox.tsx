@@ -152,18 +152,6 @@ export function ChatInbox() {
           </Button>
         </div>
 
-        {tab === "chats" ? (
-          <div className="flex items-center gap-2 rounded-full border border-border/60 bg-background/80 px-3 py-2 shadow-sm">
-            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search conversations..."
-              className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
-            />
-          </div>
-        ) : null}
-
         <div className="flex rounded-xl bg-muted/70 p-1">
           {tabs.map((t) => (
             <button
@@ -207,43 +195,62 @@ export function ChatInbox() {
       ) : null}
 
       {tab === "chats" ? (
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
-          <ChannelList
-            filters={filters}
-            sort={sort}
-            options={{ state: true, presence: true, watch: true }}
-            channelRenderFilterFn={channelRenderFilterFn}
-            renderChannels={(channels) => (
-              <div className="flex flex-col gap-0.5">
-                {channels.length === 0 ? (
-                  <div className="mx-2 flex flex-col items-center rounded-2xl border border-dashed border-border/70 bg-background/40 px-4 py-10 text-center">
-                    <MessageSquarePlus className="mb-3 h-8 w-8 text-muted-foreground/50" />
-                    <p className="text-sm font-medium text-foreground">
-                      {search.trim()
-                        ? "No matches"
-                        : "No conversations yet"}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {search.trim()
-                        ? "Try a different search term."
-                        : "Start from Following or Followers."}
-                    </p>
-                  </div>
-                ) : (
-                  channels.map((channel) => (
-                    <BroadcastChannelListItem
-                      key={channel.cid}
-                      channel={channel}
-                      active={!!channel.id && channel.id === activeChannelId}
-                      onSelect={() => {
-                        if (channel.id) router.push(`/messages/${channel.id}`);
-                      }}
-                    />
-                  ))
-                )}
-              </div>
-            )}
-          />
+        <div className="flex min-h-0 flex-1 flex-col px-2 py-2">
+          <div className="mb-2 px-1">
+            <div className="flex items-center gap-2 rounded-full border border-border/60 bg-background/80 px-3 py-2 shadow-sm">
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search conversations..."
+                className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              />
+            </div>
+          </div>
+          <div className="broadcast-inbox-channel-list min-h-0 flex-1 overflow-y-auto">
+            <ChannelList
+              filters={filters}
+              sort={sort}
+              options={{ state: true, presence: true, watch: true }}
+              channelRenderFilterFn={channelRenderFilterFn}
+              renderChannels={(channels) => (
+                <ul className="flex w-full flex-col space-y-0.5">
+                  {channels.length === 0 ? (
+                    <li className="px-2">
+                      <div className="flex flex-col items-center rounded-2xl border border-dashed border-border/70 bg-background/40 px-4 py-10 text-center">
+                        <MessageSquarePlus className="mb-3 h-8 w-8 text-muted-foreground/50" />
+                        <p className="text-sm font-medium text-foreground">
+                          {search.trim()
+                            ? "No matches"
+                            : "No conversations yet"}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {search.trim()
+                            ? "Try a different search term."
+                            : "Start from Following or Followers."}
+                        </p>
+                      </div>
+                    </li>
+                  ) : (
+                    channels.map((channel) => (
+                      <li key={channel.cid} className="w-full">
+                        <BroadcastChannelListItem
+                          channel={channel}
+                          active={
+                            !!channel.id && channel.id === activeChannelId
+                          }
+                          onSelect={() => {
+                            if (channel.id)
+                              router.push(`/messages/${channel.id}`);
+                          }}
+                        />
+                      </li>
+                    ))
+                  )}
+                </ul>
+              )}
+            />
+          </div>
         </div>
       ) : tab === "following" ? (
         <ChatContactsList

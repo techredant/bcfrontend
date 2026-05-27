@@ -77,6 +77,18 @@ body {
 
 .str-chat__channel-list {
   background: transparent !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.broadcast-inbox-channel-list,
+.broadcast-inbox-channel-list .str-chat,
+.broadcast-inbox-channel-list .str-chat__channel-list,
+.broadcast-inbox-channel-list .str-chat-channel-list,
+.broadcast-inbox-channel-list .str-chat__channel-list-messenger,
+.broadcast-inbox-channel-list .str-chat__channel-list-messenger__main {
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 .str-chat__main-panel {

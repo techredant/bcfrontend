@@ -151,7 +151,7 @@ export function BroadcastChannelListItem({
   return (
     <div
       className={cn(
-        "group relative flex w-full items-center rounded-xl transition-colors",
+        "group relative w-full rounded-xl transition-colors",
         active
           ? "bg-primary/10 ring-1 ring-primary/25"
           : "hover:bg-accent/60",
@@ -160,20 +160,20 @@ export function BroadcastChannelListItem({
       <button
         type="button"
         onClick={onSelect}
-        className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left"
+        className="flex w-full items-center gap-3 px-3 py-2.5 pr-10 text-left"
       >
         <div className="relative shrink-0">
           {group ? (
             avatarUrl ? (
-              <Avatar className="h-12 w-12 ring-2 ring-background">
+              <Avatar className="h-10 w-10 ring-2 ring-background">
                 <AvatarImage src={avatarUrl} alt={displayName} />
                 <AvatarFallback>
-                  <Users className="h-5 w-5" />
+                  <Users className="h-4 w-4" />
                 </AvatarFallback>
               </Avatar>
             ) : (
-              <Avatar className="h-12 w-12 ring-2 ring-background">
-                <AvatarFallback className="bg-gradient-to-br from-primary/20 to-primary/5 text-sm font-bold text-primary">
+              <Avatar className="h-10 w-10 ring-2 ring-background">
+                <AvatarFallback className="bg-gradient-to-br from-primary/20 to-primary/5 text-xs font-bold text-primary">
                   {displayName.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -181,7 +181,7 @@ export function BroadcastChannelListItem({
           ) : (
             <PresenceAvatar
               userId={remoteId}
-              size={48}
+              size={40}
               image={avatarUrl}
               fallback={displayName}
             />
@@ -197,7 +197,7 @@ export function BroadcastChannelListItem({
           <div className="flex items-center justify-between gap-2">
             <span
               className={cn(
-                "truncate text-[15px]",
+                "truncate text-sm",
                 unread > 0 ? "font-bold" : "font-semibold",
               )}
             >
@@ -212,7 +212,7 @@ export function BroadcastChannelListItem({
           <div className="mt-0.5 flex items-center justify-between gap-2">
             <p
               className={cn(
-                "truncate text-sm",
+                "truncate text-xs",
                 unread > 0
                   ? "font-medium text-foreground"
                   : "text-muted-foreground",
@@ -234,7 +234,7 @@ export function BroadcastChannelListItem({
           <button
             type="button"
             className={cn(
-              "mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-opacity hover:bg-background/80 hover:text-foreground",
+              "absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-opacity hover:bg-background/80 hover:text-foreground",
               active
                 ? "opacity-100"
                 : "opacity-0 group-hover:opacity-100 focus:opacity-100",
