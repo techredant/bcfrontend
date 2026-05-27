@@ -48,9 +48,9 @@ export function ChatContactsList({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="px-3 py-2">
-        <div className="flex items-center gap-2 rounded-full bg-muted px-3 py-2">
+    <div className="flex min-h-0 flex-1 flex-col px-2 py-2">
+      <div className="mb-2 px-1">
+        <div className="flex items-center gap-2 rounded-full border border-border/60 bg-background/80 px-3 py-2 shadow-sm">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
             type="search"
@@ -67,7 +67,7 @@ export function ChatContactsList({
           {emptyLabel}
         </p>
       ) : (
-        <ul className="min-h-0 flex-1 overflow-y-auto">
+        <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
           {filtered.map((u) => {
             const busy = startingId === u.clerkId;
             return (
@@ -77,7 +77,7 @@ export function ChatContactsList({
                   disabled={Boolean(startingId)}
                   onClick={() => onStartChat(u)}
                   className={cn(
-                    "flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-accent/60",
+                    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-accent/60",
                     busy && "opacity-70",
                   )}
                 >

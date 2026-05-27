@@ -88,7 +88,7 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
   };
 
   return (
-    <div className="flex items-center gap-2 border-b border-border px-2 py-2">
+    <div className="flex items-center gap-2 border-b border-border/60 bg-card/70 px-3 py-2.5 backdrop-blur-md">
       <Link href="/messages">
         <Button variant="ghost" size="icon" aria-label="Back">
           <ArrowLeft className="h-5 w-5" />

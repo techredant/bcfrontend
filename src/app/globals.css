@@ -166,6 +166,19 @@ body {
   width: 100% !important;
 }
 
+.broadcast-chat-channel .str-chat__message-input {
+  border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent) !important;
+  background: color-mix(in oklab, var(--card) 70%, transparent) !important;
+  backdrop-filter: blur(8px);
+  padding: 0.75rem 1rem !important;
+}
+
+.broadcast-chat-channel .str-chat__message-textarea-container {
+  border-radius: 9999px !important;
+  border: 1px solid color-mix(in oklab, var(--border) 70%, transparent) !important;
+  background: var(--background) !important;
+}
+
 /* Smooth page transitions */
 @media (prefers-reduced-motion: no-preference) {
   html {

@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useMemo } from "react";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNowStrict } from "date-fns";
 import type { Channel } from "stream-chat";
 import { useChatContext } from "stream-chat-react";
 import {
   Bell,
   BellOff,
-  MoreVertical,
+  MoreHorizontal,
   Pin,
   PinOff,
   Trash2,
@@ -43,6 +43,11 @@ function lastMessagePreview(channel: Channel, myId?: string) {
     channel.state.messages?.[channel.state.messages.length - 1];
   if (!msg) return "Nothing yet…";
 
+  if (msg.type === "system") {
+    const text = msg.text?.trim();
+    return text || "Update";
+  }
+
   const text = msg.text?.trim();
   if (text) {
     const prefix = msg.user?.id === myId ? "You: " : "";
@@ -51,20 +56,42 @@ function lastMessagePreview(channel: Channel, myId?: string) {
 
   if (msg.attachments?.length) {
     const type = msg.attachments[0]?.type;
-    if (type === "image") return "📷 Photo";
-    if (type === "video") return "🎥 Video";
-    return "📎 Attachment";
+    if (type === "image") return "Photo";
+    if (type === "video") return "Video";
+    return "Attachment";
   }
 
   return "New message";
 }
 
+function compactTime(date: Date): string {
+  const raw = formatDistanceToNowStrict(date, { addSuffix: false });
+  return raw
+    .replace(" seconds", "s")
+    .replace(" second", "s")
+    .replace(" minutes", "m")
+    .replace(" minute", "m")
+    .replace(" hours", "h")
+    .replace(" hour", "h")
+    .replace(" days", "d")
+    .replace(" day", "d")
+    .replace(" months", "mo")
+    .replace(" month", "mo")
+    .replace(" years", "y")
+    .replace(" year", "y");
+}
+
 type Props = {
   channel: Channel;
+  active?: boolean;
   onSelect: () => void;
 };
 
-export function BroadcastChannelListItem({ channel, onSelect }: Props) {
+export function BroadcastChannelListItem({
+  channel,
+  active = false,
+  onSelect,
+}: Props) {
   const { client } = useChatContext();
   const { getProfile, ensureProfiles } = useChatMemberProfiles();
   const myId = client?.userID;
@@ -122,70 +149,100 @@ export function BroadcastChannelListItem({ channel, onSelect }: Props) {
   }, [channel]);
 
   return (
-    <div className="flex w-full items-center hover:bg-accent/50">
+    <div
+      className={cn(
+        "group relative flex w-full items-center rounded-xl transition-colors",
+        active
+          ? "bg-primary/10 ring-1 ring-primary/25"
+          : "hover:bg-accent/60",
+      )}
+    >
       <button
         type="button"
         onClick={onSelect}
-        className={cn(
-          "flex min-w-0 flex-1 items-center gap-3 px-4 py-3 text-left transition-colors",
-        )}
+        className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-left"
       >
-        {group ? (
-          avatarUrl ? (
-            <Avatar className="h-11 w-11 shrink-0">
-              <AvatarImage src={avatarUrl} alt={displayName} />
-              <AvatarFallback>
-                <Users className="h-5 w-5" />
-              </AvatarFallback>
-            </Avatar>
+        <div className="relative shrink-0">
+          {group ? (
+            avatarUrl ? (
+              <Avatar className="h-12 w-12 ring-2 ring-background">
+                <AvatarImage src={avatarUrl} alt={displayName} />
+                <AvatarFallback>
+                  <Users className="h-5 w-5" />
+                </AvatarFallback>
+              </Avatar>
+            ) : (
+              <Avatar className="h-12 w-12 ring-2 ring-background">
+                <AvatarFallback className="bg-gradient-to-br from-primary/20 to-primary/5 text-sm font-bold text-primary">
+                  {displayName.slice(0, 2).toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+            )
           ) : (
-            <Avatar className="h-11 w-11 shrink-0">
-              <AvatarFallback className="bg-primary/10 text-primary">
-                {displayName.slice(0, 2).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-          )
-        ) : (
-          <PresenceAvatar
-            userId={remoteId}
-            size={44}
-            image={avatarUrl}
-            fallback={displayName}
-          />
-        )}
-
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="truncate font-bold">{displayName}</span>
-            {lastAt && (
-              <time className="shrink-0 text-xs text-muted-foreground">
-                {formatDistanceToNow(new Date(lastAt), { addSuffix: false })}
-              </time>
-            )}
-          </div>
-          <p className="truncate text-sm text-muted-foreground">{preview}</p>
+            <PresenceAvatar
+              userId={remoteId}
+              size={48}
+              image={avatarUrl}
+              fallback={displayName}
+            />
+          )}
+          {isPinned ? (
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">
+              <Pin className="h-2.5 w-2.5" />
+            </span>
+          ) : null}
         </div>
 
-        {unread > 0 && (
-          <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
-            {unread > 9 ? "9+" : unread}
-          </span>
-        )}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <span
+              className={cn(
+                "truncate text-[15px]",
+                unread > 0 ? "font-bold" : "font-semibold",
+              )}
+            >
+              {displayName}
+            </span>
+            {lastAt ? (
+              <time className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+                {compactTime(new Date(lastAt))}
+              </time>
+            ) : null}
+          </div>
+          <div className="mt-0.5 flex items-center justify-between gap-2">
+            <p
+              className={cn(
+                "truncate text-sm",
+                unread > 0
+                  ? "font-medium text-foreground"
+                  : "text-muted-foreground",
+              )}
+            >
+              {preview}
+            </p>
+            {unread > 0 ? (
+              <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+                {unread > 9 ? "9+" : unread}
+              </span>
+            ) : null}
+          </div>
+        </div>
       </button>
-
-      {isPinned ? (
-        <Pin className="mr-1 h-3.5 w-3.5 shrink-0 text-primary" />
-      ) : null}
 
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-foreground"
+            className={cn(
+              "mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-opacity hover:bg-background/80 hover:text-foreground",
+              active
+                ? "opacity-100"
+                : "opacity-0 group-hover:opacity-100 focus:opacity-100",
+            )}
             aria-label="Chat options"
             onClick={(e) => e.stopPropagation()}
           >
-            <MoreVertical className="h-4 w-4" />
+            <MoreHorizontal className="h-4 w-4" />
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-44">
