@@ -88,7 +88,16 @@ export async function joinCallWithMedia(
   }
 
   const task = (async () => {
-    if (call.state.callingState !== CallingState.JOINED) {
+    if (call.state.callingState === CallingState.JOINING) {
+      try {
+        await waitUntilJoined(call);
+      } catch (err) {
+        if (call.state.callingState === CallingState.LEFT) {
+          return;
+        }
+        throw err;
+      }
+    } else if (call.state.callingState !== CallingState.JOINED) {
       await call.join({ video: isVideoCall });
       try {
         await waitUntilJoined(call);
