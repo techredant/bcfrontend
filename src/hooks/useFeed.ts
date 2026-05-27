@@ -7,7 +7,8 @@ import { useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
 
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 50;
+const MAX_AUTO_PAGES = 20;
 
 export function useFeed() {
   const { getToken } = useAuth();
@@ -36,15 +37,36 @@ export function useFeed() {
       else setLoadingMore(true);
 
       try {
+        if (replace && isFirst) {
+          const allPosts: Post[] = [];
+          let nextPage = 1;
+          let keepLoading = true;
+
+          while (keepLoading && nextPage <= MAX_AUTO_PAGES) {
+            const data = await apiGet<Post[]>(
+              `/api/posts?levelType=${currentLevel.type}&levelValue=${encodeURIComponent(currentLevel.value)}&page=${nextPage}&limit=${PAGE_SIZE}`,
+              token,
+            );
+            const list = Array.isArray(data) ? data : [];
+            allPosts.push(...list);
+            keepLoading = list.length >= PAGE_SIZE;
+            nextPage += 1;
+          }
+
+          setPosts(allPosts);
+          setHasMorePosts(keepLoading);
+          setPage(nextPage);
+          return;
+        }
+
         const data = await apiGet<Post[]>(
           `/api/posts?levelType=${currentLevel.type}&levelValue=${encodeURIComponent(currentLevel.value)}&page=${pageNum}&limit=${PAGE_SIZE}`,
           token,
         );
         const list = Array.isArray(data) ? data : [];
-        if (replace) setPosts(list);
-        else appendPosts(list);
+        appendPosts(list);
         setHasMorePosts(list.length >= PAGE_SIZE);
-        setPage(pageNum);
+        setPage(pageNum + 1);
       } catch (err) {
         console.error("Feed fetch error:", err);
       } finally {

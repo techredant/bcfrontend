@@ -8,14 +8,15 @@ import {
   Repeat2,
   Eye,
   Quote,
+  MapPin,
 } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { apiPost } from "@/lib/api";
 import { cn, formatNickHandle, stripNickPrefix } from "@/lib/utils";
-import { getPoliticalColors } from "@/constants/political-theme";
+import { formatPostLevel, getPoliticalColors } from "@/constants/political-theme";
 import { useUserStore } from "@/stores/userStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
@@ -160,16 +161,22 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
   const [likeBurst, setLikeBurst] = useState(0);
   const [localLikes, setLocalLikes] = useState<string[]>(post.likes ?? []);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [commentPost, setCommentPost] = useState<Post>(post);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaIndex, setMediaIndex] = useState(0);
   const isHome = variant === "home";
   const body = getPostBody(post);
   const civic = getPoliticalColors(resolvedTheme === "dark");
   const isOwner = Boolean(clerkId && post.user?.clerkId === clerkId);
+  const postLevelLabel = formatPostLevel(post.levelValue, post.levelType);
 
   useEffect(() => {
     setLocalLikes(post.likes ?? []);
   }, [post._id, post.likes]);
+
+  useEffect(() => {
+    setCommentPost(post);
+  }, [post]);
 
   const liked = clerkId ? localLikes.includes(clerkId) : false;
   const likeCount = localLikes.length;
@@ -237,6 +244,13 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
   };
 
   const profileId = post.user?.clerkId;
+  const mediaViewerPosts = useMemo(() => {
+    const postsWithMedia = (allPosts ?? []).filter(
+      (item) => (item.media?.length ?? 0) > 0,
+    );
+    const hasCurrentPost = postsWithMedia.some((item) => item._id === post._id);
+    return hasCurrentPost ? postsWithMedia : [post, ...postsWithMedia];
+  }, [allPosts, post]);
 
   return (
     <>
@@ -274,6 +288,19 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                 {formatNickHandle(post.user.nickName)}
               </span>
             )}
+            {postLevelLabel ? (
+              <span
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide"
+                style={{
+                  backgroundColor: civic.chipBg,
+                  borderColor: civic.chipText,
+                  color: civic.chipText,
+                }}
+              >
+                <MapPin className="h-3 w-3" />
+                {postLevelLabel}
+              </span>
+            ) : null}
           </div>
 
           {post.createdAt && (
@@ -320,7 +347,12 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
             className="flex w-[80%] max-w-full items-center justify-between rounded-full px-4 py-1.5"
             style={{ backgroundColor: civic.actionBar }}
           >
-              <ActionItem onClick={() => setCommentsOpen(true)}>
+              <ActionItem
+                onClick={() => {
+                  setCommentPost(post);
+                  setCommentsOpen(true);
+                }}
+              >
                 <div className="flex flex-row items-center gap-1 text-muted-foreground">
                   <MessageCircle className="h-[22px] w-[22px]" strokeWidth={2} />
                   <ActionCount count={post.commentCount} />
@@ -386,7 +418,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
       </motion.article>
 
       <CommentModal
-        post={post}
+        post={commentPost}
         open={commentsOpen}
         onOpenChange={setCommentsOpen}
       />
@@ -396,8 +428,12 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
         onOpenChange={setMediaOpen}
         media={post.media ?? []}
         initialIndex={mediaIndex}
-        posts={allPosts}
+        posts={mediaViewerPosts}
         initialPostId={post._id}
+        onComment={(activePost) => {
+          setCommentPost(activePost);
+          setCommentsOpen(true);
+        }}
       />
     </>
   );

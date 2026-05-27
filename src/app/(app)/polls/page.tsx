@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ListChecks, Lock, MessageCircle, Share2 } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Heart, ListChecks, Lock, MessageCircle, Send, Share2, X } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { apiGet, apiPost } from "@/lib/api";
@@ -45,6 +46,23 @@ type Poll = {
   myVoteOptionId?: string | null;
 };
 
+type PollComment = {
+  _id: string;
+  pollId: string;
+  userId: string;
+  text: string;
+  likes?: string[];
+  createdAt?: string;
+  user?: {
+    firstName?: string;
+    lastName?: string;
+    nickName?: string;
+    companyName?: string;
+    image?: string;
+    isVerified?: boolean;
+  };
+};
+
 function upsertPoll(list: Poll[], poll: Poll) {
   const index = list.findIndex((item) => item._id === poll._id);
   if (index < 0) return [poll, ...list];
@@ -75,17 +93,19 @@ function PollCard({
   userId,
   busy,
   onVote,
+  onOpenComments,
 }: {
   poll: Poll;
   userId?: string | null;
   busy: boolean;
   onVote: (pollId: string, optionId: string) => void;
+  onOpenComments: (poll: Poll) => void;
 }) {
   const name = creatorName(poll);
   const hasResults = poll.hasVoted || poll.status === "closed";
 
   return (
-    <article className="border-b border-border px-4 py-4">
+    <article className=" px-4 py-4 ">
       <div className="flex gap-3">
         <Avatar className="h-11 w-11 shrink-0">
           <AvatarImage src={poll.creator?.image} />
@@ -154,10 +174,14 @@ function PollCard({
 
           <div className="mt-3 flex items-center gap-4 text-sm text-muted-foreground">
             <span>{poll.totalVotes} {poll.totalVotes === 1 ? "vote" : "votes"}</span>
-            <span className="inline-flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onOpenComments(poll)}
+              className="inline-flex items-center gap-1 transition-colors hover:text-foreground"
+            >
               <MessageCircle className="h-4 w-4" />
               {poll.commentCount ?? 0}
-            </span>
+            </button>
             <span className="inline-flex items-center gap-1">
               <Share2 className="h-4 w-4" />
               {poll.shareCount ?? 0}
@@ -169,6 +193,205 @@ function PollCard({
   );
 }
 
+function commentAuthorName(comment: PollComment) {
+  const user = comment.user;
+  if (!user) return "Member";
+  const full = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
+  return full || user.companyName || user.nickName || "Member";
+}
+
+function PollCommentsDialog({
+  poll,
+  open,
+  onOpenChange,
+  userId,
+  onCommentAdded,
+}: {
+  poll: Poll | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  userId?: string | null;
+  onCommentAdded: (pollId: string) => void;
+}) {
+  const { getToken } = useAuth();
+  const [comments, setComments] = useState<PollComment[]>([]);
+  const [text, setText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [posting, setPosting] = useState(false);
+  const [likeBusy, setLikeBusy] = useState<string | null>(null);
+
+  const loadComments = useCallback(async () => {
+    if (!poll?._id || !open) return;
+    setLoading(true);
+    try {
+      const token = await getToken();
+      const data = await apiGet<PollComment[]>(
+        `/api/polls/${poll._id}/comments?limit=50`,
+        token,
+      );
+      setComments(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error("poll comments:", err);
+      setComments([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [getToken, open, poll?._id]);
+
+  useEffect(() => {
+    void loadComments();
+  }, [loadComments]);
+
+  const postComment = async () => {
+    if (!poll?._id || !userId || !text.trim()) return;
+    setPosting(true);
+    try {
+      const token = await getToken();
+      const created = await apiPost<PollComment>(
+        `/api/polls/${poll._id}/comments`,
+        { userId, text: text.trim() },
+        token,
+      );
+      setComments((prev) => [created, ...prev]);
+      setText("");
+      onCommentAdded(poll._id);
+    } catch (err) {
+      console.error("post poll comment:", err);
+      toast.error("Could not post comment");
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  const likeComment = async (comment: PollComment) => {
+    if (!poll?._id || !userId) {
+      toast.error("Sign in to like comments");
+      return;
+    }
+    setLikeBusy(comment._id);
+    try {
+      const token = await getToken();
+      const updated = await apiPost<PollComment>(
+        `/api/polls/${poll._id}/comments/${comment._id}/like`,
+        { userId },
+        token,
+      );
+      setComments((prev) =>
+        prev.map((item) => (item._id === updated._id ? updated : item)),
+      );
+    } catch (err) {
+      console.error("like poll comment:", err);
+      toast.error("Could not like comment");
+    } finally {
+      setLikeBusy(null);
+    }
+  };
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-80 bg-black/60 backdrop-blur-sm" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-80 flex max-h-[82vh] w-[min(560px,calc(100vw-24px))] -translate-x-1/2 -translate-y-1/2 flex-col rounded-3xl border border-border bg-background shadow-2xl outline-none">
+          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+            <div>
+              <Dialog.Title className="text-lg font-bold">Poll comments</Dialog.Title>
+              {poll ? (
+                <p className="line-clamp-1 text-sm text-muted-foreground">
+                  {poll.question}
+                </p>
+              ) : null}
+            </div>
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                className="rounded-full p-2 hover:bg-muted"
+                aria-label="Close"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </Dialog.Close>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {loading ? (
+              <p className="p-8 text-center text-muted-foreground">
+                Loading comments...
+              </p>
+            ) : comments.length === 0 ? (
+              <p className="p-8 text-center text-muted-foreground">
+                No comments yet. Start the conversation.
+              </p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {comments.map((comment) => {
+                  const name = commentAuthorName(comment);
+                  const liked = Boolean(userId && comment.likes?.includes(userId));
+                  return (
+                    <li key={comment._id} className="flex gap-3 px-4 py-3">
+                      <Avatar className="h-9 w-9 shrink-0">
+                        <AvatarImage src={comment.user?.image} />
+                        <AvatarFallback>{name[0]?.toUpperCase() ?? "?"}</AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1">
+                          <span className="truncate text-sm font-bold">{name}</span>
+                          {comment.user?.isVerified && <VerifiedBadge size={13} />}
+                          {comment.user?.nickName ? (
+                            <span className="truncate text-xs text-muted-foreground">
+                              {formatNickHandle(comment.user.nickName)}
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-0.5 whitespace-pre-wrap text-sm">
+                          {comment.text}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={likeBusy === comment._id}
+                        onClick={() => void likeComment(comment)}
+                        className={`flex shrink-0 flex-col items-center gap-1 rounded-full px-2 py-1 text-xs font-bold ${
+                          liked ? "text-[#E0245E]" : "text-muted-foreground"
+                        }`}
+                        aria-label={liked ? "Unlike comment" : "Like comment"}
+                      >
+                        <Heart className={`h-4 w-4 ${liked ? "fill-[#E0245E]" : ""}`} />
+                        {comment.likes?.length ?? 0}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+
+          <div className="border-t border-border p-3">
+            <div className="flex items-end gap-2">
+              <textarea
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                placeholder={userId ? "Add a comment" : "Sign in to comment"}
+                disabled={!userId || posting}
+                rows={2}
+                className="min-h-11 flex-1 resize-none rounded-2xl border border-border bg-muted/40 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring disabled:opacity-60"
+              />
+              <button
+                type="button"
+                disabled={!userId || posting || !text.trim()}
+                onClick={() => void postComment()}
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"
+                aria-label="Post comment"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 export default function PollsPage() {
   const { getToken, userId } = useAuth();
   const currentLevel = useUserStore((s) => s.currentLevel);
@@ -176,6 +399,7 @@ export default function PollsPage() {
   const [polls, setPolls] = useState<Poll[]>([]);
   const [loading, setLoading] = useState(true);
   const [voteBusy, setVoteBusy] = useState<string | null>(null);
+  const [commentsPoll, setCommentsPoll] = useState<Poll | null>(null);
 
   const levelType = currentLevel?.type ?? "home";
   const levelValue = currentLevel?.value ?? "Kenya";
@@ -241,9 +465,24 @@ export default function PollsPage() {
     }
   };
 
+  const incrementCommentCount = (pollId: string) => {
+    setPolls((prev) =>
+      prev.map((poll) =>
+        poll._id === pollId
+          ? { ...poll, commentCount: (poll.commentCount ?? 0) + 1 }
+          : poll,
+      ),
+    );
+    setCommentsPoll((poll) =>
+      poll && poll._id === pollId
+        ? { ...poll, commentCount: (poll.commentCount ?? 0) + 1 }
+        : poll,
+    );
+  };
+
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-20  bg-background/80 backdrop-blur-md">
         <div className="flex items-center gap-3 px-4 py-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <ListChecks className="h-5 w-5" />
@@ -256,7 +495,7 @@ export default function PollsPage() {
           </div>
         </div>
 
-        <nav className="flex border-t border-border">
+        <nav className="flex ">
           {tabs.map((item) => (
             <button
               key={item.key}
@@ -309,9 +548,20 @@ export default function PollsPage() {
             userId={userId}
             busy={voteBusy?.startsWith(`${poll._id}:`) ?? false}
             onVote={vote}
+            onOpenComments={setCommentsPoll}
           />
         ))
       )}
+
+      <PollCommentsDialog
+        poll={commentsPoll}
+        open={Boolean(commentsPoll)}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) setCommentsPoll(null);
+        }}
+        userId={userId}
+        onCommentAdded={incrementCommentCount}
+      />
     </>
   );
 }

@@ -2,10 +2,31 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import Link from "next/link";
+import { formatDistanceToNow } from "date-fns";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Eye,
+  Heart,
+  MapPin,
+  MessageCircle,
+  Quote,
+  Repeat2,
+  X,
+} from "lucide-react";
+import { useAuth } from "@clerk/nextjs";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import { apiPost } from "@/lib/api";
 import { isVideoMedia, resolveMediaUrls } from "@/lib/media-utils";
-import { cn } from "@/lib/utils";
+import { cn, formatNickHandle, stripNickPrefix } from "@/lib/utils";
+import { formatPostLevel } from "@/constants/political-theme";
+import { getPostBody } from "@/components/feed/post-body";
+import { useFeedStore } from "@/stores/feedStore";
+import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
 
 type Props = {
@@ -15,6 +36,7 @@ type Props = {
   initialIndex?: number;
   posts?: Post[];
   initialPostId?: string;
+  onComment?: (post: Post) => void;
 };
 
 export function MediaViewerModal({
@@ -24,10 +46,26 @@ export function MediaViewerModal({
   initialIndex = 0,
   posts,
   initialPostId,
+  onComment,
 }: Props) {
-  const postsWithMedia = useMemo(
+  const { getToken, userId } = useAuth();
+  const userDetails = useUserStore((s) => s.userDetails);
+  const clerkId = userDetails?.clerkId ?? userId;
+  const updateFeedPost = useFeedStore((s) => s.updatePost);
+  const [postOverrides, setPostOverrides] = useState<Record<string, Post>>({});
+  const basePostsWithMedia = useMemo(
     () => (posts ?? []).filter((post) => (post.media?.length ?? 0) > 0),
     [posts],
+  );
+  const postIdsKey = useMemo(
+    () => basePostsWithMedia.map((post) => post._id).join("|"),
+    [basePostsWithMedia],
+  );
+  const basePostsRef = useRef<Post[]>(basePostsWithMedia);
+  const postsWithMedia = useMemo(
+    () =>
+      basePostsWithMedia.map((post) => postOverrides[post._id] ?? post),
+    [basePostsWithMedia, postOverrides],
   );
   const [postIndex, setPostIndex] = useState(0);
   const [index, setIndex] = useState(initialIndex);
@@ -42,19 +80,98 @@ export function MediaViewerModal({
   const resolved = useMemo(() => resolveMediaUrls(activeMedia), [activeMedia]);
 
   useEffect(() => {
+    basePostsRef.current = basePostsWithMedia;
+  }, [basePostsWithMedia]);
+
+  useEffect(() => {
     if (!open) return;
 
     const nextPostIndex = initialPostId
-      ? postsWithMedia.findIndex((post) => post._id === initialPostId)
+      ? basePostsRef.current.findIndex((post) => post._id === initialPostId)
       : -1;
     setPostIndex(nextPostIndex >= 0 ? nextPostIndex : 0);
     setIndex(initialIndex);
     setVerticalDirection(null);
-  }, [open, initialIndex, initialPostId, postsWithMedia]);
+  }, [initialIndex, initialPostId, open, postIdsKey]);
 
   const current = resolved[index];
   const hasMultiple = resolved.length > 1;
   const canNavigatePosts = postsWithMedia.length > 1;
+  const activeBody = activePost ? getPostBody(activePost) : "";
+  const activeAuthor = activePost?.user;
+  const activeAuthorName = activeAuthor
+    ? `${activeAuthor.firstName ?? ""} ${activeAuthor.lastName ?? ""}`.trim() ||
+      activeAuthor.companyName ||
+      activeAuthor.nickName ||
+      "Member"
+    : "Member";
+  const activeProfileId = activeAuthor?.clerkId;
+  const activeLevel = formatPostLevel(activePost?.levelValue, activePost?.levelType);
+  const activeLikes = activePost?.likes ?? [];
+  const activeLiked = Boolean(clerkId && activeLikes.includes(clerkId));
+  const recastCount =
+    typeof activePost?.recastCount === "number"
+      ? activePost.recastCount
+      : Array.isArray(activePost?.recasts)
+        ? activePost.recasts.length
+        : 0;
+  const quoteCount =
+    typeof activePost?.quoteCount === "number"
+      ? activePost.quoteCount
+      : Array.isArray(activePost?.recites)
+        ? activePost.recites.length
+        : 0;
+
+  const applyPostUpdate = useCallback(
+    (updated: Post) => {
+      setPostOverrides((prev) => ({ ...prev, [updated._id]: updated }));
+      updateFeedPost(updated);
+    },
+    [updateFeedPost],
+  );
+
+  const handleLikeActivePost = async () => {
+    if (!activePost || !clerkId) return;
+
+    const wasLiked = activeLiked;
+    const optimisticLikes = wasLiked
+      ? activeLikes.filter((id) => id !== clerkId)
+      : [...activeLikes, clerkId];
+    applyPostUpdate({ ...activePost, likes: optimisticLikes });
+
+    try {
+      const token = await getToken();
+      const updated = await apiPost<Post>(
+        `/api/posts/${activePost._id}/like`,
+        { userId: clerkId },
+        token,
+      );
+      applyPostUpdate(updated);
+    } catch (err) {
+      console.error(err);
+      applyPostUpdate(activePost);
+    }
+  };
+
+  const handleRecastActivePost = async () => {
+    if (!activePost || !clerkId) return;
+    try {
+      const token = await getToken();
+      const nickname =
+        stripNickPrefix(userDetails?.nickName) ||
+        userDetails?.firstName ||
+        "Member";
+      const updated = await apiPost<Post>(
+        `/api/posts/${activePost._id}/recast`,
+        { userId: clerkId, nickname },
+        token,
+      );
+      applyPostUpdate(updated);
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not recast");
+    }
+  };
 
   const goPrev = () => {
     setIndex((i) => (i <= 0 ? resolved.length - 1 : i - 1));
@@ -132,9 +249,9 @@ export function MediaViewerModal({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[70] bg-black/90 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-70 bg-black/90 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
         <Dialog.Content
-          className="fixed inset-0 z-[70] flex flex-col outline-none"
+          className="fixed inset-0 z-70 flex flex-col outline-none"
           onWheel={handleWheel}
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
@@ -177,38 +294,155 @@ export function MediaViewerModal({
               </button>
             )}
 
-            <div
-              key={`${activePost?._id ?? "single"}-${index}`}
-              className={cn(
-                "flex max-h-full max-w-full items-center justify-center transition-all duration-300 ease-out",
-                verticalDirection === "up" && "animate-in slide-in-from-bottom-8 fade-in-0",
-                verticalDirection === "down" && "animate-in slide-in-from-top-8 fade-in-0",
-              )}
-            >
-              {isVideoMedia(current) ? (
-                <video
-                  key={current}
-                  src={current}
-                  controls
-                  autoPlay
-                  className="max-h-[calc(100vh-8rem)] max-w-full rounded-lg"
-                />
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  key={current}
-                  src={current}
-                  alt=""
-                  className="max-h-[calc(100vh-8rem)] max-w-full object-contain"
-                />
-              )}
+            <div className="relative h-full w-full">
+              <div
+                key={`${activePost?._id ?? "single"}-${index}`}
+                className={cn(
+                  "flex h-full min-h-0 max-h-full max-w-full items-center justify-center transition-all duration-300 ease-out",
+                  verticalDirection === "up" && "animate-in slide-in-from-bottom-8 fade-in-0",
+                  verticalDirection === "down" && "animate-in slide-in-from-top-8 fade-in-0",
+                )}
+              >
+                {isVideoMedia(current) ? (
+                  <video
+                    key={current}
+                    src={current}
+                    controls
+                    autoPlay
+                    className="max-h-[calc(100vh-8rem)] max-w-full rounded-lg"
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={current}
+                    src={current}
+                    alt=""
+                    className="max-h-[calc(100vh-8rem)] max-w-full object-contain"
+                  />
+                )}
+              </div>
+
+              {activePost ? (
+                <>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-black/85 via-black/35 to-transparent" />
+
+                  <aside className="absolute bottom-5 left-4 right-24 max-w-2xl text-white sm:left-8 sm:right-32">
+                    <div className="flex items-center gap-3">
+                      <Link
+                        href={activeProfileId ? `/profile/${activeProfileId}` : "#"}
+                        onClick={() => onOpenChange(false)}
+                        className="shrink-0"
+                      >
+                        <Avatar className="h-11 w-11 border border-white/20">
+                          <AvatarImage src={activeAuthor?.image} />
+                          <AvatarFallback>{activeAuthorName[0]}</AvatarFallback>
+                        </Avatar>
+                      </Link>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1">
+                          <Link
+                            href={activeProfileId ? `/profile/${activeProfileId}` : "#"}
+                            onClick={() => onOpenChange(false)}
+                            className="truncate font-bold drop-shadow hover:underline"
+                          >
+                            {activeAuthorName}
+                          </Link>
+                          {activeAuthor?.isVerified && <VerifiedBadge size={14} />}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-1 text-xs text-white/70">
+                          {activeAuthor?.nickName ? (
+                            <span>{formatNickHandle(activeAuthor.nickName)}</span>
+                          ) : null}
+                          {activePost.createdAt ? (
+                            <span>
+                              {activeAuthor?.nickName ? "· " : ""}
+                              {formatDistanceToNow(new Date(activePost.createdAt), {
+                                addSuffix: false,
+                              })}
+                            </span>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+
+                    {activeLevel ? (
+                      <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white/85 backdrop-blur">
+                        <MapPin className="h-3 w-3" />
+                        {activeLevel}
+                      </div>
+                    ) : null}
+
+                    {activeBody ? (
+                      <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-white drop-shadow">
+                        {activeBody}
+                      </p>
+                    ) : null}
+                  </aside>
+
+                  <div className="absolute bottom-10 right-3 z-20 flex flex-col items-center gap-3 text-white sm:right-6">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!activePost) return;
+                        onOpenChange(false);
+                        window.setTimeout(() => onComment?.(activePost), 0);
+                      }}
+                      className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
+                    >
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                        <MessageCircle className="h-5 w-5" />
+                      </span>
+                      <span className="text-xs font-bold">{activePost.commentCount ?? 0}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toast.message("Recite is available in the mobile app")}
+                      className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
+                    >
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                        <Quote className="h-5 w-5" />
+                      </span>
+                      <span className="text-xs font-bold">{quoteCount}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleRecastActivePost()}
+                      className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
+                    >
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                        <Repeat2 className="h-5 w-5" />
+                      </span>
+                      <span className="text-xs font-bold">{recastCount}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleLikeActivePost()}
+                      className={cn(
+                        "flex flex-col items-center gap-1 rounded-full drop-shadow hover:scale-105",
+                        activeLiked ? "text-[#E0245E]" : "text-white",
+                      )}
+                    >
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                        <Heart className={cn("h-5 w-5", activeLiked && "fill-[#E0245E]")} />
+                      </span>
+                      <span className="text-xs font-bold">{activeLikes.length}</span>
+                    </button>
+                    <div className="flex flex-col items-center gap-1 rounded-full text-white/70 drop-shadow">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                        <Eye className="h-5 w-5" />
+                      </span>
+                      <span className="text-xs font-bold">{activePost.views ?? 0}</span>
+                    </div>
+                  </div>
+                </>
+              ) : null}
             </div>
 
             {hasMultiple && (
               <button
                 type="button"
                 onClick={goNext}
-                className="absolute right-2 z-10 rounded-full bg-black/50 p-2 text-white hover:bg-black/70"
+                className="absolute right-20 z-10 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 sm:right-24"
                 aria-label="Next"
               >
                 <ChevronRight className="h-6 w-6" />
