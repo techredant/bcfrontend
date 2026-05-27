@@ -7,7 +7,6 @@ import { useAuth } from "@clerk/nextjs";
 import { useChatContext } from "stream-chat-react";
 import {
   CallingState,
-  SpeakerLayout,
   StreamCall,
   useCall,
   useCallStateHooks,
@@ -21,6 +20,7 @@ import {
   BroadcastOutgoingCallControls,
 } from "@/components/call/broadcast-call-controls";
 import { BroadcastRingingCall } from "@/components/call/broadcast-ringing-call";
+import { BroadcastVideoCallLayout } from "@/components/call/broadcast-video-call-layout";
 import { resolveCallMode, type CallMode } from "@/lib/call-mode";
 import { joinCallWithMedia } from "@/lib/call-media";
 import { useCallManager } from "@/hooks/use-call-manager";
@@ -271,8 +271,8 @@ function CallUI({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-black">
-      <div className="relative min-h-0 flex-1 [&_.str-video__speaker-layout]:h-full">
-        <SpeakerLayout />
+      <div className="relative min-h-0 flex-1">
+        <BroadcastVideoCallLayout />
       </div>
       <div className="border-t border-white/10 bg-[#0b0b0f] px-6 py-6">
         <p className="mb-4 text-center text-xs font-medium text-white/50">
