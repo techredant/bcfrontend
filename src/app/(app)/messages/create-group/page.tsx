@@ -110,7 +110,7 @@ export default function CreateGroupPage() {
         </Button>
       </header>
 
-      <div className="space-y-3 border-b border-border px-4 py-4">
+      <div className="space-y-3 px-4 py-4">
         <div className="flex items-center gap-3">
           <button
             type="button"
@@ -152,7 +152,7 @@ export default function CreateGroupPage() {
         </p>
       </div>
 
-      <div className="flex items-center gap-2 border-b border-border px-4 py-2">
+      <div className="flex items-center gap-2 px-4 py-2">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
         <input
           value={search}
@@ -174,7 +174,7 @@ export default function CreateGroupPage() {
               <li key={user.clerkId}>
                 <button
                   type="button"
-                  className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left hover:bg-accent/40"
+                  className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-accent/40"
                   onClick={() => toggleMember(user)}
                 >
                   <Image

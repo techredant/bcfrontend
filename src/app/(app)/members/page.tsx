@@ -54,15 +54,24 @@ export default function MembersPage() {
     const q = search.trim().toLowerCase();
     return members.filter((m) => {
       const id = m.clerkId ?? "";
-      const isFollowing = following.includes(id);
-      if (filter === "following" && !isFollowing) return false;
-      if (filter === "discover" && isFollowing) return false;
+      const isFollowingUser = following.includes(id);
+      if (filter === "following" && !isFollowingUser) return false;
+      if (filter === "discover" && isFollowingUser) return false;
       if (!q) return true;
       const name =
         `${m.firstName ?? ""} ${m.lastName ?? ""} ${m.nickName ?? ""} ${m.companyName ?? ""}`.toLowerCase();
       return name.includes(q);
     });
   }, [members, following, search, filter]);
+
+  const sortedMembers = useMemo(() => {
+    if (!myId) return filtered;
+    return [...filtered].sort((a, b) => {
+      if (a.clerkId === myId) return -1;
+      if (b.clerkId === myId) return 1;
+      return 0;
+    });
+  }, [filtered, myId]);
 
   const toggleFollow = async (targetId: string) => {
     if (!myId) return;
@@ -100,13 +109,22 @@ export default function MembersPage() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
-        <h1 className="px-4 py-3 text-xl font-bold">Members</h1>
-        <p className="px-4 pb-3 text-sm text-muted-foreground">
-          Find and follow people in Broadcast
-        </p>
+        <div className="flex items-start justify-between gap-3 px-4 py-3">
+          <div>
+            <h1 className="text-xl font-bold">Members</h1>
+            <p className="text-sm text-muted-foreground">
+              Find and follow people in Broadcast
+            </p>
+          </div>
+          {!loading && (
+            <p className="shrink-0 pt-0.5 text-sm font-semibold tabular-nums text-muted-foreground">
+              {members.length} {members.length === 1 ? "member" : "members"}
+            </p>
+          )}
+        </div>
       </header>
 
-      <div className="border-b border-border px-4 py-3">
+      <div className="px-4 py-3">
         <input
           type="search"
           placeholder="Search members"
@@ -134,11 +152,11 @@ export default function MembersPage() {
 
       {loading ? (
         <p className="p-8 text-center text-muted-foreground">Loading members…</p>
-      ) : filtered.length === 0 ? (
+      ) : sortedMembers.length === 0 ? (
         <p className="p-8 text-center text-muted-foreground">No members found.</p>
       ) : (
-        <ul className="divide-y divide-border">
-          {filtered.map((m) => {
+        <ul>
+          {sortedMembers.map((m) => {
             const id = m.clerkId ?? "";
             const isMe = id === myId;
             const isFollowing = following.includes(id);
@@ -170,11 +188,13 @@ export default function MembersPage() {
                     {name}
                     {m.isVerified && <VerifiedBadge size={14} />}
                   </Link>
-                  {m.nickName && (
+                  {isMe ? (
+                    <p className="text-sm font-medium text-primary">You</p>
+                  ) : m.nickName ? (
                     <p className="text-sm text-muted-foreground">
                       {formatNickHandle(m.nickName)}
                     </p>
-                  )}
+                  ) : null}
                 </div>
                 {!isMe && id && (
                   <Button

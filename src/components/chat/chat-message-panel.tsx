@@ -6,7 +6,7 @@ import { ChatLoadingPanel, RequireChat } from "@/components/providers/require-ch
 
 export function ChatMessagePanel({ channelId }: { channelId: string | null }) {
   return (
-    <aside className="sticky top-0 hidden h-screen min-w-0 flex-1 flex-col overflow-hidden border-l border-border/60 bg-background xl:flex">
+    <aside className="sticky top-0 hidden h-screen min-w-0 flex-1 flex-col overflow-hidden bg-background xl:flex">
       {channelId ? (
         <RequireChat fallback={<ChatLoadingPanel />}>
           <div className="flex h-full flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-muted/40 via-background to-background">

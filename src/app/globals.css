@@ -98,6 +98,10 @@ body {
 .broadcast-inbox-channel-list .str-chat__channel-list-messenger__main,
 .broadcast-inbox-channel-list .str-chat__channel-list {
   overflow: visible !important;
+  border-inline-end: none !important;
+  border-right: none !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
 }
 
 .str-chat__main-panel {
