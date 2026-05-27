@@ -4,10 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { apiGet } from "@/lib/api";
 import { MediaViewerModal } from "@/components/feed/media-viewer-modal";
+import { CommentModal } from "@/components/feed/comment-modal";
 import { PostMediaTile } from "@/components/feed/post-media-tile";
 import { resolveMediaUrl } from "@/lib/media-utils";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
+
+const PAGE_SIZE = 50;
+const MAX_AUTO_PAGES = 20;
 
 export default function MediaPage() {
   const { getToken } = useAuth();
@@ -18,19 +22,34 @@ export default function MediaPage() {
   const [viewerMedia, setViewerMedia] = useState<string[]>([]);
   const [viewerIndex, setViewerIndex] = useState(0);
   const [viewerPostId, setViewerPostId] = useState<string | undefined>();
+  const [commentPost, setCommentPost] = useState<Post | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const token = await getToken();
-      const params = new URLSearchParams({ page: "1", limit: "30" });
-      if (currentLevel?.type) params.set("levelType", currentLevel.type);
-      if (currentLevel?.value) params.set("levelValue", currentLevel.value);
-      const data = await apiGet<Post[]>(
-        `/api/posts/media?${params.toString()}`,
-        token,
-      );
-      setPosts(Array.isArray(data) ? data : []);
+      const allPosts: Post[] = [];
+      let page = 1;
+      let keepLoading = true;
+
+      while (keepLoading && page <= MAX_AUTO_PAGES) {
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: String(PAGE_SIZE),
+        });
+        if (currentLevel?.type) params.set("levelType", currentLevel.type);
+        if (currentLevel?.value) params.set("levelValue", currentLevel.value);
+        const data = await apiGet<Post[]>(
+          `/api/posts/media?${params.toString()}`,
+          token,
+        );
+        const list = Array.isArray(data) ? data : [];
+        allPosts.push(...list);
+        keepLoading = list.length >= PAGE_SIZE;
+        page += 1;
+      }
+
+      setPosts(allPosts);
     } catch (err) {
       console.error(err);
       setPosts([]);
@@ -108,7 +127,18 @@ export default function MediaPage() {
         initialIndex={viewerIndex}
         posts={postsWithMedia}
         initialPostId={viewerPostId}
+        onComment={(post) => setCommentPost(post)}
       />
+
+      {commentPost ? (
+        <CommentModal
+          post={commentPost}
+          open={Boolean(commentPost)}
+          onOpenChange={(open) => {
+            if (!open) setCommentPost(null);
+          }}
+        />
+      ) : null}
     </>
   );
 }

@@ -1,0 +1,47 @@
+export type OnboardingMeta = {
+  hasCompletedName?: boolean;
+  onboardingComplete?: boolean;
+  myAccountType?: string;
+};
+
+export type OnboardingDestination =
+  | "/sign-in"
+  | "/onboarding/name"
+  | "/onboarding/location"
+  | "/home";
+
+export const ACCOUNT_TYPE_OPTIONS = [
+  "Personal Account",
+  "Business Account",
+  "Non-profit and Community Account",
+  "Public Figure Account",
+  "Media and Publisher Account",
+  "News and Media Outlet",
+  "E-commerce and Retail Account",
+  "Entertainment and Event Account",
+] as const;
+
+export function getOnboardingMeta(
+  user: { unsafeMetadata?: Record<string, unknown> } | null | undefined,
+): OnboardingMeta {
+  return (user?.unsafeMetadata ?? {}) as OnboardingMeta;
+}
+
+export function isPersonalAccount(accountType?: string) {
+  return accountType === "Personal Account";
+}
+
+export function resolveOnboardingRoute(
+  isSignedIn: boolean,
+  meta: OnboardingMeta,
+): OnboardingDestination {
+  if (!isSignedIn) return "/sign-in";
+
+  if (!meta.hasCompletedName) return "/onboarding/name";
+
+  if (isPersonalAccount(meta.myAccountType) && !meta.onboardingComplete) {
+    return "/onboarding/location";
+  }
+
+  return "/home";
+}

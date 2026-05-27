@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { StartupPage } from "@/components/auth/startup-page";
 
 export default function RootPage() {
-  redirect("/home");
+  return <StartupPage />;
 }
