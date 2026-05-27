@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { AlertCircle, Camera, Loader2 } from "lucide-react";
@@ -13,9 +13,6 @@ import { uploadProfileImage } from "@/lib/media-upload";
 import { ACCOUNT_TYPE_OPTIONS } from "@/lib/onboarding";
 import { useUserStore } from "@/stores/userStore";
 import type { AppUser } from "@/types/user";
-
-const DEFAULT_AVATAR =
-  "https://ui-avatars.com/api/?name=User&background=1B3A6B&color=fff&size=128";
 
 type CreateUserResponse = {
   success?: boolean;
@@ -58,7 +55,7 @@ export default function OnboardingNamePage() {
   const [lastName, setLastName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [nickName, setNickName] = useState("");
-  const [imagePreview, setImagePreview] = useState(DEFAULT_AVATAR);
+  const [imagePreview, setImagePreview] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [errors, setErrors] = useState({
     firstName: "",
@@ -69,6 +66,12 @@ export default function OnboardingNamePage() {
   });
 
   const isPersonal = accountType === "Personal Account";
+
+  useEffect(() => {
+    if (user?.imageUrl && !imageFile) {
+      setImagePreview(user.imageUrl);
+    }
+  }, [user?.imageUrl, imageFile]);
 
   const displayInitials = useMemo(() => {
     if (isPersonal) {
@@ -124,7 +127,7 @@ export default function OnboardingNamePage() {
     setErrors((prev) => ({ ...prev, submit: "" }));
 
     try {
-      let finalImage = imagePreview;
+      let finalImage = user.imageUrl ?? "";
 
       if (imageFile) {
         const uploaded = await uploadProfileImage(imageFile);
@@ -136,6 +139,8 @@ export default function OnboardingNamePage() {
           return;
         }
         finalImage = uploaded;
+      } else if (imagePreview) {
+        finalImage = imagePreview;
       }
 
       const formattedNickName = nickName.startsWith("@")
