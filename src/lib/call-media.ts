@@ -51,8 +51,24 @@ export function prewarmIncomingCall(
   }
 }
 
+function isCallLeft(call: Call): boolean {
+  return call.state.callingState === CallingState.LEFT;
+}
+
+async function ensureJoined(call: Call, isVideoCall: boolean): Promise<void> {
+  if (call.state.callingState === CallingState.JOINING) {
+    await waitUntilJoined(call);
+    return;
+  }
+
+  if (call.state.callingState !== CallingState.JOINED) {
+    await call.join({ video: isVideoCall });
+    await waitUntilJoined(call);
+  }
+}
+
 async function publishTracks(call: Call, isVideoCall: boolean): Promise<void> {
-  if (call.state.callingState === CallingState.LEFT) return;
+  if (isCallLeft(call)) return;
 
   await waitForLocalParticipant(call);
 
@@ -78,7 +94,7 @@ export async function joinCallWithMedia(
   call: Call,
   isVideoCall: boolean,
 ): Promise<void> {
-  if (call.state.callingState === CallingState.LEFT) {
+  if (isCallLeft(call)) {
     return;
   }
 
@@ -88,25 +104,13 @@ export async function joinCallWithMedia(
   }
 
   const task = (async () => {
-    if (call.state.callingState === CallingState.JOINING) {
-      try {
-        await waitUntilJoined(call);
-      } catch (err) {
-        if (call.state.callingState === CallingState.LEFT) {
-          return;
-        }
-        throw err;
+    try {
+      await ensureJoined(call, isVideoCall);
+    } catch (err) {
+      if (isCallLeft(call)) {
+        return;
       }
-    } else if (call.state.callingState !== CallingState.JOINED) {
-      await call.join({ video: isVideoCall });
-      try {
-        await waitUntilJoined(call);
-      } catch (err) {
-        if (call.state.callingState === CallingState.LEFT) {
-          return;
-        }
-        throw err;
-      }
+      throw err;
     }
 
     try {
