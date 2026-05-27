@@ -45,7 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className={cn(
           "min-h-screen min-w-0",
           isFullWidthMessages && "w-full flex-1",
-          isMessagesRoute && "w-[380px] shrink-0 border-r border-border/60",
+          isMessagesRoute && "w-[380px] shrink-0",
           !isMessagesRoute &&
             !isFullWidthMessages &&
             "w-full flex-1 max-w-[600px]",

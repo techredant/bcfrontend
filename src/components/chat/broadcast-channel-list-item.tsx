@@ -151,16 +151,14 @@ export function BroadcastChannelListItem({
   return (
     <div
       className={cn(
-        "group relative w-full rounded-xl transition-colors",
-        active
-          ? "bg-primary/10 ring-1 ring-primary/25"
-          : "hover:bg-accent/60",
+        "group relative w-full transition-colors",
+        active ? "bg-primary/10" : "hover:bg-accent/60",
       )}
     >
       <button
         type="button"
         onClick={onSelect}
-        className="flex w-full items-center gap-3 px-3 py-2.5 pr-10 text-left"
+        className="flex w-full items-center gap-3 px-4 py-2.5 pr-11 text-left"
       >
         <div className="relative shrink-0">
           {group ? (
@@ -193,39 +191,33 @@ export function BroadcastChannelListItem({
           ) : null}
         </div>
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className={cn(
-                "truncate text-sm",
-                unread > 0 ? "font-bold" : "font-semibold",
-              )}
-            >
-              {displayName}
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <span
+            className={cn(
+              "shrink-0 truncate text-sm",
+              unread > 0 ? "font-bold" : "font-semibold",
+            )}
+          >
+            {displayName}
+          </span>
+          <span
+            className={cn(
+              "min-w-0 flex-1 truncate text-xs",
+              unread > 0 ? "text-foreground/80" : "text-muted-foreground",
+            )}
+          >
+            {preview}
+          </span>
+          {lastAt ? (
+            <time className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
+              {compactTime(new Date(lastAt))}
+            </time>
+          ) : null}
+          {unread > 0 ? (
+            <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
+              {unread > 9 ? "9+" : unread}
             </span>
-            {lastAt ? (
-              <time className="shrink-0 text-[11px] tabular-nums text-muted-foreground">
-                {compactTime(new Date(lastAt))}
-              </time>
-            ) : null}
-          </div>
-          <div className="mt-0.5 flex items-center justify-between gap-2">
-            <p
-              className={cn(
-                "truncate text-xs",
-                unread > 0
-                  ? "font-medium text-foreground"
-                  : "text-muted-foreground",
-              )}
-            >
-              {preview}
-            </p>
-            {unread > 0 ? (
-              <span className="flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
-                {unread > 9 ? "9+" : unread}
-              </span>
-            ) : null}
-          </div>
+          ) : null}
         </div>
       </button>
 

@@ -91,6 +91,15 @@ body {
   max-width: 100% !important;
 }
 
+.broadcast-inbox-channel-list {
+  scrollbar-gutter: stable;
+}
+
+.broadcast-inbox-channel-list .str-chat__channel-list-messenger__main,
+.broadcast-inbox-channel-list .str-chat__channel-list {
+  overflow: visible !important;
+}
+
 .str-chat__main-panel {
   background: var(--background) !important;
   width: 100% !important;
