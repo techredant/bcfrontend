@@ -67,14 +67,36 @@ export function StreamProviders({ children }: StreamProvidersProps) {
   const router = useRouter();
   const userDetailsRef = useRef(userDetails);
   userDetailsRef.current = userDetails;
+  const userIdRef = useRef(userId);
+  userIdRef.current = userId;
   const ringHandlerRef = useRef<(event: CallRingEvent) => void>(() => {});
 
   ringHandlerRef.current = (event: CallRingEvent) => {
     const callId = event.call_cid?.split(":")[1];
     if (!callId) return;
+
+    const myId = userIdRef.current;
+    if (!myId) return;
+
+    const custom = event.call?.custom as { triggeredBy?: string } | undefined;
+    if (custom?.triggeredBy === myId || event.user?.id === myId) {
+      return;
+    }
+
+    const encodedCallId = encodeURIComponent(callId);
+    if (typeof window !== "undefined") {
+      const onCallRoute = window.location.pathname.includes(
+        `/messages/call/${encodedCallId}`,
+      );
+      if (onCallRoute) {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("caller") === "true") return;
+      }
+    }
+
     const mode = callModeFromRingEvent(event);
     router.push(
-      `/messages/call/${encodeURIComponent(callId)}?caller=false&mode=${mode}`,
+      `/messages/call/${encodedCallId}?caller=false&mode=${mode}`,
     );
   };
 

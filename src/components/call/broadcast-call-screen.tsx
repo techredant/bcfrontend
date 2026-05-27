@@ -37,6 +37,7 @@ import {
 } from "@/lib/call-mode";
 import { joinCallWithMedia } from "@/lib/call-media";
 import { upsertStreamUser } from "@/lib/stream";
+import { useCallRingtone } from "@/hooks/use-call-ringtone";
 
 type BroadcastCallScreenProps = {
   rawCallId: string;
@@ -272,6 +273,12 @@ function CallUI({
         callingState !== CallingState.JOINED &&
         callingState !== CallingState.LEFT,
     );
+
+  useCallRingtone(
+    callingState !== CallingState.JOINED &&
+      callingState !== CallingState.LEFT,
+    !isCaller,
+  );
 
   useEffect(() => {
     if (!call || !isCaller) return;

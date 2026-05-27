@@ -13,7 +13,7 @@ export default function CallPage({
 }) {
   const { callId } = use(params);
   const searchParams = useSearchParams();
-  const isCaller = searchParams.get("caller") !== "false";
+  const isCaller = searchParams.get("caller") === "true";
   const callMode =
     searchParams.get("mode") === "audio" ? "audio" : "video";
   const { chatReady, videoReady } = useStreamStatus();

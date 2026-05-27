@@ -188,15 +188,17 @@ export default function MembersPage() {
                     {name}
                     {m.isVerified && <VerifiedBadge size={14} />}
                   </Link>
-                  {isMe ? (
-                    <p className="text-sm font-medium text-primary">You</p>
-                  ) : m.nickName ? (
+                  {m.nickName && (
                     <p className="text-sm text-muted-foreground">
                       {formatNickHandle(m.nickName)}
                     </p>
-                  ) : null}
+                  )}
                 </div>
-                {!isMe && id && (
+                {isMe ? (
+                  <span className="shrink-0 text-sm font-semibold text-primary">
+                    You
+                  </span>
+                ) : id ? (
                   <Button
                     size="sm"
                     variant={isFollowing ? "outline" : "default"}
@@ -206,7 +208,7 @@ export default function MembersPage() {
                   >
                     {isFollowing ? "Following" : "Follow"}
                   </Button>
-                )}
+                ) : null}
               </li>
             );
           })}
