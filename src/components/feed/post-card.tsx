@@ -18,7 +18,10 @@ import { apiPost } from "@/lib/api";
 import { cn, formatNickHandle, stripNickPrefix } from "@/lib/utils";
 import { formatPostLevel, getPoliticalColors } from "@/constants/political-theme";
 import { useUserStore } from "@/stores/userStore";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  PresenceAvatar,
+  PresenceLiveLabel,
+} from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { getPostBody } from "@/components/feed/post-body";
 import { LikeBubbles } from "@/components/feed/like-bubbles";
@@ -269,10 +272,13 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
             href={profileId ? `/profile/${profileId}` : "#"}
             className="shrink-0"
           >
-            <Avatar className={cn(isHome ? "h-11 w-11" : "h-10 w-10")}>
-              <AvatarImage src={post.user?.image} />
-              <AvatarFallback>{authorName(post)[0]}</AvatarFallback>
-            </Avatar>
+            <PresenceAvatar
+              userId={profileId}
+              size={isHome ? 44 : 40}
+              image={post.user?.image}
+              fallback={authorName(post)}
+              verified={post.user?.isVerified}
+            />
           </Link>
 
           <div className="flex min-w-0 flex-1 items-center gap-x-1 overflow-hidden">
@@ -282,6 +288,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
             >
               {authorName(post)}
             </Link>
+            <PresenceLiveLabel userId={profileId} className="shrink-0" />
             {post.user?.isVerified && <VerifiedBadge size={15} />}
             {post.user?.nickName && (
               <span className="truncate text-[15px] text-muted-foreground">

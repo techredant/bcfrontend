@@ -18,7 +18,10 @@ import {
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  PresenceAvatar,
+  PresenceLiveLabel,
+} from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { apiPost } from "@/lib/api";
 import { isVideoMedia, resolveMediaUrls } from "@/lib/media-utils";
@@ -333,10 +336,13 @@ export function MediaViewerModal({
                         onClick={() => onOpenChange(false)}
                         className="shrink-0"
                       >
-                        <Avatar className="h-11 w-11 border border-white/20">
-                          <AvatarImage src={activeAuthor?.image} />
-                          <AvatarFallback>{activeAuthorName[0]}</AvatarFallback>
-                        </Avatar>
+                        <PresenceAvatar
+                          userId={activeProfileId}
+                          size={44}
+                          image={activeAuthor?.image}
+                          fallback={activeAuthorName}
+                          verified={activeAuthor?.isVerified}
+                        />
                       </Link>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1">
@@ -347,6 +353,7 @@ export function MediaViewerModal({
                           >
                             {activeAuthorName}
                           </Link>
+                          <PresenceLiveLabel userId={activeProfileId} />
                           {activeAuthor?.isVerified && <VerifiedBadge size={14} />}
                         </div>
                         <div className="flex flex-wrap items-center gap-1 text-xs text-white/70">

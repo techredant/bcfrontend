@@ -7,7 +7,10 @@ import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { apiGet, apiPost } from "@/lib/api";
 import { useUserStore } from "@/stores/userStore";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  PresenceAvatar,
+  PresenceLiveLabel,
+} from "@/components/presence/presence-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { formatNickHandle } from "@/lib/utils";
@@ -107,14 +110,18 @@ function PollCard({
   return (
     <article className=" px-4 py-4 ">
       <div className="flex gap-3">
-        <Avatar className="h-11 w-11 shrink-0">
-          <AvatarImage src={poll.creator?.image} />
-          <AvatarFallback>{name[0]?.toUpperCase() ?? "?"}</AvatarFallback>
-        </Avatar>
+        <PresenceAvatar
+          userId={poll.creatorId}
+          size={44}
+          image={poll.creator?.image}
+          fallback={name}
+          verified={poll.creator?.isVerified}
+        />
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
             <span className="font-bold">{name}</span>
+            <PresenceLiveLabel userId={poll.creatorId} />
             {poll.creator?.isVerified && <VerifiedBadge size={14} />}
             {poll.creator?.nickName ? (
               <span className="text-sm text-muted-foreground">
@@ -328,10 +335,12 @@ function PollCommentsDialog({
                   const liked = Boolean(userId && comment.likes?.includes(userId));
                   return (
                     <li key={comment._id} className="flex gap-3 px-4 py-3">
-                      <Avatar className="h-9 w-9 shrink-0">
-                        <AvatarImage src={comment.user?.image} />
-                        <AvatarFallback>{name[0]?.toUpperCase() ?? "?"}</AvatarFallback>
-                      </Avatar>
+                      <PresenceAvatar
+                        userId={comment.userId}
+                        size={36}
+                        image={comment.user?.image}
+                        fallback={name}
+                      />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1">
                           <span className="truncate text-sm font-bold">{name}</span>

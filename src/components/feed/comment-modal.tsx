@@ -9,7 +9,7 @@ import { apiGet, apiPost } from "@/lib/api";
 import { cn, formatNickHandle } from "@/lib/utils";
 import { useUserStore } from "@/stores/userStore";
 import { useFeedStore } from "@/stores/feedStore";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { Button } from "@/components/ui/button";
 import type { Post } from "@/types/post";
 
@@ -119,12 +119,12 @@ export function CommentModal({ post, open, onOpenChange }: CommentModalProps) {
               <ul className="space-y-4">
                 {comments.map((c) => (
                   <li key={c._id} className="flex gap-3">
-                    <Avatar className="h-9 w-9 shrink-0">
-                      <AvatarImage src={c.user?.image} />
-                      <AvatarFallback>
-                        {commentAuthorName(c)[0]?.toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    <PresenceAvatar
+                      userId={c.user?.clerkId}
+                      size={36}
+                      image={c.user?.image}
+                      fallback={commentAuthorName(c)}
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-bold">
                         {commentAuthorName(c)}

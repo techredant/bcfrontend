@@ -5,6 +5,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useAppUser } from "@/hooks/useAppUser";
 import { useNotificationsBootstrap } from "@/hooks/useNotifications";
 import { useSocket } from "@/hooks/useSocket";
+import { usePresenceHeartbeat } from "@/hooks/use-presence-heartbeat";
 import { requestBrowserNotificationPermission } from "@/lib/browser-notifications";
 
 /** Loads Mongo user profile + Socket.IO rooms (same events as mobile). */
@@ -13,6 +14,7 @@ export function AppBootstrap({ children }: { children: React.ReactNode }) {
   useAppUser();
   useNotificationsBootstrap();
   useSocket(isLoaded ? userId : null);
+  usePresenceHeartbeat();
 
   useEffect(() => {
     void requestBrowserNotificationPermission();

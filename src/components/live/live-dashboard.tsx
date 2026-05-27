@@ -8,11 +8,9 @@ import type { Call } from "@stream-io/video-react-sdk";
 import { useStreamVideoClient } from "@stream-io/video-react-sdk";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
 import { isCommunityLiveCall } from "@/lib/market-live";
 import {
   callListTitle,
-  formatEndedAgo,
   getStreamCallDisplayStatus,
   sortCallsForDisplay,
 } from "@/lib/stream-call-status";
@@ -53,10 +51,12 @@ export function LiveDashboard() {
     };
   }, [client]);
 
-  const onAirCount = useMemo(
-    () => calls.filter((c) => getStreamCallDisplayStatus(c) === "live").length,
+  const onAirCalls = useMemo(
+    () => calls.filter((c) => getStreamCallDisplayStatus(c) === "live"),
     [calls],
   );
+
+  const onAirCount = onAirCalls.length;
 
   const startLive = async () => {
     if (!client || !userId) return;
@@ -90,7 +90,7 @@ export function LiveDashboard() {
       <ScrollArea className="h-[calc(100vh-180px)]">
         {loading ? (
           <p className="text-muted-foreground">Loading streams…</p>
-        ) : calls.length === 0 ? (
+        ) : onAirCalls.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-12 text-center">
             <Radio className="mx-auto h-12 w-12 text-muted-foreground" />
             <p className="mt-4 font-semibold">No livestreams yet</p>
@@ -105,74 +105,9 @@ export function LiveDashboard() {
                 {onAirCount} on air
               </p>
             ) : null}
-            {calls.map((call) => {
-              const status = getStreamCallDisplayStatus(call);
+            {onAirCalls.map((call) => {
               const title = callListTitle(call);
               const host = call.state.createdBy?.name ?? "Broadcaster";
-              const ended = status === "ended";
-              const live = status === "live";
-
-              const row = (
-                <>
-                  <div
-                    className={cn(
-                      "flex h-12 w-12 items-center justify-center rounded-full",
-                      live && "bg-red-500/20",
-                      status === "offline" && "bg-muted",
-                      ended && "bg-muted",
-                    )}
-                  >
-                    <Radio
-                      className={cn(
-                        "h-6 w-6",
-                        live && "text-red-500",
-                        !live && "text-muted-foreground",
-                      )}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p
-                      className={cn(
-                        "font-semibold truncate",
-                        ended && "text-muted-foreground",
-                      )}
-                    >
-                      {title}
-                    </p>
-                    <p className="text-sm text-muted-foreground truncate">
-                      {host}
-                      {live
-                        ? ` · ${call.state.participants?.length ?? 0} watching`
-                        : null}
-                    </p>
-                    <p
-                      className={cn(
-                        "text-xs font-semibold uppercase tracking-wide mt-0.5",
-                        live && "text-red-400",
-                        status === "offline" && "text-amber-600 dark:text-amber-400",
-                        ended && "text-muted-foreground",
-                      )}
-                    >
-                      {live
-                        ? "Live"
-                        : status === "offline"
-                          ? "Not live"
-                          : formatEndedAgo(call)}
-                    </p>
-                  </div>
-                </>
-              );
-
-              if (ended) {
-                return (
-                  <div
-                    key={call.id}
-                    className="flex items-center gap-4 rounded-xl border border-border bg-card/60 p-4 opacity-80"
-                  >
-                    {row}
-                  </div>
-                );
-              }
 
               return (
                 <Link
@@ -180,7 +115,19 @@ export function LiveDashboard() {
                   href={`/live/${call.id}`}
                   className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-accent/40"
                 >
-                  {row}
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/20">
+                    <Radio className="h-6 w-6 text-red-500" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{title}</p>
+                    <p className="truncate text-sm text-muted-foreground">
+                      {host}
+                      {` · ${call.state.participants?.length ?? 0} watching`}
+                    </p>
+                    <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-red-400">
+                      Live
+                    </p>
+                  </div>
                 </Link>
               );
             })}

@@ -7,7 +7,7 @@ import { apiGet } from "@/lib/api";
 import { API_PUBLIC_URL } from "@/constants/api";
 import { formatNickHandle } from "@/lib/utils";
 import { useUserStore } from "@/stores/userStore";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { Button } from "@/components/ui/button";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import type { AppUser } from "@/types/user";
@@ -154,10 +154,13 @@ export default function MembersPage() {
                 className="flex items-center gap-3 px-4 py-3"
               >
                 <Link href={id ? `/profile/${id}` : "#"} className="shrink-0">
-                  <Avatar className="h-11 w-11">
-                    <AvatarImage src={m.image} />
-                    <AvatarFallback>{name[0]?.toUpperCase()}</AvatarFallback>
-                  </Avatar>
+                  <PresenceAvatar
+                    userId={id}
+                    size={44}
+                    image={m.image}
+                    fallback={name}
+                    verified={m.isVerified}
+                  />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <Link

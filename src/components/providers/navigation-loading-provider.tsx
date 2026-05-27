@@ -1,11 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Loader2 } from "lucide-react";
 
 const CLEAR_DELAY_MS = 180;
 const FAILSAFE_TIMEOUT_MS = 8000;
+
+/** Avoid setState during history.pushState/replaceState (runs inside React commit). */
+function deferStateUpdate(update: () => void) {
+  queueMicrotask(() => {
+    startTransition(update);
+  });
+}
 
 function isModifiedClick(event: MouseEvent) {
   return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
@@ -54,7 +61,7 @@ export function NavigationLoadingProvider({
   const startLoading = () => {
     if (pendingRef.current) return;
     pendingRef.current = true;
-    setLoading(true);
+    deferStateUpdate(() => setLoading(true));
 
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
@@ -130,7 +137,9 @@ export function NavigationLoadingProvider({
     };
 
     const handleLocationChange = () => {
-      setRouteKey(`${window.location.pathname}${window.location.search}`);
+      deferStateUpdate(() => {
+        setRouteKey(`${window.location.pathname}${window.location.search}`);
+      });
     };
 
     window.addEventListener("popstate", handleLocationChange);

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { apiGet } from "@/lib/api";
 import { useUiStore } from "@/stores/uiStore";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { formatNickHandle } from "@/lib/utils";
 import type { AppUser } from "@/types/user";
@@ -79,10 +79,13 @@ export default function SearchPage() {
                   href={`/profile/${u.clerkId}`}
                   className="flex items-center gap-3 px-2 py-4 transition-colors hover:bg-accent/40"
                 >
-                  <Avatar>
-                    <AvatarImage src={u.image} />
-                    <AvatarFallback>{name[0]}</AvatarFallback>
-                  </Avatar>
+                  <PresenceAvatar
+                    userId={u.clerkId}
+                    size={40}
+                    image={u.image}
+                    fallback={name}
+                    verified={u.isVerified}
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1">
                       <span className="font-bold">{name}</span>

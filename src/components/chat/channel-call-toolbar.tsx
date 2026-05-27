@@ -16,6 +16,7 @@ import {
 import { resolveChatDisplayName } from "@/lib/stream";
 import { cn } from "@/lib/utils";
 import { useChatMemberProfiles } from "@/providers/chat-member-profiles-provider";
+import { PresenceAvatar } from "@/components/presence/presence-avatar";
 
 export function ChannelCallToolbar({ channelId }: { channelId: string }) {
   const { client } = useChatContext();
@@ -99,7 +100,14 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
         className="flex min-w-0 flex-1 items-center gap-2 text-left"
         onClick={onHeaderClick}
       >
-        {avatarUrl ? (
+        {!isGroup && otherUserId ? (
+          <PresenceAvatar
+            userId={otherUserId}
+            size={36}
+            image={avatarUrl}
+            fallback={displayName}
+          />
+        ) : avatarUrl ? (
           <Image
             src={avatarUrl}
             alt=""

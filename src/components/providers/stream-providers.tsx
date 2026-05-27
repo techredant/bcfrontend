@@ -28,6 +28,7 @@ import {
 } from "@/lib/stream";
 import { useUserStore } from "@/stores/userStore";
 import { ChatMemberProfilesProvider } from "@/providers/chat-member-profiles-provider";
+import { ActiveLiveHostsProvider } from "@/providers/active-live-hosts-provider";
 import { ProfileSyncEffect } from "@/components/providers/profile-sync-effect";
 
 type StreamProvidersProps = {
@@ -197,7 +198,9 @@ export function StreamProviders({ children }: StreamProvidersProps) {
       : "str-chat__theme-dark";
 
   const inner = videoClient ? (
-    <StreamVideo client={videoClient}>{children}</StreamVideo>
+    <StreamVideo client={videoClient}>
+      <ActiveLiveHostsProvider>{children}</ActiveLiveHostsProvider>
+    </StreamVideo>
   ) : (
     children
   );

@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { NotificationItem } from "@/components/notifications/notification-item";
 import { Button } from "@/components/ui/button";
 import { useNotificationsPage } from "@/hooks/useNotifications";
+import { useActiveMarketLives } from "@/hooks/use-active-market-lives";
+import { filterActiveLivestreamNotifications } from "@/lib/livestream-notifications";
 import {
   NOTIFICATION_SECTIONS,
   type AppNotification,
@@ -30,6 +32,12 @@ export default function NotificationsPage() {
     markAllRead,
     removeNotification,
   } = useNotificationsPage();
+  const { activeLiveCallIds } = useActiveMarketLives();
+
+  const visibleNotifications = useMemo(
+    () => filterActiveLivestreamNotifications(notifications, activeLiveCallIds),
+    [notifications, activeLiveCallIds],
+  );
 
   const openNotification = useCallback(
     async (item: AppNotification) => {
@@ -95,11 +103,11 @@ export default function NotificationsPage() {
         </div>
       </header>
 
-      {refreshing && notifications.length === 0 ? (
+      {refreshing && visibleNotifications.length === 0 ? (
         <div className="flex justify-center py-16">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
         </div>
-      ) : notifications.length === 0 ? (
+      ) : visibleNotifications.length === 0 ? (
         <div className="px-4 py-16 text-center text-muted-foreground">
           <p className="font-semibold text-foreground">No notifications yet</p>
           <p className="mt-1 text-sm">
@@ -108,7 +116,7 @@ export default function NotificationsPage() {
         </div>
       ) : (
         <ul>
-          {notifications.map((n) => (
+          {visibleNotifications.map((n) => (
             <li key={n._id || `${n.type}-${n.createdAt}`}>
               <NotificationItem
                 item={n}
@@ -121,7 +129,7 @@ export default function NotificationsPage() {
         </ul>
       )}
 
-      {hasMore && notifications.length > 0 ? (
+      {hasMore && visibleNotifications.length > 0 ? (
         <div className="flex justify-center py-6">
           <Button
             variant="outline"
@@ -136,7 +144,7 @@ export default function NotificationsPage() {
         </div>
       ) : null}
 
-      {refreshing && notifications.length > 0 ? (
+      {refreshing && visibleNotifications.length > 0 ? (
         <p className="py-2 text-center text-xs text-muted-foreground">
           Refreshing…
         </p>

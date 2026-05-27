@@ -4,7 +4,7 @@ import { useEffect, useMemo } from "react";
 import { formatDistanceToNow } from "date-fns";
 import type { Channel } from "stream-chat";
 import { useChatContext } from "stream-chat-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { getRemoteChatMember } from "@/lib/call-display";
 import { resolveChatDisplayName } from "@/lib/stream";
 import { cn } from "@/lib/utils";
@@ -84,12 +84,12 @@ export function BroadcastChannelListItem({ channel, onSelect }: Props) {
         "flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50",
       )}
     >
-      <Avatar className="h-11 w-11 shrink-0">
-        <AvatarImage src={avatarUrl} alt={displayName} />
-        <AvatarFallback className="text-sm font-semibold">
-          {displayName.slice(0, 1).toUpperCase()}
-        </AvatarFallback>
-      </Avatar>
+      <PresenceAvatar
+        userId={remoteId}
+        size={44}
+        image={avatarUrl}
+        fallback={displayName}
+      />
 
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">

@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { Loader2, MessageCircle, Search } from "lucide-react";
 import { cn, formatNickHandle } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import type { AppUser } from "@/types/user";
 
@@ -81,12 +81,12 @@ export function ChatContactsList({
                     busy && "opacity-70",
                   )}
                 >
-                  <Avatar className="h-10 w-10 shrink-0">
-                    <AvatarImage src={u.image} />
-                    <AvatarFallback>
-                      {contactName(u)[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+                  <PresenceAvatar
+                    userId={u.clerkId}
+                    size={40}
+                    image={u.image}
+                    fallback={contactName(u)}
+                  />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1 truncate text-sm font-semibold">
                       {contactName(u)}

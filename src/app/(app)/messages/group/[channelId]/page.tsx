@@ -15,6 +15,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -65,18 +66,18 @@ function MemberRow({
   return (
     <div className="flex items-center gap-3 border-b border-border px-4 py-3">
       {item.image ? (
-        <Image
-          src={item.image}
-          alt=""
-          width={44}
-          height={44}
-          className="h-11 w-11 rounded-full object-cover"
-          unoptimized
+        <PresenceAvatar
+          userId={item.userId}
+          size={44}
+          image={item.image}
+          fallback={item.name}
         />
       ) : (
-        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted font-bold">
-          {item.name.charAt(0).toUpperCase()}
-        </div>
+        <PresenceAvatar userId={item.userId} size={44} fallback={item.name}>
+          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted font-bold">
+            {item.name.charAt(0).toUpperCase()}
+          </div>
+        </PresenceAvatar>
       )}
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{item.name}</p>

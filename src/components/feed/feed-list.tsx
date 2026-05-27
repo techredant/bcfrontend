@@ -12,6 +12,7 @@ import { mergeFeedWithAds } from "@/lib/merge-feed-ads";
 import type { FeedItem } from "@/types/ads";
 import { isSponsoredAd } from "@/types/ads";
 import { useUserStore } from "@/stores/userStore";
+import { useFeedPresenceSync } from "@/hooks/use-feed-presence-sync";
 
 type FeedListProps = {
   variant?: "default" | "home";
@@ -25,6 +26,8 @@ export function FeedList({ variant = "default" }: FeedListProps) {
   const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const isHome = variant === "home";
+
+  useFeedPresenceSync(posts);
 
   useEffect(() => {
     let cancelled = false;

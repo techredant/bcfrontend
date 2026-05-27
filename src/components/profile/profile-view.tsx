@@ -7,7 +7,10 @@ import { Pencil } from "lucide-react";
 import { apiGet } from "@/lib/api";
 import { API_PUBLIC_URL } from "@/constants/api";
 import { formatNickHandle } from "@/lib/utils";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  PresenceAvatar,
+  PresenceLiveLabel,
+} from "@/components/presence/presence-avatar";
 import { Button } from "@/components/ui/button";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { PostCard } from "@/components/feed/post-card";
@@ -207,12 +210,13 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
       <div className="px-4 pb-4">
         <div className="-mt-16 flex items-end justify-between">
           <div className="relative">
-            <Avatar className="h-32 w-32 border-4 border-background">
-              <AvatarImage src={avatarSrc} />
-              <AvatarFallback className="text-2xl">
-                {name[0]?.toUpperCase() ?? "?"}
-              </AvatarFallback>
-            </Avatar>
+            <PresenceAvatar
+              userId={clerkId}
+              size={128}
+              image={avatarSrc}
+              fallback={name}
+              verified={displayUser.isVerified}
+            />
             {profileUpdatePending ? (
               <span
                 className="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground"
@@ -339,12 +343,13 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
               return (
                 <li key={id} className="flex items-center gap-3 px-4 py-3">
                   <Link href={`/profile/${id}`} className="shrink-0">
-                    <Avatar className="h-12 w-12">
-                      <AvatarImage src={memberImage} />
-                      <AvatarFallback>
-                        {memberName[0]?.toUpperCase() ?? "?"}
-                      </AvatarFallback>
-                    </Avatar>
+                    <PresenceAvatar
+                      userId={id}
+                      size={48}
+                      image={memberImage}
+                      fallback={memberName}
+                      verified={member.isVerified}
+                    />
                   </Link>
                   <div className="min-w-0 flex-1">
                     <Link

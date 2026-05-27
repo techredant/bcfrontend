@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { apiGet } from "@/lib/api";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { PresenceAvatar } from "@/components/presence/presence-avatar";
 
 type StatusUser = {
   userId: string;
@@ -75,12 +76,19 @@ export default function StatusPage() {
                 href={`/profile/${row.userId}`}
                 className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40"
               >
-                <Avatar className="h-12 w-12 ring-2 ring-primary ring-offset-2 ring-offset-background">
-                  <AvatarImage src={row.user?.image} />
-                  <AvatarFallback>
-                    {displayName(row)[0]?.toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <PresenceAvatar
+                  userId={row.userId}
+                  size={48}
+                  image={row.user?.image}
+                  fallback={displayName(row)}
+                >
+                  <Avatar className="h-12 w-12 ring-2 ring-primary ring-offset-2 ring-offset-background">
+                    <AvatarImage src={row.user?.image} />
+                    <AvatarFallback>
+                      {displayName(row)[0]?.toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </PresenceAvatar>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{displayName(row)}</p>
                   <p className="text-sm text-muted-foreground">

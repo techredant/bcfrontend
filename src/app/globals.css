@@ -181,3 +181,44 @@ body {
     transform: translateX(330%);
   }
 }
+
+@keyframes presence-live-ring {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.45;
+  }
+}
+
+@keyframes presence-live-dot {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.7);
+    opacity: 0.45;
+  }
+}
+
+.presence-live-ring {
+  animation: presence-live-ring 1.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.presence-live-dot-pulse {
+  animation: presence-live-dot 1.3s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presence-live-ring,
+  .presence-live-dot-pulse {
+    animation: none;
+  }
+}

@@ -13,6 +13,7 @@ import { showBrowserNotification } from "@/lib/browser-notifications";
 import { useUserStore } from "@/stores/userStore";
 import { useFeedStore } from "@/stores/feedStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { bindPresenceSocket } from "@/lib/presence-socket";
 import type { Post } from "@/types/post";
 
 function socketOptions() {
@@ -41,14 +42,10 @@ export function useSocket(clerkId?: string | null) {
     const socket = io(API_PUBLIC_URL, socketOptions());
     socketRef.current = socket;
 
-    const onConnect = () => {
-      socket.emit("join", clerkId);
-    };
-
-    socket.on("connect", onConnect);
-    if (socket.connected) onConnect();
+    const unbindPresence = bindPresenceSocket(socket, clerkId);
 
     return () => {
+      unbindPresence();
       socket.disconnect();
       socketRef.current = null;
     };

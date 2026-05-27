@@ -8,7 +8,7 @@ import {
   isMarketLiveCall,
   parseMarketCallId,
 } from "@/lib/market-live";
-import { isStreamCallOnAir } from "@/lib/stream-call-status";
+import { isStreamCallOnAir, isStreamCallActive } from "@/lib/stream-call-status";
 import type { MarketplaceProduct } from "@/types/marketplace";
 
 const POLL_MS = 25_000;
@@ -21,23 +21,43 @@ function readCustom(call: Call): Record<string, unknown> | undefined {
   return raw?.settings?.custom;
 }
 
+function hostIdFromCall(call: Call): string | undefined {
+  const custom = readCustom(call);
+  const parsed = parseMarketCallId(call.id);
+  return (
+    (typeof custom?.hostUserId === "string" && custom.hostUserId) ||
+    call.state?.createdBy?.id ||
+    parsed.hostId ||
+    undefined
+  );
+}
+
 function registerCall(
   call: Call,
+  liveHostIds: Set<string>,
+  callIdByHostId: Map<string, string>,
   liveProductIds: Set<string>,
   liveSellerIds: Set<string>,
   callIdByProductId: Map<string, string>,
   callIdBySellerId: Map<string, string>,
 ) {
-  if (!isStreamCallOnAir(call) || !isMarketLiveCall(call)) return;
+  if (!isStreamCallOnAir(call)) return;
+
+  const hostId = hostIdFromCall(call);
+  if (hostId) {
+    const key = String(hostId);
+    liveHostIds.add(key);
+    if (!callIdByHostId.has(key)) {
+      callIdByHostId.set(key, call.id);
+    }
+  }
+
+  if (!isMarketLiveCall(call)) return;
 
   const custom = readCustom(call);
   const parsed = parseMarketCallId(call.id);
 
-  const sellerId =
-    (typeof custom?.hostUserId === "string" && custom.hostUserId) ||
-    call.state?.createdBy?.id ||
-    parsed.hostId;
-
+  const sellerId = hostId;
   const productId =
     (typeof custom?.productId === "string" && custom.productId) ||
     parsed.productId;
@@ -55,14 +75,15 @@ function registerCall(
 }
 
 async function buildLiveMaps(calls: Call[]) {
+  const liveHostIds = new Set<string>();
+  const callIdByHostId = new Map<string, string>();
   const liveProductIds = new Set<string>();
   const liveSellerIds = new Set<string>();
   const callIdByProductId = new Map<string, string>();
   const callIdBySellerId = new Map<string, string>();
+  const activeLiveCallIds = new Set<string>();
 
-  const candidates = calls.filter(
-    (c) => isMarketLiveCall(c) && isStreamCallOnAir(c),
-  );
+  const candidates = (calls ?? []).filter((c) => isStreamCallActive(c));
 
   await Promise.all(
     candidates.map(async (call) => {
@@ -71,8 +92,12 @@ async function buildLiveMaps(calls: Call[]) {
       } catch {
         /* cached state */
       }
+      if (!isStreamCallActive(call)) return;
+      activeLiveCallIds.add(call.id);
       registerCall(
         call,
+        liveHostIds,
+        callIdByHostId,
         liveProductIds,
         liveSellerIds,
         callIdByProductId,
@@ -81,7 +106,15 @@ async function buildLiveMaps(calls: Call[]) {
     }),
   );
 
-  return { liveProductIds, liveSellerIds, callIdByProductId, callIdBySellerId };
+  return {
+    liveHostIds,
+    callIdByHostId,
+    liveProductIds,
+    liveSellerIds,
+    callIdByProductId,
+    callIdBySellerId,
+    activeLiveCallIds,
+  };
 }
 
 export function useActiveMarketLives(enabled = true) {
@@ -93,11 +126,18 @@ export function useActiveMarketLives(enabled = true) {
   const [liveSellerIds, setLiveSellerIds] = useState<Set<string>>(
     () => new Set(),
   );
+  const [liveHostIds, setLiveHostIds] = useState<Set<string>>(() => new Set());
+  const [callIdByHostId, setCallIdByHostId] = useState<Map<string, string>>(
+    () => new Map(),
+  );
   const [callIdByProductId, setCallIdByProductId] = useState<
     Map<string, string>
   >(() => new Map());
   const [callIdBySellerId, setCallIdBySellerId] = useState<Map<string, string>>(
     () => new Map(),
+  );
+  const [activeLiveCallIds, setActiveLiveCallIds] = useState<Set<string>>(
+    () => new Set(),
   );
   const [liveRevision, setLiveRevision] = useState(0);
 
@@ -120,10 +160,13 @@ export function useActiveMarketLives(enabled = true) {
         });
 
         const maps = await buildLiveMaps(res.calls ?? []);
+        setLiveHostIds(maps.liveHostIds);
+        setCallIdByHostId(maps.callIdByHostId);
         setLiveProductIds(maps.liveProductIds);
         setLiveSellerIds(maps.liveSellerIds);
         setCallIdByProductId(maps.callIdByProductId);
         setCallIdBySellerId(maps.callIdBySellerId);
+        setActiveLiveCallIds(maps.activeLiveCallIds);
         setLiveRevision((n) => n + 1);
         lastFetchRef.current = Date.now();
       } catch {
@@ -170,7 +213,32 @@ export function useActiveMarketLives(enabled = true) {
     [callIdByProductId, callIdBySellerId],
   );
 
+  const isUserLive = useCallback(
+    (targetUserId?: string | null) => {
+      if (!targetUserId) return false;
+      return liveHostIds.has(String(targetUserId));
+    },
+    [liveHostIds],
+  );
+
+  const getUserLiveCallId = useCallback(
+    (targetUserId?: string | null) => {
+      if (!targetUserId) return undefined;
+      return callIdByHostId.get(String(targetUserId));
+    },
+    [callIdByHostId],
+  );
+
   const refresh = useCallback(() => fetchLives(true), [fetchLives]);
 
-  return { isProductLive, getLiveCallId, refresh, liveRevision };
+  return {
+    isProductLive,
+    getLiveCallId,
+    isUserLive,
+    getUserLiveCallId,
+    liveHostIds,
+    activeLiveCallIds,
+    refresh,
+    liveRevision,
+  };
 }
