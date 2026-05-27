@@ -1,3 +1,13 @@
+export type StatusViewRow = {
+  userId: string;
+  viewedAt?: string;
+  firstName?: string;
+  lastName?: string;
+  nickName?: string;
+  companyName?: string;
+  image?: string;
+};
+
 export type StatusDocument = {
   _id: string;
   userId: string;
@@ -9,9 +19,39 @@ export type StatusDocument = {
   caption?: string;
   media?: string[];
   backgroundColor?: string;
-  views?: { userId: string }[];
+  views?: StatusViewRow[];
   createdAt?: string;
 };
+
+export function displayNameFromView(v: Partial<StatusViewRow>): string {
+  const fn = (v.firstName ?? "").trim();
+  const ln = (v.lastName ?? "").trim();
+  const full = [fn, ln].filter(Boolean).join(" ").trim();
+  if (full.length) return full;
+
+  const nick = (v.nickName ?? "").trim();
+  if (nick.length) return nick;
+
+  const company = (v.companyName ?? "").trim();
+  if (company.length) return company;
+
+  const id = v.userId ?? "";
+  if (id.length >= 4) return `User ···${id.slice(-4)}`;
+  return "User";
+}
+
+export function statusAvatarUri(
+  latest: StatusDocument | null,
+  group?: Pick<StatusGroup, "firstName" | "lastName" | "companyName" | "image">,
+): string {
+  const image = (latest?.image || group?.image || "").trim();
+  if (image) return image;
+
+  const label = statusDisplayName(latest, group);
+  const seed =
+    label === "Member" ? "?" : encodeURIComponent(label.replace(/^@/, ""));
+  return `https://ui-avatars.com/api/?name=${seed}&background=3797F0&color=fff`;
+}
 
 export type StatusGroup = {
   userId: string;

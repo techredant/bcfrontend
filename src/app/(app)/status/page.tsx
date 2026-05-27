@@ -16,17 +16,27 @@ import {
   type StatusDocument,
   type StatusGroup,
 } from "@/lib/status-user";
+import { statusViewerPath } from "@/lib/stream-story";
 import { WA_GREEN } from "@/constants/status-theme";
 
-function StatusListRow({ group }: { group: StatusGroup }) {
+function StatusListRow({
+  group,
+  allUserIds,
+  userIndex,
+}: {
+  group: StatusGroup;
+  allUserIds: string[];
+  userIndex: number;
+}) {
   const latest = getLatestStatus(group.statuses);
   const name = statusDisplayName(latest, group);
   const count = group.statuses.length;
+  const href = statusViewerPath(group.userId, { allUserIds, userIndex });
 
   return (
     <li>
       <Link
-        href={`/profile/${group.userId}`}
+        href={href}
         className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40"
       >
         <PresenceAvatar
@@ -77,17 +87,19 @@ export default function StatusPage() {
     void load();
   }, [load]);
 
-  const { myGroup, recent, viewed, hasAny } = useMemo(() => {
+  const { myGroup, recent, viewed, hasAny, browseUserIds } = useMemo(() => {
     const grouped = groupStatuses(raw);
     const mine = grouped.find((g) => g.userId === viewerId);
     const others = grouped.filter((g) => g.userId !== viewerId);
     const unviewed = others.filter((g) => isGroupUnviewed(g, viewerId));
     const seen = others.filter((g) => !isGroupUnviewed(g, viewerId));
+    const browseUserIds = [...unviewed, ...seen].map((g) => g.userId);
     return {
       myGroup: mine,
       recent: unviewed,
       viewed: seen,
       hasAny: grouped.length > 0,
+      browseUserIds,
     };
   }, [raw, viewerId]);
 
@@ -137,7 +149,12 @@ export default function StatusPage() {
               </h2>
               <ul className="divide-y divide-border">
                 {recent.map((group) => (
-                  <StatusListRow key={group.userId} group={group} />
+                  <StatusListRow
+                    key={group.userId}
+                    group={group}
+                    allUserIds={browseUserIds}
+                    userIndex={browseUserIds.indexOf(group.userId)}
+                  />
                 ))}
               </ul>
             </section>
@@ -149,7 +166,12 @@ export default function StatusPage() {
               </h2>
               <ul className="divide-y divide-border">
                 {viewed.map((group) => (
-                  <StatusListRow key={group.userId} group={group} />
+                  <StatusListRow
+                    key={group.userId}
+                    group={group}
+                    allUserIds={browseUserIds}
+                    userIndex={browseUserIds.indexOf(group.userId)}
+                  />
                 ))}
               </ul>
             </section>

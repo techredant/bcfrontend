@@ -9,6 +9,7 @@ import {
   statusDisplayName,
   type StatusGroup,
 } from "@/lib/status-user";
+import { statusViewerPath } from "@/lib/stream-story";
 import { STATUS_RING_SIZE, WA_GREEN } from "@/constants/status-theme";
 
 type Props = {
@@ -33,73 +34,83 @@ export function MyStatusRow({ group }: Props) {
   const latest = getLatestStatus(statuses);
   const name = statusDisplayName(latest, group);
   const image = latest?.image ?? group?.image ?? user?.imageUrl ?? undefined;
+  const viewHref = user?.id
+    ? statusViewerPath(user.id)
+    : "/status/create";
+  const createHref = "/status/create";
 
   return (
     <div className="flex items-center gap-3.5 px-4 py-3.5">
-      <Link
-        href="/status/create"
+      <div
         className="relative shrink-0"
         style={{ width: STATUS_RING_SIZE, height: STATUS_RING_SIZE }}
-        aria-label="Add status"
       >
-        {hasStatus && latest ? (
-          <div
-            className="h-full w-full overflow-hidden rounded-full ring-2 ring-muted-foreground/40"
-            style={{
-              backgroundColor: latest.media?.length
-                ? "#000"
-                : (latest.backgroundColor ?? WA_GREEN),
-            }}
-          >
-            {latest.media?.[0] ? (
-              latest.media[0].match(/\.(mp4|webm|mov)/i) ? (
-                <video
-                  src={latest.media[0]}
-                  className="h-full w-full object-cover"
-                  muted
-                />
+        <Link
+          href={hasStatus ? viewHref : createHref}
+          className="block h-full w-full"
+          aria-label={hasStatus ? "View my status" : "Add status"}
+        >
+          {hasStatus && latest ? (
+            <div
+              className="h-full w-full overflow-hidden rounded-full ring-2 ring-muted-foreground/40"
+              style={{
+                backgroundColor: latest.media?.length
+                  ? "#000"
+                  : (latest.backgroundColor ?? WA_GREEN),
+              }}
+            >
+              {latest.media?.[0] ? (
+                latest.media[0].match(/\.(mp4|webm|mov)/i) ? (
+                  <video
+                    src={latest.media[0]}
+                    className="h-full w-full object-cover"
+                    muted
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={latest.media[0]}
+                    alt=""
+                    className="h-full w-full object-cover"
+                  />
+                )
               ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={latest.media[0]}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              )
-            ) : (
-              <div className="flex h-full w-full items-center justify-center px-2 text-center text-[10px] font-medium leading-tight text-white">
-                {(latest.caption ?? "").slice(0, 40)}
-              </div>
-            )}
-          </div>
-        ) : (
-          <div
-            className="flex h-full w-full items-center justify-center rounded-full border-2 border-dashed border-border bg-card"
-            style={{ width: STATUS_RING_SIZE, height: STATUS_RING_SIZE }}
-          >
-            <Plus className="h-6 w-6 text-muted-foreground" />
-          </div>
-        )}
-        <span
+                <div className="flex h-full w-full items-center justify-center px-2 text-center text-[10px] font-medium leading-tight text-white">
+                  {(latest.caption ?? "").slice(0, 40)}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-dashed border-border bg-card">
+              <Plus className="h-6 w-6 text-muted-foreground" />
+            </div>
+          )}
+        </Link>
+        <Link
+          href={createHref}
           className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-background text-white"
           style={{ backgroundColor: WA_GREEN }}
+          aria-label="Add status"
         >
           <Plus className="h-3.5 w-3.5" />
-        </span>
-      </Link>
+        </Link>
+      </div>
 
-      <Link href="/status/create" className="min-w-0 flex-1">
+      <Link
+        href={hasStatus ? viewHref : createHref}
+        className="min-w-0 flex-1"
+      >
         <p className="text-base font-semibold">My status</p>
         <p className="truncate text-sm text-muted-foreground">
           {hasStatus
-            ? `Tap to add · ${formatRelativeTime(latest?.createdAt)}`
+            ? `Tap to view · ${formatRelativeTime(latest?.createdAt)}`
             : "Tap to add status update"}
         </p>
       </Link>
 
       {hasStatus && (
         <Link
-          href="/status/create"
+          href={createHref}
           className="p-2 text-primary"
           aria-label="Create new status"
         >
