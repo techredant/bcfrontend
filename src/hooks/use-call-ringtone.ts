@@ -2,8 +2,8 @@
 
 import { useEffect } from "react";
 
-const INCOMING_SRC = "/sounds/callings.mp3";
-const OUTGOING_SRC = "/sounds/outgoing.mp3";
+const INCOMING_SRC = "/sounds/inComing.wav";
+const OUTGOING_SRC = "/sounds/outgoing.wav";
 
 export function useCallRingtone(enabled: boolean, isIncoming: boolean) {
   useEffect(() => {
