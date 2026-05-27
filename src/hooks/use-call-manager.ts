@@ -16,7 +16,7 @@ import {
   endStaleCallBeforeOutgoing,
   type CallMode,
 } from "@/lib/call-mode";
-import { joinCallWithMedia } from "@/lib/call-media";
+import { joinCallWithMedia, isCallJoinInProgress } from "@/lib/call-media";
 import { upsertStreamUser } from "@/lib/stream";
 import { isUserBusyInAnotherCall, rejectRingingCall } from "@/lib/call-busy";
 import { callDebug } from "@/lib/call-debug";
@@ -84,6 +84,54 @@ export function useCallManager({
           return;
         }
 
+        let streamCall = videoClient.call("default", videoCallId, {
+          reuseInstance: !isCaller,
+        });
+
+        const hydratePeerInfo = async () => {
+          const channel = chatClient.channel("messaging", channelId);
+          await channel.watch();
+
+          const myId = chatUserId;
+          const nameMap = buildCallMemberDisplayNames(channel, myId);
+          const peer = getCallPeerInfo(channel, myId);
+
+          if (!cancelled && generation === setupGenerationRef.current) {
+            setRemotePeer({
+              name: peer.name,
+              image: peer.image,
+              isGroup: peer.isGroup,
+              subtitle: peer.subtitle,
+            });
+          }
+
+          void Promise.all(
+            Object.entries(nameMap).map(([uid, name]) =>
+              uid === myId
+                ? Promise.resolve()
+                : upsertStreamUser({
+                    userId: uid,
+                    name,
+                    image: channel.state.members[uid]?.user?.image,
+                  }).catch(() => {}),
+            ),
+          );
+        };
+
+        if (
+          !isCaller &&
+          (streamCall.state.callingState === CallingState.JOINED ||
+            streamCall.state.callingState === CallingState.JOINING ||
+            isCallJoinInProgress(videoCallId))
+        ) {
+          if (!cancelled && generation === setupGenerationRef.current) {
+            setCall(streamCall);
+            setLoading(false);
+          }
+          void hydratePeerInfo().catch(() => {});
+          return;
+        }
+
         const channel = chatClient.channel("messaging", channelId);
         await channel.watch();
 
@@ -100,7 +148,7 @@ export function useCallManager({
           });
         }
 
-        await Promise.all(
+        void Promise.all(
           Object.entries(nameMap).map(([uid, name]) =>
             uid === myId
               ? Promise.resolve()
@@ -116,12 +164,12 @@ export function useCallManager({
           await endStaleCallBeforeOutgoing(videoClient, videoCallId);
         }
 
-        let streamCall = videoClient.call("default", videoCallId, {
+        streamCall = videoClient.call("default", videoCallId, {
           reuseInstance: !isCaller,
         });
 
         if (!isCaller && !streamCall.ringing) {
-          await new Promise((r) => setTimeout(r, 400));
+          await new Promise((r) => setTimeout(r, 150));
           streamCall = videoClient.call("default", videoCallId, {
             reuseInstance: true,
           });

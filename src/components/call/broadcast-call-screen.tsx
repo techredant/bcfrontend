@@ -182,17 +182,20 @@ function CallUI({
   const isVideoCall = callMode === "video";
   const isJoined = callingState === CallingState.JOINED;
   const waitingForCallee = isCaller && !calleeConnected;
+  const isCalleeConnecting =
+    !isCaller && callingState === CallingState.JOINING;
 
-  const isRinging =
-    waitingForCallee ||
-    [CallingState.RINGING, CallingState.JOINING, CallingState.IDLE].includes(
-      callingState,
-    ) ||
-    Boolean(
-      call?.ringing &&
-        callingState !== CallingState.JOINED &&
-        callingState !== CallingState.LEFT,
-    );
+  const isRinging = isCaller
+    ? waitingForCallee ||
+      [CallingState.RINGING, CallingState.JOINING, CallingState.IDLE].includes(
+        callingState,
+      ) ||
+      Boolean(
+        call?.ringing &&
+          callingState !== CallingState.JOINED &&
+          callingState !== CallingState.LEFT,
+      )
+    : callingState === CallingState.RINGING && Boolean(call?.ringing);
 
   const sessionStatus = mapCallingStateToStatus(callingState, {
     ringing: Boolean(call?.ringing),
@@ -200,15 +203,17 @@ function CallUI({
   });
 
   useCallRingtone(
-    callingState !== CallingState.JOINED &&
-      callingState !== CallingState.LEFT,
+    isCaller
+      ? callingState !== CallingState.JOINED &&
+          callingState !== CallingState.LEFT
+      : callingState === CallingState.RINGING && Boolean(call?.ringing),
     !isCaller,
   );
 
   const { permissionError } = useWebRTC(
     call,
     isVideoCall,
-    isJoined && !waitingForCallee,
+    (isJoined && !waitingForCallee) || isCalleeConnecting,
   );
 
   useEffect(() => {

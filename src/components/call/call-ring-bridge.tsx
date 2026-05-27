@@ -12,6 +12,7 @@ import {
 } from "@/lib/call-busy";
 import { registerCallVideoClient } from "@/lib/call-session-registry";
 import { callDebug } from "@/lib/call-debug";
+import { prewarmIncomingCall } from "@/lib/call-media";
 import { registerIncomingCallDispatch } from "@/lib/incoming-call-dispatch";
 
 /** Global Stream `call.ring` handler — shows incoming-call overlay. */
@@ -39,6 +40,10 @@ export function CallRingBridge() {
       }
 
       showIncomingRef.current(payload);
+
+      if (payload.callMode !== "audio") {
+        prewarmIncomingCall(videoClient, payload.callId, true);
+      }
     };
 
     registerIncomingCallDispatch(presentIncoming);

@@ -1,10 +1,16 @@
-import type { Call } from "@stream-io/video-react-sdk";
+import type { Call, StreamVideoClient } from "@stream-io/video-react-sdk";
 import { CallingState } from "@stream-io/video-react-sdk";
 
 let mediaLock: Promise<void> | null = null;
 let mediaLockCallId: string | null = null;
 
-async function waitUntilJoined(call: Call, timeoutMs = 15000): Promise<void> {
+const POLL_MS = 32;
+
+function sleep(ms: number) {
+  return new Promise((r) => setTimeout(r, ms));
+}
+
+async function waitUntilJoined(call: Call, timeoutMs = 12000): Promise<void> {
   const started = Date.now();
 
   while (call.state.callingState !== CallingState.JOINED) {
@@ -14,21 +20,34 @@ async function waitUntilJoined(call: Call, timeoutMs = 15000): Promise<void> {
     if (call.state.callingState === CallingState.LEFT) {
       throw new Error("Call ended before join completed");
     }
-    await new Promise((r) => setTimeout(r, 100));
+    await sleep(POLL_MS);
   }
 }
 
-async function waitForLocalParticipant(call: Call, timeoutMs = 8000): Promise<void> {
+async function waitForLocalParticipant(call: Call, timeoutMs = 5000): Promise<void> {
   const started = Date.now();
 
   while (!call.state.localParticipant) {
     if (Date.now() - started > timeoutMs) {
-      throw new Error("Timed out waiting for local participant");
+      return;
     }
     if (call.state.callingState === CallingState.LEFT) {
       return;
     }
-    await new Promise((r) => setTimeout(r, 100));
+    await sleep(POLL_MS);
+  }
+}
+
+export function prewarmIncomingCall(
+  client: StreamVideoClient,
+  callId: string,
+  isVideoCall: boolean,
+): void {
+  try {
+    const call = client.call("default", callId, { reuseInstance: true });
+    void call.get({ ring: true, video: isVideoCall }).catch(() => {});
+  } catch {
+    /* ignore */
   }
 }
 
@@ -36,17 +55,23 @@ async function publishTracks(call: Call, isVideoCall: boolean): Promise<void> {
   if (call.state.callingState === CallingState.LEFT) return;
 
   await waitForLocalParticipant(call);
-  await new Promise((r) => setTimeout(r, 450));
 
   if (!isVideoCall) {
     await call.camera.disable();
+    if (call.microphone.state.status !== "enabled") {
+      await call.microphone.enable();
+    }
+    return;
   }
-  if (call.microphone.state.status !== "enabled") {
-    await call.microphone.enable();
-  }
-  if (isVideoCall && call.camera.state.status !== "enabled") {
-    await call.camera.enable();
-  }
+
+  await Promise.all([
+    call.camera.state.status !== "enabled"
+      ? call.camera.enable()
+      : Promise.resolve(),
+    call.microphone.state.status !== "enabled"
+      ? call.microphone.enable()
+      : Promise.resolve(),
+  ]);
 }
 
 export async function joinCallWithMedia(
@@ -79,7 +104,7 @@ export async function joinCallWithMedia(
       await publishTracks(call, isVideoCall);
     } catch (firstErr) {
       console.warn("[Call] Publish failed, retrying…", firstErr);
-      await new Promise((r) => setTimeout(r, 800));
+      await sleep(250);
       await publishTracks(call, isVideoCall);
     }
   })();
@@ -95,4 +120,8 @@ export async function joinCallWithMedia(
       mediaLockCallId = null;
     }
   }
+}
+
+export function isCallJoinInProgress(callId: string): boolean {
+  return mediaLockCallId === callId && mediaLock !== null;
 }
