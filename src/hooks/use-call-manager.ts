@@ -1,0 +1,272 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { Call, StreamVideoClient } from "@stream-io/video-react-sdk";
+import { CallingState } from "@stream-io/video-react-sdk";
+import type { StreamChat } from "stream-chat";
+import {
+  buildCallMemberDisplayNames,
+  getCallPeerInfo,
+  messagingChannelCid,
+  messagingChannelIdFromRoute,
+  streamVideoCallId,
+} from "@/lib/call-display";
+import {
+  buildOutgoingCallRequest,
+  endStaleCallBeforeOutgoing,
+  type CallMode,
+} from "@/lib/call-mode";
+import { joinCallWithMedia } from "@/lib/call-media";
+import { upsertStreamUser } from "@/lib/stream";
+import { isUserBusyInAnotherCall, rejectRingingCall } from "@/lib/call-busy";
+import { callDebug } from "@/lib/call-debug";
+
+export type CallRemotePeer = {
+  name: string;
+  image?: string;
+  isGroup?: boolean;
+  subtitle?: string;
+};
+
+type UseCallManagerOptions = {
+  videoClient: StreamVideoClient | null | undefined;
+  chatClient: StreamChat | null | undefined;
+  rawCallId: string;
+  isCaller: boolean;
+  urlCallMode: CallMode;
+  userId: string | null | undefined;
+};
+
+export function useCallManager({
+  videoClient,
+  chatClient,
+  rawCallId,
+  isCaller,
+  urlCallMode,
+  userId,
+}: UseCallManagerOptions) {
+  const channelId = rawCallId ? messagingChannelIdFromRoute(rawCallId) : "";
+  const videoCallId = channelId ? streamVideoCallId(channelId) : "";
+
+  const [call, setCall] = useState<Call | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [remotePeer, setRemotePeer] = useState<CallRemotePeer>({ name: "User" });
+  const callRef = useRef<Call | null>(null);
+  callRef.current = call;
+  const isVideoCall = urlCallMode === "video";
+
+  useEffect(() => {
+    if (!videoClient || !videoCallId || !channelId || !chatClient?.userID || !userId) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const setup = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        if (isCaller && isUserBusyInAnotherCall(videoClient, videoCallId)) {
+          if (!cancelled) setError("You are already in another call.");
+          return;
+        }
+
+        if (!isCaller && isUserBusyInAnotherCall(videoClient, videoCallId)) {
+          await rejectRingingCall(videoClient, videoCallId, "busy");
+          if (!cancelled) setError("You are already in another call.");
+          return;
+        }
+
+        const channel = chatClient.channel("messaging", channelId);
+        await channel.watch();
+
+        const myId = chatClient.userID!;
+        const nameMap = buildCallMemberDisplayNames(channel, myId);
+        const peer = getCallPeerInfo(channel, myId);
+
+        if (!cancelled) {
+          setRemotePeer({
+            name: peer.name,
+            image: peer.image,
+            isGroup: peer.isGroup,
+            subtitle: peer.subtitle,
+          });
+        }
+
+        await Promise.all(
+          Object.entries(nameMap).map(([uid, name]) =>
+            uid === myId
+              ? Promise.resolve()
+              : upsertStreamUser({
+                  userId: uid,
+                  name,
+                  image: channel.state.members[uid]?.user?.image,
+                }).catch(() => {}),
+          ),
+        );
+
+        if (isCaller) {
+          await endStaleCallBeforeOutgoing(videoClient, videoCallId);
+        }
+
+        let streamCall = videoClient.call("default", videoCallId, {
+          reuseInstance: !isCaller,
+        });
+
+        if (!isCaller && !streamCall.ringing) {
+          await new Promise((r) => setTimeout(r, 400));
+          streamCall = videoClient.call("default", videoCallId, {
+            reuseInstance: true,
+          });
+        }
+
+        if (isCaller) {
+          const memberIds = new Set<string>([myId]);
+          Object.values(channel.state.members).forEach((m) => {
+            if (m.user_id) memberIds.add(m.user_id);
+          });
+
+          await streamCall.getOrCreate(
+            buildOutgoingCallRequest(
+              urlCallMode === "video",
+              myId,
+              Array.from(memberIds),
+              messagingChannelCid(channelId),
+            ),
+          );
+
+          try {
+            if (urlCallMode === "video") {
+              await streamCall.camera.enable();
+            } else {
+              await streamCall.camera.disable();
+            }
+            await streamCall.microphone.enable();
+          } catch (permErr) {
+            callDebug.warn("caller-pre-media", permErr);
+          }
+        } else {
+          if (!streamCall.ringing) {
+            await streamCall.get({
+              ring: true,
+              video: urlCallMode === "video",
+            });
+          }
+        }
+
+        callDebug.log("setup-complete", { videoCallId, isCaller, urlCallMode });
+
+        if (!cancelled) setCall(streamCall);
+      } catch (err) {
+        callDebug.error("setup-failed", err);
+        if (!cancelled) {
+          setError(
+            err instanceof Error ? err.message : "Failed to start the call.",
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+
+    void setup();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    videoClient,
+    videoCallId,
+    channelId,
+    chatClient,
+    userId,
+    isCaller,
+    urlCallMode,
+  ]);
+
+  useEffect(() => {
+    if (!call || !isCaller) return;
+
+    const onAccepted = async (event: { user: { id?: string } }) => {
+      if (event.user?.id === call.currentUserId) return;
+      if (call.state.callingState === CallingState.JOINED) return;
+
+      try {
+        await joinCallWithMedia(call, isVideoCall);
+        callDebug.log("caller-joined-on-accept");
+      } catch (err) {
+        callDebug.error("caller-join-failed", err);
+      }
+    };
+
+    return call.on("call.accepted", onAccepted);
+  }, [call, isCaller, isVideoCall]);
+
+  useEffect(() => {
+    const onOffline = () => callDebug.warn("network-offline");
+    const onOnline = () => {
+      const activeCall = callRef.current;
+      if (!activeCall || activeCall.state.callingState !== CallingState.JOINED) {
+        return;
+      }
+      void joinCallWithMedia(activeCall, isVideoCall).catch((err) =>
+        callDebug.warn("reconnect-media-failed", err),
+      );
+    };
+
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
+    };
+  }, [isVideoCall]);
+
+  useEffect(() => {
+    const onBeforeUnload = () => {
+      const activeCall = callRef.current;
+      if (!activeCall || activeCall.state.callingState === CallingState.LEFT) {
+        return;
+      }
+      void (activeCall.isCreatedByMe
+        ? activeCall.endCall()
+        : activeCall.leave());
+    };
+
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      const activeCall = callRef.current;
+      if (!activeCall || activeCall.state.callingState === CallingState.LEFT) {
+        return;
+      }
+
+      void (async () => {
+        try {
+          if (activeCall.isCreatedByMe) {
+            await activeCall.endCall();
+          } else {
+            await activeCall.leave();
+          }
+        } catch {
+          /* ignore */
+        }
+      })();
+    };
+  }, []);
+
+  return {
+    call,
+    loading,
+    error,
+    remotePeer,
+    urlCallMode,
+    videoCallId,
+    channelId,
+  };
+}

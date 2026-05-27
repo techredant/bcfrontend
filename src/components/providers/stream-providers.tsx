@@ -13,13 +13,11 @@ import { useAuth } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
 import { Chat } from "stream-chat-react";
 import { StreamChat } from "stream-chat";
-import type { CallRingEvent } from "@stream-io/video-client";
 import {
   StreamVideo,
   StreamVideoClient,
 } from "@stream-io/video-react-sdk";
 import { STREAM_API_KEY } from "@/constants/api";
-import { callModeFromRingEvent } from "@/lib/call-mode";
 import { getLiveProfileFields } from "@/lib/account-display";
 import {
   buildStreamDisplayName,
@@ -30,6 +28,8 @@ import { useUserStore } from "@/stores/userStore";
 import { ChatMemberProfilesProvider } from "@/providers/chat-member-profiles-provider";
 import { ActiveLiveHostsProvider } from "@/providers/active-live-hosts-provider";
 import { ProfileSyncEffect } from "@/components/providers/profile-sync-effect";
+import { IncomingCallProvider } from "@/hooks/use-incoming-call";
+import { CallRingBridge } from "@/components/call/call-ring-bridge";
 
 type StreamProvidersProps = {
   children: React.ReactNode;
@@ -64,41 +64,8 @@ export function StreamProviders({ children }: StreamProvidersProps) {
   const [streamError, setStreamError] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
-  const router = useRouter();
   const userDetailsRef = useRef(userDetails);
   userDetailsRef.current = userDetails;
-  const userIdRef = useRef(userId);
-  userIdRef.current = userId;
-  const ringHandlerRef = useRef<(event: CallRingEvent) => void>(() => {});
-
-  ringHandlerRef.current = (event: CallRingEvent) => {
-    const callId = event.call_cid?.split(":")[1];
-    if (!callId) return;
-
-    const myId = userIdRef.current;
-    if (!myId) return;
-
-    const custom = event.call?.custom as { triggeredBy?: string } | undefined;
-    if (custom?.triggeredBy === myId || event.user?.id === myId) {
-      return;
-    }
-
-    const encodedCallId = encodeURIComponent(callId);
-    if (typeof window !== "undefined") {
-      const onCallRoute = window.location.pathname.includes(
-        `/messages/call/${encodedCallId}`,
-      );
-      if (onCallRoute) {
-        const params = new URLSearchParams(window.location.search);
-        if (params.get("caller") === "true") return;
-      }
-    }
-
-    const mode = callModeFromRingEvent(event);
-    router.push(
-      `/messages/call/${encodedCallId}?caller=false&mode=${mode}`,
-    );
-  };
 
   const retryStream = useCallback(() => {
     setStreamError(null);
@@ -162,8 +129,10 @@ export function StreamProviders({ children }: StreamProvidersProps) {
           },
         });
 
-        video.on("call.ring", (event: CallRingEvent) => {
-          ringHandlerRef.current(event);
+        video.on("call.session_started", (event) => {
+          if (process.env.NODE_ENV === "development") {
+            console.log("[Call:session-started]", event);
+          }
         });
 
         if (!cancelled) {
@@ -220,9 +189,12 @@ export function StreamProviders({ children }: StreamProvidersProps) {
       : "str-chat__theme-dark";
 
   const inner = videoClient ? (
-    <StreamVideo client={videoClient}>
-      <ActiveLiveHostsProvider>{children}</ActiveLiveHostsProvider>
-    </StreamVideo>
+    <IncomingCallProvider>
+      <StreamVideo client={videoClient}>
+        <CallRingBridge />
+        <ActiveLiveHostsProvider>{children}</ActiveLiveHostsProvider>
+      </StreamVideo>
+    </IncomingCallProvider>
   ) : (
     children
   );

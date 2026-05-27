@@ -9,6 +9,7 @@ type Props = {
   isCaller: boolean;
   isVideoCall: boolean;
   controls: React.ReactNode;
+  statusText?: string;
 };
 
 export function BroadcastRingingCall({
@@ -17,8 +18,9 @@ export function BroadcastRingingCall({
   isCaller,
   isVideoCall,
   controls,
+  statusText,
 }: Props) {
-  const status = isCaller
+  const defaultStatus = isCaller
     ? isVideoCall
       ? "Video calling…"
       : "Calling…"
@@ -44,7 +46,9 @@ export function BroadcastRingingCall({
           </div>
         )}
         <h2 className="max-w-xs text-center text-xl font-bold">{remoteName}</h2>
-        <p className="mt-2 text-sm font-medium text-white/70">{status}</p>
+        <p className="mt-2 text-sm font-medium text-white/70">
+          {statusText ?? defaultStatus}
+        </p>
         <div className="mt-10 w-full max-w-sm">{controls}</div>
       </div>
     </div>

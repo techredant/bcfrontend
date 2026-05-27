@@ -13,15 +13,24 @@ type ResolveOptions = {
 
 /**
  * Resolve whether this session is video or voice.
- * Caller uses URL intent; callee trusts the ring route param (not stale call custom).
+ * Caller uses URL intent; callee trusts live call custom data when available.
  */
 export function resolveCallMode(
-  _call: Call | null | undefined,
+  call: Call | null | undefined,
   { urlMode, isCaller }: ResolveOptions,
 ): CallMode {
   if (isCaller) {
     return urlMode;
   }
+
+  const custom = call?.state?.custom as { callMode?: string } | undefined;
+  if (custom?.callMode === "audio") return "audio";
+  if (custom?.callMode === "video") return "video";
+
+  const videoEnabled = call?.state?.settings?.video?.enabled;
+  if (videoEnabled === false) return "audio";
+  if (videoEnabled === true) return "video";
+
   return urlMode;
 }
 

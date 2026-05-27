@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
@@ -12,7 +12,6 @@ import {
   useCall,
   useCallStateHooks,
   useStreamVideoClient,
-  type Call,
 } from "@stream-io/video-react-sdk";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,22 +21,15 @@ import {
   BroadcastOutgoingCallControls,
 } from "@/components/call/broadcast-call-controls";
 import { BroadcastRingingCall } from "@/components/call/broadcast-ringing-call";
-import {
-  buildCallMemberDisplayNames,
-  getCallPeerInfo,
-  messagingChannelCid,
-  messagingChannelIdFromRoute,
-  streamVideoCallId,
-} from "@/lib/call-display";
-import {
-  buildOutgoingCallRequest,
-  endStaleCallBeforeOutgoing,
-  resolveCallMode,
-  type CallMode,
-} from "@/lib/call-mode";
+import { resolveCallMode, type CallMode } from "@/lib/call-mode";
 import { joinCallWithMedia } from "@/lib/call-media";
-import { upsertStreamUser } from "@/lib/stream";
+import { useCallManager } from "@/hooks/use-call-manager";
 import { useCallRingtone } from "@/hooks/use-call-ringtone";
+import { useWebRTC } from "@/hooks/use-web-rtc";
+import {
+  mapCallingStateToStatus,
+  statusLabel,
+} from "@/lib/call-status";
 
 type BroadcastCallScreenProps = {
   rawCallId: string;
@@ -50,116 +42,19 @@ export function BroadcastCallScreen({
   isCaller,
   callMode,
 }: BroadcastCallScreenProps) {
-  const channelId = messagingChannelIdFromRoute(rawCallId);
-  const videoCallId = streamVideoCallId(channelId);
   const videoClient = useStreamVideoClient();
   const { client: chatClient } = useChatContext();
   const { userId } = useAuth();
   const router = useRouter();
 
-  const [call, setCall] = useState<Call | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [remotePeer, setRemotePeer] = useState<{
-    name: string;
-    image?: string;
-    isGroup?: boolean;
-    subtitle?: string;
-  }>({ name: "User" });
-
-  useEffect(() => {
-    if (!videoClient || !videoCallId || !chatClient?.userID || !userId) return;
-
-    let cancelled = false;
-
-    const startCall = async () => {
-      setLoading(true);
-      setError(null);
-
-      try {
-        const channel = chatClient.channel("messaging", channelId);
-        await channel.watch();
-
-        const myId = chatClient.userID!;
-        const nameMap = buildCallMemberDisplayNames(channel, myId);
-        const peer = getCallPeerInfo(channel, myId);
-
-        if (!cancelled) {
-          setRemotePeer({
-            name: peer.name,
-            image: peer.image,
-            isGroup: peer.isGroup,
-            subtitle: peer.subtitle,
-          });
-        }
-
-        await Promise.all(
-          Object.entries(nameMap).map(([uid, name]) =>
-            uid === myId
-              ? Promise.resolve()
-              : upsertStreamUser({
-                  userId: uid,
-                  name,
-                  image: channel.state.members[uid]?.user?.image,
-                }).catch(() => {}),
-          ),
-        );
-
-        if (isCaller) {
-          await endStaleCallBeforeOutgoing(videoClient, videoCallId);
-        }
-
-        // Fresh instance for outgoing calls — avoids reusing a prior voice session.
-        let streamCall = videoClient.call("default", videoCallId, {
-          reuseInstance: !isCaller,
-        });
-
-        if (!isCaller && !streamCall.ringing) {
-          await new Promise((r) => setTimeout(r, 400));
-          streamCall = videoClient.call("default", videoCallId, {
-            reuseInstance: true,
-          });
-        }
-
-        const isVideoCall = callMode === "video";
-
-        if (isCaller) {
-          const memberIds = new Set<string>([myId]);
-          Object.values(channel.state.members).forEach((m) => {
-            if (m.user_id) memberIds.add(m.user_id);
-          });
-
-          await streamCall.getOrCreate(
-            buildOutgoingCallRequest(
-              isVideoCall,
-              myId,
-              Array.from(memberIds),
-              messagingChannelCid(channelId),
-            ),
-          );
-        } else {
-          if (!streamCall.ringing) {
-            await streamCall.get({ ring: true, video: callMode === "video" });
-          }
-        }
-
-        if (!cancelled) setCall(streamCall);
-      } catch (err) {
-        console.error("Failed to start call:", err);
-        if (!cancelled) {
-          setError("Failed to start the call. Try again.");
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    };
-
-    void startCall();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [videoClient, videoCallId, channelId, isCaller, callMode, chatClient, userId]);
+  const { call, loading, error, remotePeer } = useCallManager({
+    videoClient,
+    chatClient,
+    rawCallId,
+    isCaller,
+    urlCallMode: callMode,
+    userId,
+  });
 
   if (!videoClient) {
     return (
@@ -263,6 +158,7 @@ function CallUI({
     [call, urlCallMode, isCaller],
   );
   const isVideoCall = callMode === "video";
+  const isJoined = callingState === CallingState.JOINED;
 
   const isRinging =
     [CallingState.RINGING, CallingState.JOINING, CallingState.IDLE].includes(
@@ -274,11 +170,18 @@ function CallUI({
         callingState !== CallingState.LEFT,
     );
 
+  const sessionStatus = mapCallingStateToStatus(callingState, {
+    ringing: Boolean(call?.ringing),
+    isCaller,
+  });
+
   useCallRingtone(
     callingState !== CallingState.JOINED &&
       callingState !== CallingState.LEFT,
     !isCaller,
   );
+
+  const { permissionError } = useWebRTC(call, isVideoCall, isJoined);
 
   useEffect(() => {
     if (!call || !isCaller) return;
@@ -298,29 +201,20 @@ function CallUI({
   }, [call, isCaller, isVideoCall]);
 
   useEffect(() => {
-    if (!call || callingState !== CallingState.JOINED) return;
-
-    void (async () => {
-      try {
-        const micOn = call.microphone.state.status === "enabled";
-        const camOn = call.camera.state.status === "enabled";
-        if (!micOn) await call.microphone.enable();
-        if (isVideoCall) {
-          if (!camOn) await call.camera.enable();
-        } else if (camOn) {
-          await call.camera.disable();
-        }
-      } catch (e) {
-        console.warn("Post-join media sync failed:", e);
-      }
-    })();
-  }, [call, callingState, isVideoCall]);
-
-  useEffect(() => {
     if (callingState === CallingState.LEFT) {
       onExit();
     }
   }, [callingState, onExit]);
+
+  if (permissionError && isJoined) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 bg-[#0b0b0f] px-6 text-white">
+        <AlertCircle className="h-12 w-12 text-red-400" />
+        <p className="text-center text-sm">{permissionError}</p>
+        <Button onClick={onExit}>Go back</Button>
+      </div>
+    );
+  }
 
   if (isRinging) {
     return (
@@ -329,6 +223,7 @@ function CallUI({
         remoteImage={remotePeer.image}
         isCaller={isCaller}
         isVideoCall={isVideoCall}
+        statusText={statusLabel(sessionStatus)}
         controls={
           isCaller ? (
             <BroadcastOutgoingCallControls onDone={onExit} />
@@ -361,9 +256,10 @@ function CallUI({
           </div>
           <p className="text-lg font-bold">{remotePeer.name}</p>
           <p className="text-sm text-white/60">
-            {remotePeer.isGroup
-              ? remotePeer.subtitle || "Group voice call"
-              : "Voice call"}
+            {statusLabel(sessionStatus) ||
+              (remotePeer.isGroup
+                ? remotePeer.subtitle || "Group voice call"
+                : "Voice call")}
           </p>
         </div>
         <div className="border-t border-white/10 px-6 py-8">
@@ -380,6 +276,7 @@ function CallUI({
       </div>
       <div className="border-t border-white/10 bg-[#0b0b0f] px-6 py-6">
         <p className="mb-4 text-center text-xs font-medium text-white/50">
+          {statusLabel(sessionStatus) || "Connected"} ·{" "}
           {remotePeer.isGroup ? "Group video" : "Video call"} · {remotePeer.name}
           {remotePeer.subtitle ? ` · ${remotePeer.subtitle}` : ""}
         </p>

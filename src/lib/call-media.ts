@@ -26,11 +26,21 @@ export async function joinCallWithMedia(
 
   await new Promise((r) => setTimeout(r, 300));
 
-  if (!isVideoCall) {
-    await call.camera.disable();
-  }
-  await call.microphone.enable();
-  if (isVideoCall) {
-    await call.camera.enable();
+  const publish = async () => {
+    if (!isVideoCall) {
+      await call.camera.disable();
+    }
+    await call.microphone.enable();
+    if (isVideoCall) {
+      await call.camera.enable();
+    }
+  };
+
+  try {
+    await publish();
+  } catch (firstErr) {
+    console.warn("[Call] Publish failed, retrying…", firstErr);
+    await new Promise((r) => setTimeout(r, 600));
+    await publish();
   }
 }
