@@ -14,7 +14,7 @@ import { playCallRingtone, stopCallRingtone } from "@/lib/call-ringtone-audio";
 import { getCallVideoClient } from "@/lib/call-session-registry";
 import { rejectRingingCall } from "@/lib/call-busy";
 import { callDebug } from "@/lib/call-debug";
-import { prewarmIncomingCall } from "@/lib/call-media";
+import { joinCallWithMedia, prewarmIncomingCall } from "@/lib/call-media";
 import { cn } from "@/lib/utils";
 
 export type IncomingCallPayload = {
@@ -49,7 +49,7 @@ function IncomingCallModal({
   const isVideo = incomingCall.callMode !== "audio";
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm">
+    <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm">
       <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#0b0b0f] p-8 text-center text-white shadow-2xl">
         {incomingCall.callerImage ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -76,7 +76,7 @@ function IncomingCallModal({
             onClick={onDecline}
             className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-red-500 shadow-lg transition-transform hover:scale-105"
           >
-            <PhoneOff className="h-7 w-7 rotate-[135deg] text-white" />
+            <PhoneOff className="h-7 w-7 rotate-135 text-white" />
           </button>
           <button
             type="button"
@@ -131,6 +131,27 @@ export function IncomingCallProvider({
     async (payload?: IncomingCallPayload) => {
       const call = payload ?? incomingCall;
       if (!call) return;
+
+      const isVideo = call.callMode !== "audio";
+
+      dismissIncomingCall();
+
+      const client = getCallVideoClient();
+      if (client) {
+        const streamCall = client.call("default", call.callId, {
+          reuseInstance: true,
+        });
+        void (async () => {
+          try {
+            if (!streamCall.ringing) {
+              await streamCall.get({ ring: true, video: isVideo }).catch(() => {});
+            }
+            await joinCallWithMedia(streamCall, isVideo);
+          } catch (err) {
+            callDebug.warn("accept-incoming-join-failed", err);
+          }
+        })();
+      }
 
       router.push(
         `/messages/call/${encodeURIComponent(call.callId)}?caller=false&mode=${call.callMode ?? "video"}&accepted=true`,

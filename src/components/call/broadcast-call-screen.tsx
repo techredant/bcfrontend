@@ -291,6 +291,19 @@ function CallUI({
     );
   }
 
+  if (!isJoined) {
+    return (
+      <BroadcastRingingCall
+        remoteName={remotePeer.name}
+        remoteImage={remotePeer.image}
+        isCaller={isCaller}
+        isVideoCall={isVideoCall}
+        statusText="Connecting video…"
+        controls={<BroadcastActiveCallControls showCamera onHangup={hangup} />}
+      />
+    );
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-black">
       <div className="relative min-h-0 flex-1">
