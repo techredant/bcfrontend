@@ -1,50 +1,73 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth, useUser } from "@clerk/nextjs";
+import { Plus } from "lucide-react";
 import { apiGet } from "@/lib/api";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PresenceAvatar } from "@/components/presence/presence-avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { MyStatusRow } from "@/components/status/my-status-row";
+import {
+  getLatestStatus,
+  groupStatuses,
+  isGroupUnviewed,
+  statusDisplayName,
+  type StatusDocument,
+  type StatusGroup,
+} from "@/lib/status-user";
+import { WA_GREEN } from "@/constants/status-theme";
 
-type StatusUser = {
-  userId: string;
-  user?: {
-    firstName?: string;
-    lastName?: string;
-    nickName?: string;
-    image?: string;
-  };
-  statuses?: { _id: string; createdAt?: string }[];
-};
+function StatusListRow({ group }: { group: StatusGroup }) {
+  const latest = getLatestStatus(group.statuses);
+  const name = statusDisplayName(latest, group);
+  const count = group.statuses.length;
 
-function displayName(row: StatusUser) {
-  const u = row.user;
-  if (!u) return "Member";
-  const full = `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim();
-  return full || u.nickName || "Member";
+  return (
+    <li>
+      <Link
+        href={`/profile/${group.userId}`}
+        className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40"
+      >
+        <PresenceAvatar
+          userId={group.userId}
+          size={48}
+          image={group.image}
+          fallback={name}
+        >
+          <Avatar className="h-12 w-12 ring-2 ring-primary ring-offset-2 ring-offset-background">
+            <AvatarImage src={group.image} />
+            <AvatarFallback>{name[0]?.toUpperCase() ?? "?"}</AvatarFallback>
+          </Avatar>
+        </PresenceAvatar>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">{name}</p>
+          <p className="text-sm text-muted-foreground">
+            {count} update{count === 1 ? "" : "s"}
+          </p>
+        </div>
+      </Link>
+    </li>
+  );
 }
 
 export default function StatusPage() {
   const { getToken } = useAuth();
-  const [rows, setRows] = useState<StatusUser[]>([]);
+  const { user } = useUser();
+  const viewerId = user?.id ?? null;
+
+  const [raw, setRaw] = useState<StatusDocument[]>([]);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const token = await getToken();
-      const data = await apiGet<StatusUser[] | { users?: StatusUser[] }>(
-        "/api/status",
-        token,
-      );
-      const list = Array.isArray(data)
-        ? data
-        : (data as { users?: StatusUser[] }).users ?? [];
-      setRows(list);
+      const data = await apiGet<StatusDocument[]>("/api/status", token);
+      setRaw(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error(err);
-      setRows([]);
+      setRaw([]);
     } finally {
       setLoading(false);
     }
@@ -54,53 +77,84 @@ export default function StatusPage() {
     void load();
   }, [load]);
 
+  const { myGroup, recent, viewed, hasAny } = useMemo(() => {
+    const grouped = groupStatuses(raw);
+    const mine = grouped.find((g) => g.userId === viewerId);
+    const others = grouped.filter((g) => g.userId !== viewerId);
+    const unviewed = others.filter((g) => isGroupUnviewed(g, viewerId));
+    const seen = others.filter((g) => !isGroupUnviewed(g, viewerId));
+    return {
+      myGroup: mine,
+      recent: unviewed,
+      viewed: seen,
+      hasAny: grouped.length > 0,
+    };
+  }, [raw, viewerId]);
+
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
-        <h1 className="px-4 py-3 text-xl font-bold">Status</h1>
-        <p className="px-4 pb-3 text-sm text-muted-foreground">
-          Stories from your network
-        </p>
+        <div className="flex items-center justify-between px-4 py-3">
+          <div>
+            <h1 className="text-xl font-bold">Status</h1>
+            <p className="text-sm text-muted-foreground">
+              Stories from your network
+            </p>
+          </div>
+          <Link
+            href="/status/create"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white"
+            style={{ backgroundColor: WA_GREEN }}
+            aria-label="Create status"
+          >
+            <Plus className="h-5 w-5" />
+          </Link>
+        </div>
       </header>
+
+      <MyStatusRow group={myGroup} />
+
       {loading ? (
         <p className="p-8 text-center text-muted-foreground">Loading status…</p>
-      ) : rows.length === 0 ? (
-        <p className="p-8 text-center text-muted-foreground">
-          No status updates yet. Post from the mobile app.
-        </p>
+      ) : !hasAny ? (
+        <div className="px-4 py-8 text-center">
+          <p className="text-muted-foreground">No status updates yet.</p>
+          <Link
+            href="/status/create"
+            className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white"
+            style={{ backgroundColor: WA_GREEN }}
+          >
+            <Plus className="h-4 w-4" />
+            Add your status
+          </Link>
+        </div>
       ) : (
-        <ul className="divide-y divide-border">
-          {rows.map((row) => (
-            <li key={row.userId}>
-              <Link
-                href={`/profile/${row.userId}`}
-                className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40"
-              >
-                <PresenceAvatar
-                  userId={row.userId}
-                  size={48}
-                  image={row.user?.image}
-                  fallback={displayName(row)}
-                >
-                  <Avatar className="h-12 w-12 ring-2 ring-primary ring-offset-2 ring-offset-background">
-                    <AvatarImage src={row.user?.image} />
-                    <AvatarFallback>
-                      {displayName(row)[0]?.toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                </PresenceAvatar>
-                <div className="min-w-0 flex-1">
-                  <p className="font-semibold">{displayName(row)}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {(row.statuses?.length ?? 0) > 0
-                      ? `${row.statuses!.length} update${row.statuses!.length === 1 ? "" : "s"}`
-                      : "No updates"}
-                  </p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div>
+          {recent.length > 0 && (
+            <section>
+              <h2 className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Recent updates
+              </h2>
+              <ul className="divide-y divide-border">
+                {recent.map((group) => (
+                  <StatusListRow key={group.userId} group={group} />
+                ))}
+              </ul>
+            </section>
+          )}
+          {viewed.length > 0 && (
+            <section>
+              <h2 className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Viewed updates
+              </h2>
+              <ul className="divide-y divide-border">
+                {viewed.map((group) => (
+                  <StatusListRow key={group.userId} group={group} />
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
     </>
   );
