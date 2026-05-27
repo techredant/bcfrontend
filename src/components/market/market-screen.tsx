@@ -100,7 +100,7 @@ export function MarketScreen() {
     <div className="min-h-0 flex-1">
       <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
-          <h1 className="text-xl font-extrabold tracking-tight">Marketplace</h1>
+          <h1 className="text-xl font-extrabold  tracking-tight">Marketplace</h1>
           <div className="flex items-center gap-2">
             <Link
               href="/market/live"
