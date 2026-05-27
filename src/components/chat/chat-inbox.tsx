@@ -7,11 +7,12 @@ import { useAuth } from "@clerk/nextjs";
 import { ChannelList } from "stream-chat-react";
 import { useChatContext } from "stream-chat-react";
 import type { Channel, ChannelFilters, ChannelSort } from "stream-chat";
-import { Users } from "lucide-react";
+import { Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { startDirectChat } from "@/lib/start-chat";
+import { resolveChatDisplayName } from "@/lib/stream";
 import { useChatContacts } from "@/hooks/useChatContacts";
 import { BroadcastChannelListItem } from "@/components/chat/broadcast-channel-list-item";
 import { ChatContactsList } from "@/components/chat/chat-contacts-list";
@@ -24,7 +25,7 @@ function collectOtherMemberIds(channel: Channel, myId?: string) {
     .filter((id): id is string => !!id && id !== myId && id !== "ai-assistant");
 }
 
-const sort: ChannelSort = { last_message_at: -1 };
+const sort: ChannelSort = { pinned_at: -1, last_message_at: -1 };
 
 type InboxTab = "chats" | "following" | "followers";
 
@@ -39,10 +40,11 @@ export function ChatInbox() {
   const { client } = useChatContext();
   const router = useRouter();
   const [tab, setTab] = useState<InboxTab>("chats");
+  const [search, setSearch] = useState("");
   const [startingId, setStartingId] = useState<string | null>(null);
   const { following, followers, loading, error, refresh, myId } =
     useChatContacts();
-  const { ensureProfiles } = useChatMemberProfiles();
+  const { ensureProfiles, getProfile } = useChatMemberProfiles();
 
   const syncProfilesFromChannels = useCallback(
     (channels: Channel[]) => {
@@ -53,6 +55,34 @@ export function ChatInbox() {
       return channels;
     },
     [ensureProfiles, userId],
+  );
+
+  const channelRenderFilterFn = useCallback(
+    (channels: Channel[]) => {
+      syncProfilesFromChannels(channels);
+
+      if (!search.trim()) return channels;
+
+      const q = search.toLowerCase();
+
+      return channels.filter((channel) => {
+        const otherMembers = Object.values(channel.state.members).filter(
+          (m) => (m.user_id || m.user?.id) !== userId,
+        );
+
+        return otherMembers.some((m) => {
+          const id = m.user?.id || m.user_id || "";
+          const profile = getProfile(id);
+          const name = resolveChatDisplayName(
+            id,
+            m.user?.name,
+            profile,
+          ).toLowerCase();
+          return name.includes(q) || id.toLowerCase().includes(q);
+        });
+      });
+    },
+    [search, userId, getProfile, syncProfilesFromChannels],
   );
 
   if (!userId || !client) return null;
@@ -93,6 +123,19 @@ export function ChatInbox() {
           </Link>
         </Button>
       </div>
+
+      {tab === "chats" ? (
+        <div className="flex items-center gap-2 border-b border-border px-4 py-2">
+          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search members..."
+            className="flex-1 bg-transparent py-2 text-sm outline-none"
+          />
+        </div>
+      ) : null}
+
       <div className="flex">
         {tabs.map((t) => (
           <button
@@ -130,12 +173,14 @@ export function ChatInbox() {
             filters={filters}
             sort={sort}
             options={{ state: true, presence: true, watch: true }}
-            channelRenderFilterFn={syncProfilesFromChannels}
+            channelRenderFilterFn={channelRenderFilterFn}
             renderChannels={(channels) => (
               <div className="flex flex-col">
                 {channels.length === 0 ? (
                   <p className="px-4 py-8 text-center text-sm text-muted-foreground">
-                    No conversations yet. Message someone you follow.
+                    {search.trim()
+                      ? "No chats match your search."
+                      : "No conversations yet. Message someone you follow."}
                   </p>
                 ) : (
                   channels.map((channel) => (

@@ -9,7 +9,7 @@ import {
   upsertStreamUser,
 } from "@/lib/stream";
 import { generateGroupChannelId } from "@/lib/group-chat";
-import { announceMembersJoined } from "@/lib/group-actions";
+import { uploadProfileImage } from "@/lib/media-upload";
 
 type UseCreateGroupChatParams = {
   client: StreamChat;
@@ -27,6 +27,7 @@ export function useCreateGroupChat({
   const handleCreateGroup = async (
     groupName: string,
     selected: StreamChatTarget[],
+    groupImageUri?: string | null,
   ) => {
     const name = groupName.trim();
     if (!name) {
@@ -58,28 +59,31 @@ export function useCreateGroupChat({
         ),
       );
 
+      let imageUrl: string | undefined;
+      if (groupImageUri) {
+        const uploaded = await uploadProfileImage(groupImageUri);
+        if (!uploaded) {
+          toast.error("Could not upload the group photo. Try again.");
+          return;
+        }
+        imageUrl = uploaded;
+      }
+
       const channelId = generateGroupChannelId(userId);
       const members = [userId, ...memberIds];
 
-      const channel = client.channel("messaging", channelId, {
+      const channelData: Record<string, unknown> = {
         members,
         name,
         is_group: true,
         created_by_id: userId,
-      } as Record<string, unknown>);
+      };
+      if (imageUrl) channelData.image = imageUrl;
+
+      const channel = client.channel("messaging", channelId, channelData);
 
       await channel.create();
-      await channel.addModerators([userId]);
       await channel.watch();
-
-      const creatorName =
-        client.user?.name && !client.user.name.startsWith("user_")
-          ? client.user.name
-          : "You";
-      const joinedNames = selected
-        .filter((u) => u.clerkId !== userId)
-        .map((u) => buildStreamDisplayName(u));
-      await announceMembersJoined(channel, creatorName, joinedNames);
 
       router.push(`/messages/${encodeURIComponent(channel.id!)}`);
     } catch (error) {

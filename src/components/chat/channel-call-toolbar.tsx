@@ -9,6 +9,7 @@ import { ArrowLeft, Phone, User, Users, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getRemoteChatMember, streamVideoCallId } from "@/lib/call-display";
 import {
+  getGroupChannelImage,
   getGroupChannelName,
   isGroupChannel,
   memberCountLabel,
@@ -50,8 +51,7 @@ export function ChannelCallToolbar({ channelId }: { channelId: string }) {
       if (group) {
         setDisplayName(getGroupChannelName(channel));
         setSubtitle(memberCountLabel(channel));
-        const data = channel.data as { image?: string } | undefined;
-        setAvatarUrl(data?.image);
+        setAvatarUrl(getGroupChannelImage(channel));
         setOtherUserId(undefined);
         return;
       }

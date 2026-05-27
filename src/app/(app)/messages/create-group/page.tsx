@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { useChatContext } from "stream-chat-react";
-import { Check, Loader2, Search, X } from "lucide-react";
+import { Camera, Check, Loader2, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCreateGroupChat } from "@/hooks/useCreateGroupChat";
 import { useChatContacts } from "@/hooks/useChatContacts";
@@ -36,9 +36,11 @@ export default function CreateGroupPage() {
   const { client } = useChatContext();
   const { following, followers } = useChatContacts();
   const [groupName, setGroupName] = useState("");
+  const [groupImageUri, setGroupImageUri] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Record<string, StreamChatTarget>>({});
   const [creating, setCreating] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   const { handleCreateGroup } = useCreateGroupChat({
     client: client!,
@@ -75,6 +77,14 @@ export default function CreateGroupPage() {
     });
   }, []);
 
+  const pickGroupImage = useCallback((file: File | undefined) => {
+    if (!file) return;
+    setGroupImageUri((prev) => {
+      if (prev?.startsWith("blob:")) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
+  }, []);
+
   if (!client || !userId) return null;
 
   const canCreate = selectedList.length >= 2 && groupName.trim().length > 0;
@@ -92,20 +102,51 @@ export default function CreateGroupPage() {
           variant="ghost"
           className="font-bold text-primary"
           disabled={!canCreate || creating}
-          onClick={() => void handleCreateGroup(groupName, selectedList)}
+          onClick={() =>
+            void handleCreateGroup(groupName, selectedList, groupImageUri)
+          }
         >
           {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : "Create"}
         </Button>
       </header>
 
-      <div className="space-y-2 border-b border-border px-4 py-4">
-        <input
-          value={groupName}
-          onChange={(e) => setGroupName(e.target.value)}
-          placeholder="Group name"
-          maxLength={80}
-          className="w-full rounded-xl border border-border bg-card px-3 py-2.5 text-base font-semibold outline-none focus:ring-2 focus:ring-primary/30"
-        />
+      <div className="space-y-3 border-b border-border px-4 py-4">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => imageInputRef.current?.click()}
+            className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted"
+            aria-label="Choose group photo"
+          >
+            {groupImageUri ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={groupImageUri}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <Camera className="h-6 w-6 text-muted-foreground" />
+            )}
+          </button>
+          <input
+            ref={imageInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              pickGroupImage(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+          <input
+            value={groupName}
+            onChange={(e) => setGroupName(e.target.value)}
+            placeholder="Group name"
+            maxLength={80}
+            className="min-w-0 flex-1 rounded-xl border border-border bg-card px-3 py-2.5 text-base font-semibold outline-none focus:ring-2 focus:ring-primary/30"
+          />
+        </div>
         <p className="text-sm text-muted-foreground">
           {selectedList.length} selected · min. 2 people
         </p>

@@ -45,6 +45,12 @@ export function getGroupChannelName(channel: Channel): string {
   return count > 0 ? `Group (${count})` : "Group chat";
 }
 
+export function getGroupChannelImage(channel: Channel): string | undefined {
+  const data = channel.data as GroupChannelData | undefined;
+  const image = data?.image?.trim();
+  return image || undefined;
+}
+
 export function memberCountLabel(channel: Channel): string {
   const n = Object.keys(channel.state.members).length;
   return `${n} member${n === 1 ? "" : "s"}`;
