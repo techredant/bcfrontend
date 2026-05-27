@@ -14,8 +14,7 @@ import { playCallRingtone, stopCallRingtone } from "@/lib/call-ringtone-audio";
 import { getCallVideoClient } from "@/lib/call-session-registry";
 import { rejectRingingCall } from "@/lib/call-busy";
 import { callDebug } from "@/lib/call-debug";
-import { joinCallWithMedia, prewarmIncomingCall } from "@/lib/call-media";
-import { CallingState } from "@stream-io/video-react-sdk";
+import { prewarmIncomingCall } from "@/lib/call-media";
 import { cn } from "@/lib/utils";
 
 export type IncomingCallPayload = {
@@ -133,35 +132,9 @@ export function IncomingCallProvider({
       const call = payload ?? incomingCall;
       if (!call) return;
 
-      const isVideo = call.callMode !== "audio";
-
-      dismissIncomingCall();
-
       router.push(
-        `/messages/call/${encodeURIComponent(call.callId)}?caller=false&mode=${call.callMode ?? "video"}`,
+        `/messages/call/${encodeURIComponent(call.callId)}?caller=false&mode=${call.callMode ?? "video"}&accepted=true`,
       );
-
-      const client = getCallVideoClient();
-      if (client) {
-        const streamCall = client.call("default", call.callId, {
-          reuseInstance: true,
-        });
-        void (async () => {
-          try {
-            if (
-              !streamCall.ringing &&
-              streamCall.state.callingState !== CallingState.JOINED
-            ) {
-              await streamCall
-                .get({ ring: true, video: isVideo })
-                .catch(() => {});
-            }
-            await joinCallWithMedia(streamCall, isVideo);
-          } catch (err) {
-            callDebug.warn("accept-incoming-join-failed", err);
-          }
-        })();
-      }
     },
     [dismissIncomingCall, incomingCall, router],
   );

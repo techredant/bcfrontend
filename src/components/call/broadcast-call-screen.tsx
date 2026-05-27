@@ -22,7 +22,6 @@ import {
 import { BroadcastRingingCall } from "@/components/call/broadcast-ringing-call";
 import { BroadcastVideoCallLayout } from "@/components/call/broadcast-video-call-layout";
 import { resolveCallMode, type CallMode } from "@/lib/call-mode";
-import { joinCallWithMedia } from "@/lib/call-media";
 import { useCallManager } from "@/hooks/use-call-manager";
 import { useCallRingtone } from "@/hooks/use-call-ringtone";
 import { useWebRTC } from "@/hooks/use-web-rtc";
@@ -35,12 +34,14 @@ type BroadcastCallScreenProps = {
   rawCallId: string;
   isCaller: boolean;
   callMode: CallMode;
+  acceptedFromOverlay?: boolean;
 };
 
 export function BroadcastCallScreen({
   rawCallId,
   isCaller,
   callMode,
+  acceptedFromOverlay = false,
 }: BroadcastCallScreenProps) {
   const videoClient = useStreamVideoClient();
   const { client: chatClient } = useChatContext();
@@ -106,6 +107,7 @@ export function BroadcastCallScreen({
           isCaller={isCaller}
           urlCallMode={callMode}
           remotePeer={remotePeer}
+          acceptedFromOverlay={acceptedFromOverlay}
           onExit={() => router.back()}
         />
       </StreamCall>
@@ -137,6 +139,7 @@ function CallUI({
   isCaller,
   urlCallMode,
   remotePeer,
+  acceptedFromOverlay,
   onExit,
 }: {
   isCaller: boolean;
@@ -147,6 +150,7 @@ function CallUI({
     isGroup?: boolean;
     subtitle?: string;
   };
+  acceptedFromOverlay: boolean;
   onExit: () => void;
 }) {
   const call = useCall();
@@ -195,7 +199,9 @@ function CallUI({
           callingState !== CallingState.JOINED &&
           callingState !== CallingState.LEFT,
       )
-    : callingState === CallingState.RINGING && Boolean(call?.ringing);
+    : callingState === CallingState.RINGING &&
+      Boolean(call?.ringing) &&
+      !acceptedFromOverlay;
 
   const sessionStatus = mapCallingStateToStatus(callingState, {
     ringing: Boolean(call?.ringing),

@@ -136,5 +136,8 @@ export async function joinCallWithMedia(
 }
 
 export function isCallJoinInProgress(callId: string): boolean {
-  return mediaLockCallId === callId && mediaLock !== null;
+  const normalized = callId.includes(":")
+    ? callId.split(":").pop()!
+    : callId;
+  return mediaLockCallId === normalized && mediaLock !== null;
 }

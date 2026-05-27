@@ -16,6 +16,7 @@ export default function CallPage({
   const isCaller = searchParams.get("caller") === "true";
   const callMode =
     searchParams.get("mode") === "audio" ? "audio" : "video";
+  const acceptedFromOverlay = searchParams.get("accepted") === "true";
   const { chatReady, videoReady } = useStreamStatus();
 
   if (!chatReady || !videoReady) {
@@ -32,6 +33,7 @@ export default function CallPage({
       rawCallId={callId}
       isCaller={isCaller}
       callMode={callMode}
+      acceptedFromOverlay={acceptedFromOverlay}
     />
   );
 }
