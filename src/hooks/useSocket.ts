@@ -10,6 +10,7 @@ import {
   mapSocketPayloadToNotification,
 } from "@/lib/notification-routing";
 import { showBrowserNotification } from "@/lib/browser-notifications";
+import { dispatchIncomingCall } from "@/lib/incoming-call-dispatch";
 import { useUserStore } from "@/stores/userStore";
 import { useFeedStore } from "@/stores/feedStore";
 import { useNotificationStore } from "@/stores/notificationStore";
@@ -121,6 +122,15 @@ export function useSocket(clerkId?: string | null) {
       const title = incoming.title || "Notification";
       const body = incoming.body;
       const data = incoming.data;
+
+      if (incoming.type === "incoming_call" && data?.callId) {
+        dispatchIncomingCall({
+          callId: String(data.callId),
+          callerName: incoming.actor?.name || title || "Incoming call",
+          callerImage: incoming.actor?.image,
+          callMode: data.callMode === "audio" ? "audio" : "video",
+        });
+      }
 
       showBrowserNotification(title, {
         body,

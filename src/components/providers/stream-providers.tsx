@@ -29,6 +29,7 @@ import { ActiveLiveHostsProvider } from "@/providers/active-live-hosts-provider"
 import { ProfileSyncEffect } from "@/components/providers/profile-sync-effect";
 import { IncomingCallProvider } from "@/hooks/use-incoming-call";
 import { CallRingBridge } from "@/components/call/call-ring-bridge";
+import { CallAudioUnlock } from "@/components/call/call-audio-unlock";
 
 type StreamProvidersProps = {
   children: React.ReactNode;
@@ -189,6 +190,7 @@ export function StreamProviders({ children }: StreamProvidersProps) {
 
   const inner = videoClient ? (
     <IncomingCallProvider>
+      <CallAudioUnlock />
       <StreamVideo client={videoClient}>
         <CallRingBridge />
         <ActiveLiveHostsProvider>{children}</ActiveLiveHostsProvider>

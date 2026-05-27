@@ -10,6 +10,7 @@ import {
 import { useRouter } from "next/navigation";
 import { Phone, PhoneOff, User, Video } from "lucide-react";
 import { useCallRingtone } from "@/hooks/use-call-ringtone";
+import { playCallRingtone, stopCallRingtone } from "@/lib/call-ringtone-audio";
 import { getCallVideoClient } from "@/lib/call-session-registry";
 import { rejectRingingCall } from "@/lib/call-busy";
 import { callDebug } from "@/lib/call-debug";
@@ -108,11 +109,16 @@ export function IncomingCallProvider({
   );
 
   const dismissIncomingCall = useCallback(() => {
+    stopCallRingtone();
     setIncomingCall(null);
   }, []);
 
   const showIncomingCall = useCallback((payload: IncomingCallPayload) => {
-    setIncomingCall((current) => current ?? payload);
+    setIncomingCall((current) => {
+      if (current) return current;
+      playCallRingtone(true);
+      return payload;
+    });
     callDebug.log("incoming-show", payload.callId);
   }, []);
 

@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useAuth } from "@clerk/nextjs";
 import type { CallRingEvent } from "@stream-io/video-client";
 import { useStreamVideoClient } from "@stream-io/video-react-sdk";
-import { useIncomingCall } from "@/hooks/use-incoming-call";
+import { useIncomingCall, type IncomingCallPayload } from "@/hooks/use-incoming-call";
 import { callModeFromRingEvent } from "@/lib/call-mode";
 import {
   isUserBusyInAnotherCall,
@@ -12,6 +12,7 @@ import {
 } from "@/lib/call-busy";
 import { registerCallVideoClient } from "@/lib/call-session-registry";
 import { callDebug } from "@/lib/call-debug";
+import { registerIncomingCallDispatch } from "@/lib/incoming-call-dispatch";
 
 /** Global Stream `call.ring` handler — shows incoming-call overlay. */
 export function CallRingBridge() {
@@ -31,6 +32,17 @@ export function CallRingBridge() {
   useEffect(() => {
     if (!videoClient) return;
 
+    const presentIncoming = (payload: IncomingCallPayload) => {
+      if (isUserBusyInAnotherCall(videoClient, payload.callId)) {
+        void rejectRingingCall(videoClient, payload.callId, "busy");
+        return;
+      }
+
+      showIncomingRef.current(payload);
+    };
+
+    registerIncomingCallDispatch(presentIncoming);
+
     const unsubscribe = videoClient.on("call.ring", (event: CallRingEvent) => {
       const callId = event.call_cid?.split(":")[1];
       if (!callId) return;
@@ -45,21 +57,18 @@ export function CallRingBridge() {
 
       callDebug.log("ring", { callId, from: event.user?.id });
 
-      if (isUserBusyInAnotherCall(videoClient, callId)) {
-        void rejectRingingCall(videoClient, callId, "busy");
-        return;
-      }
-
-      const callMode = callModeFromRingEvent(event);
-      showIncomingRef.current({
+      presentIncoming({
         callId,
         callerName: event.user?.name || "Incoming call",
         callerImage: event.user?.image,
-        callMode,
+        callMode: callModeFromRingEvent(event),
       });
     });
 
-    return unsubscribe;
+    return () => {
+      unsubscribe();
+      registerIncomingCallDispatch(null);
+    };
   }, [videoClient]);
 
   return null;

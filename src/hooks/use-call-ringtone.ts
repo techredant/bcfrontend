@@ -1,28 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-
-const INCOMING_SRC = "/sounds/inComing.wav";
-const OUTGOING_SRC = "/sounds/outgoing.wav";
+import {
+  playCallRingtone,
+  stopCallRingtone,
+} from "@/lib/call-ringtone-audio";
 
 export function useCallRingtone(enabled: boolean, isIncoming: boolean) {
   useEffect(() => {
-    if (typeof window === "undefined" || !enabled) return;
+    if (typeof window === "undefined" || !enabled) {
+      stopCallRingtone();
+      return;
+    }
 
-    const audio = new Audio(isIncoming ? INCOMING_SRC : OUTGOING_SRC);
-    audio.loop = true;
-
-    void audio.play().catch((err) => {
-      console.warn("Failed to play call ringtone:", err);
-    });
+    playCallRingtone(isIncoming);
 
     return () => {
-      try {
-        audio.pause();
-        audio.currentTime = 0;
-      } catch {
-        /* ignore */
-      }
+      stopCallRingtone();
     };
   }, [enabled, isIncoming]);
 }
