@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
@@ -152,6 +152,28 @@ function CallUI({
   const call = useCall();
   const { useCallCallingState } = useCallStateHooks();
   const callingState = useCallCallingState();
+  const [calleeConnected, setCalleeConnected] = useState(!isCaller);
+
+  useEffect(() => {
+    if (!call || !isCaller) return;
+
+    const markConnected = (userId?: string) => {
+      if (!userId || userId === call.currentUserId) return;
+      setCalleeConnected(true);
+    };
+
+    const unsubAccepted = call.on("call.accepted", (event) => {
+      markConnected(event.user?.id);
+    });
+    const unsubJoined = call.on("call.session_participant_joined", (event) => {
+      markConnected(event.participant?.user?.id);
+    });
+
+    return () => {
+      unsubAccepted();
+      unsubJoined();
+    };
+  }, [call, isCaller]);
 
   const callMode = useMemo(
     () => resolveCallMode(call, { urlMode: urlCallMode, isCaller }),
@@ -159,8 +181,10 @@ function CallUI({
   );
   const isVideoCall = callMode === "video";
   const isJoined = callingState === CallingState.JOINED;
+  const waitingForCallee = isCaller && !calleeConnected;
 
   const isRinging =
+    waitingForCallee ||
     [CallingState.RINGING, CallingState.JOINING, CallingState.IDLE].includes(
       callingState,
     ) ||
@@ -181,24 +205,11 @@ function CallUI({
     !isCaller,
   );
 
-  const { permissionError } = useWebRTC(call, isVideoCall, isJoined);
-
-  useEffect(() => {
-    if (!call || !isCaller) return;
-
-    const onAccepted = async (event: { user: { id?: string } }) => {
-      if (event.user?.id === call.currentUserId) return;
-      if (call.state.callingState === CallingState.JOINED) return;
-
-      try {
-        await joinCallWithMedia(call, isVideoCall);
-      } catch (e) {
-        console.error("Caller join on accept failed:", e);
-      }
-    };
-
-    return call.on("call.accepted", onAccepted);
-  }, [call, isCaller, isVideoCall]);
+  const { permissionError } = useWebRTC(
+    call,
+    isVideoCall,
+    isJoined && !waitingForCallee,
+  );
 
   useEffect(() => {
     if (callingState === CallingState.LEFT) {

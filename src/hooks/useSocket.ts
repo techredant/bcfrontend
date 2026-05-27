@@ -136,6 +136,9 @@ export function useSocket(clerkId?: string | null) {
         body,
         tag: incoming._id || incoming.type,
         onClick: () => {
+          if (incoming.type === "incoming_call" && data?.callId) {
+            return;
+          }
           if (data) handleNotificationDataRedirect(router, data);
         },
       });

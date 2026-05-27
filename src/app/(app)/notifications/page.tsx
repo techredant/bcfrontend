@@ -53,7 +53,10 @@ export default function NotificationsPage() {
         entityId: item.entityId,
       };
 
-      handleNotificationDataRedirect(router, data);
+      handleNotificationDataRedirect(router, data, {
+        callerName: item.actor?.name || item.title,
+        callerImage: item.actor?.image,
+      });
     },
     [markRead, router],
   );

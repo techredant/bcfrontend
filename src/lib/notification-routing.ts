@@ -1,14 +1,43 @@
 import type { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import type { NotificationData } from "@/types/notifications";
+import { dispatchIncomingCall } from "@/lib/incoming-call-dispatch";
 
 export function streamChannelPath(channelId: string) {
   const id = channelId.includes(":") ? channelId.split(":").pop()! : channelId;
   return `/messages/${encodeURIComponent(id)}`;
 }
 
+type IncomingCallMeta = {
+  callerName?: string;
+  callerImage?: string;
+};
+
+function showIncomingCallFromNotification(
+  data: NotificationData,
+  meta?: IncomingCallMeta,
+) {
+  if (!data.callId) return false;
+
+  const isIncoming =
+    data.screen === "call" ||
+    data.type === "incoming_call" ||
+    data.isCaller === "false";
+
+  if (!isIncoming) return false;
+
+  dispatchIncomingCall({
+    callId: String(data.callId),
+    callerName: meta?.callerName || "Incoming call",
+    callerImage: meta?.callerImage,
+    callMode: data.callMode === "audio" ? "audio" : "video",
+  });
+  return true;
+}
+
 export function handleNotificationDataRedirect(
   router: AppRouterInstance,
   data: NotificationData,
+  meta?: IncomingCallMeta,
 ) {
   if (data.screen === "live" && data.callId) {
     router.push(`/live/${encodeURIComponent(String(data.callId))}`);
@@ -20,11 +49,7 @@ export function handleNotificationDataRedirect(
     return;
   }
 
-  if (data.screen === "call" && data.callId) {
-    const mode = data.callMode === "audio" ? "audio" : "video";
-    router.push(
-      `/messages/call/${encodeURIComponent(String(data.callId))}?caller=false&mode=${mode}`,
-    );
+  if (showIncomingCallFromNotification(data, meta)) {
     return;
   }
 

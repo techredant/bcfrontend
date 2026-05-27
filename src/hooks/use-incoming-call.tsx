@@ -14,6 +14,7 @@ import { playCallRingtone, stopCallRingtone } from "@/lib/call-ringtone-audio";
 import { getCallVideoClient } from "@/lib/call-session-registry";
 import { rejectRingingCall } from "@/lib/call-busy";
 import { callDebug } from "@/lib/call-debug";
+import { joinCallWithMedia } from "@/lib/call-media";
 import { cn } from "@/lib/utils";
 
 export type IncomingCallPayload = {
@@ -27,7 +28,7 @@ type IncomingCallContextValue = {
   incomingCall: IncomingCallPayload | null;
   showIncomingCall: (payload: IncomingCallPayload) => void;
   dismissIncomingCall: () => void;
-  acceptIncomingCall: (payload?: IncomingCallPayload) => void;
+  acceptIncomingCall: (payload?: IncomingCallPayload) => Promise<void>;
   declineIncomingCall: (payload?: IncomingCallPayload) => Promise<void>;
 };
 
@@ -123,11 +124,29 @@ export function IncomingCallProvider({
   }, []);
 
   const acceptIncomingCall = useCallback(
-    (payload?: IncomingCallPayload) => {
+    async (payload?: IncomingCallPayload) => {
       const call = payload ?? incomingCall;
       if (!call) return;
 
       dismissIncomingCall();
+
+      const client = getCallVideoClient();
+      if (client) {
+        try {
+          const streamCall = client.call("default", call.callId, {
+            reuseInstance: true,
+          });
+          if (!streamCall.ringing) {
+            await streamCall
+              .get({ ring: true, video: call.callMode !== "audio" })
+              .catch(() => {});
+          }
+          await joinCallWithMedia(streamCall, call.callMode !== "audio");
+        } catch (err) {
+          callDebug.warn("accept-incoming-join-failed", err);
+        }
+      }
+
       router.push(
         `/messages/call/${encodeURIComponent(call.callId)}?caller=false&mode=${call.callMode ?? "video"}`,
       );
@@ -173,7 +192,7 @@ export function IncomingCallProvider({
       {incomingCall ? (
         <IncomingCallModal
           incomingCall={incomingCall}
-          onAccept={() => acceptIncomingCall()}
+          onAccept={() => void acceptIncomingCall()}
           onDecline={() => void declineIncomingCall()}
         />
       ) : null}

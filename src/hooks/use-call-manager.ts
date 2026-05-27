@@ -54,14 +54,19 @@ export function useCallManager({
   const [remotePeer, setRemotePeer] = useState<CallRemotePeer>({ name: "User" });
   const callRef = useRef<Call | null>(null);
   callRef.current = call;
+  const chatUserId = chatClient?.userID;
+  const acceptHandledRef = useRef(false);
+  const setupGenerationRef = useRef(0);
   const isVideoCall = urlCallMode === "video";
 
   useEffect(() => {
-    if (!videoClient || !videoCallId || !channelId || !chatClient?.userID || !userId) {
+    if (!videoClient || !videoCallId || !channelId || !chatUserId || !userId) {
       return;
     }
 
+    const generation = ++setupGenerationRef.current;
     let cancelled = false;
+    acceptHandledRef.current = false;
 
     const setup = async () => {
       setLoading(true);
@@ -82,7 +87,7 @@ export function useCallManager({
         const channel = chatClient.channel("messaging", channelId);
         await channel.watch();
 
-        const myId = chatClient.userID!;
+        const myId = chatUserId;
         const nameMap = buildCallMemberDisplayNames(channel, myId);
         const peer = getCallPeerInfo(channel, myId);
 
@@ -136,17 +141,6 @@ export function useCallManager({
               messagingChannelCid(channelId),
             ),
           );
-
-          try {
-            if (urlCallMode === "video") {
-              await streamCall.camera.enable();
-            } else {
-              await streamCall.camera.disable();
-            }
-            await streamCall.microphone.enable();
-          } catch (permErr) {
-            callDebug.warn("caller-pre-media", permErr);
-          }
         } else {
           if (!streamCall.ringing) {
             await streamCall.get({
@@ -158,16 +152,20 @@ export function useCallManager({
 
         callDebug.log("setup-complete", { videoCallId, isCaller, urlCallMode });
 
-        if (!cancelled) setCall(streamCall);
+        if (!cancelled && generation === setupGenerationRef.current) {
+          setCall(streamCall);
+        }
       } catch (err) {
         callDebug.error("setup-failed", err);
-        if (!cancelled) {
+        if (!cancelled && generation === setupGenerationRef.current) {
           setError(
             err instanceof Error ? err.message : "Failed to start the call.",
           );
         }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled && generation === setupGenerationRef.current) {
+          setLoading(false);
+        }
       }
     };
 
@@ -180,7 +178,7 @@ export function useCallManager({
     videoClient,
     videoCallId,
     channelId,
-    chatClient,
+    chatUserId,
     userId,
     isCaller,
     urlCallMode,
@@ -191,12 +189,16 @@ export function useCallManager({
 
     const onAccepted = async (event: { user: { id?: string } }) => {
       if (event.user?.id === call.currentUserId) return;
-      if (call.state.callingState === CallingState.JOINED) return;
+      if (call.state.callingState === CallingState.LEFT) return;
+      if (acceptHandledRef.current) return;
+
+      acceptHandledRef.current = true;
 
       try {
         await joinCallWithMedia(call, isVideoCall);
         callDebug.log("caller-joined-on-accept");
       } catch (err) {
+        acceptHandledRef.current = false;
         callDebug.error("caller-join-failed", err);
       }
     };
