@@ -3,14 +3,6 @@ import { API_PUBLIC_URL } from "@/constants/api";
 const DEFAULT_UPLOAD_FOLDER = "broadcast/uploads";
 const AVATAR_UPLOAD_FOLDER = "broadcast/avatars";
 
-type SignedUploadPayload = {
-  cloudName: string;
-  apiKey: string;
-  timestamp: number;
-  signature: string;
-  folder: string;
-};
-
 export function isLocalImagePreview(src: string): boolean {
   return src.startsWith("blob:") || src.startsWith("data:");
 }
@@ -27,38 +19,7 @@ function uploadResourceType(file: File): "image" | "video" {
   return isVideoFile(file) ? "video" : "image";
 }
 
-async function fetchSignedUploadPayload(
-  folder: string,
-): Promise<SignedUploadPayload> {
-  const url = `${API_PUBLIC_URL}/api/media/sign?folder=${encodeURIComponent(folder)}`;
-  const res = await fetch(url, { method: "GET" });
-
-  if (!res.ok) {
-    let detail = "";
-    try {
-      const body = await res.text();
-      detail = body ? ` — ${body.slice(0, 240)}` : "";
-    } catch {
-      // ignore body parse failures
-    }
-    throw new Error(`Failed to sign Cloudinary upload (HTTP ${res.status})${detail}`);
-  }
-
-  const data = (await res.json()) as Partial<SignedUploadPayload>;
-  if (
-    !data.cloudName ||
-    !data.apiKey ||
-    !data.signature ||
-    typeof data.timestamp !== "number" ||
-    !data.folder
-  ) {
-    throw new Error("Sign endpoint returned an incomplete payload");
-  }
-
-  return data as SignedUploadPayload;
-}
-
-async function uploadViaServerProxy(
+async function uploadViaServer(
   file: Blob,
   fileName: string,
   folder: string,
@@ -81,7 +42,7 @@ async function uploadViaServerProxy(
         // ignore
       }
       console.error(
-        `[web mediaUpload] server proxy upload failed: HTTP ${uploadRes.status}${detail ? ` — ${detail}` : ""}`,
+        `[web mediaUpload] upload failed: HTTP ${uploadRes.status}${detail ? ` — ${detail}` : ""}`,
       );
       return null;
     }
@@ -89,7 +50,7 @@ async function uploadViaServerProxy(
     const data = (await uploadRes.json()) as { url?: string };
     return data.url ?? null;
   } catch (err) {
-    console.error("[web mediaUpload] server proxy upload error:", err);
+    console.error("[web mediaUpload] upload error:", err);
     return null;
   }
 }
@@ -106,55 +67,8 @@ export async function uploadMediaFile(
       : options.resourceType === "video"
         ? "upload.mp4"
         : "upload.jpg");
-  const resourceType =
-    options.resourceType ?? (isBrowserFile(file) ? uploadResourceType(file) : "image");
 
-  let signed: SignedUploadPayload;
-  try {
-    signed = await fetchSignedUploadPayload(folder);
-  } catch (err) {
-    console.error("[web mediaUpload] sign failed:", err);
-    return uploadViaServerProxy(file, fileName, folder);
-  }
-
-  const form = new FormData();
-  form.append("file", file, fileName);
-  form.append("api_key", signed.apiKey);
-  form.append("timestamp", String(signed.timestamp));
-  form.append("signature", signed.signature);
-  form.append("folder", signed.folder);
-
-  const cloudinaryUrl = `https://api.cloudinary.com/v1_1/${signed.cloudName}/${resourceType}/upload`;
-
-  try {
-    const uploadRes = await fetch(cloudinaryUrl, {
-      method: "POST",
-      body: form,
-    });
-
-    if (!uploadRes.ok) {
-      let detail = "";
-      try {
-        const body = await uploadRes.text();
-        detail = body ? ` — ${body.slice(0, 240)}` : "";
-      } catch {
-        // ignore body parse failures
-      }
-      console.error(
-        `[web mediaUpload] cloudinary upload failed: HTTP ${uploadRes.status}${detail}`,
-      );
-      if (uploadRes.status === 401 || uploadRes.status === 403) {
-        return uploadViaServerProxy(file, fileName, folder);
-      }
-      return null;
-    }
-
-    const data = (await uploadRes.json()) as { secure_url?: string; url?: string };
-    return data.secure_url ?? data.url ?? null;
-  } catch (err) {
-    console.error("[web mediaUpload] cloudinary upload error:", err);
-    return uploadViaServerProxy(file, fileName, folder);
-  }
+  return uploadViaServer(file, fileName, folder);
 }
 
 export async function uploadProfileImage(
