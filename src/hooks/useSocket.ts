@@ -137,6 +137,13 @@ export function useSocket(clerkId?: string | null) {
         tag: incoming._id || incoming.type,
         onClick: () => {
           if (incoming.type === "incoming_call" && data?.callId) {
+            dispatchIncomingCall({
+              callId: String(data.callId),
+              callerName: incoming.actor?.name || title || "Incoming call",
+              callerImage: incoming.actor?.image,
+              callMode: data.callMode === "audio" ? "audio" : "video",
+            });
+            window.focus();
             return;
           }
           if (data) handleNotificationDataRedirect(router, data);

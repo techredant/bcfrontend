@@ -29,6 +29,8 @@ import {
   mapCallingStateToStatus,
   statusLabel,
 } from "@/lib/call-status";
+import { streamChannelPath } from "@/lib/notification-routing";
+import { useCallDuration } from "@/hooks/use-call-duration";
 
 type BroadcastCallScreenProps = {
   rawCallId: string;
@@ -48,13 +50,14 @@ export function BroadcastCallScreen({
   const { userId } = useAuth();
   const router = useRouter();
 
-  const { call, loading, error, remotePeer } = useCallManager({
+  const { call, loading, error, remotePeer, channelId } = useCallManager({
     videoClient,
     chatClient,
     rawCallId,
     isCaller,
     urlCallMode: callMode,
     userId,
+    callAccepted: acceptedFromOverlay,
   });
 
   if (!videoClient) {
@@ -101,21 +104,34 @@ export function BroadcastCallScreen({
   }
 
   return (
-    <CallShell>
+    <CallShell immersive>
       <StreamCall call={call}>
         <CallUI
           isCaller={isCaller}
           urlCallMode={callMode}
           remotePeer={remotePeer}
-          acceptedFromOverlay={acceptedFromOverlay}
-          onExit={() => router.back()}
+          channelId={channelId}
         />
       </StreamCall>
     </CallShell>
   );
 }
 
-function CallShell({ children }: { children: React.ReactNode }) {
+function CallShell({
+  children,
+  immersive = false,
+}: {
+  children: React.ReactNode;
+  immersive?: boolean;
+}) {
+  if (immersive) {
+    return (
+      <div className="fixed inset-0 z-50 flex h-screen flex-col bg-[#0b0b0f]">
+        {children}
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-screen flex-col bg-[#0b0b0f]">
       <div className="flex items-center gap-2 border-b border-white/10 px-3 py-3">
@@ -139,8 +155,7 @@ function CallUI({
   isCaller,
   urlCallMode,
   remotePeer,
-  acceptedFromOverlay,
-  onExit,
+  channelId,
 }: {
   isCaller: boolean;
   urlCallMode: CallMode;
@@ -150,13 +165,21 @@ function CallUI({
     isGroup?: boolean;
     subtitle?: string;
   };
-  acceptedFromOverlay: boolean;
-  onExit: () => void;
+  channelId: string;
 }) {
   const call = useCall();
+  const router = useRouter();
   const { useCallCallingState } = useCallStateHooks();
   const callingState = useCallCallingState();
   const [calleeConnected, setCalleeConnected] = useState(!isCaller);
+
+  const exitToChat = () => {
+    if (channelId) {
+      router.push(streamChannelPath(channelId));
+      return;
+    }
+    router.back();
+  };
 
   useEffect(() => {
     if (!call || !isCaller) return;
@@ -188,6 +211,7 @@ function CallUI({
   const waitingForCallee = isCaller && !calleeConnected;
   const isCalleeConnecting =
     !isCaller && callingState === CallingState.JOINING;
+  const callDuration = useCallDuration(isJoined);
 
   const isRinging = isCaller
     ? waitingForCallee ||
@@ -199,9 +223,9 @@ function CallUI({
           callingState !== CallingState.JOINED &&
           callingState !== CallingState.LEFT,
       )
-    : callingState === CallingState.RINGING &&
-      Boolean(call?.ringing) &&
-      !acceptedFromOverlay;
+    : !isJoined &&
+      callingState !== CallingState.LEFT &&
+      !isCalleeConnecting;
 
   const sessionStatus = mapCallingStateToStatus(callingState, {
     ringing: Boolean(call?.ringing),
@@ -212,7 +236,7 @@ function CallUI({
     isCaller
       ? callingState !== CallingState.JOINED &&
           callingState !== CallingState.LEFT
-      : callingState === CallingState.RINGING && Boolean(call?.ringing),
+      : isRinging,
     !isCaller,
   );
 
@@ -224,16 +248,16 @@ function CallUI({
 
   useEffect(() => {
     if (callingState === CallingState.LEFT) {
-      onExit();
+      exitToChat();
     }
-  }, [callingState, onExit]);
+  }, [callingState, channelId, router]);
 
   if (permissionError && isJoined) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 bg-[#0b0b0f] px-6 text-white">
         <AlertCircle className="h-12 w-12 text-red-400" />
         <p className="text-center text-sm">{permissionError}</p>
-        <Button onClick={onExit}>Go back</Button>
+        <Button onClick={exitToChat}>Go back</Button>
       </div>
     );
   }
@@ -248,11 +272,11 @@ function CallUI({
         statusText={statusLabel(sessionStatus)}
         controls={
           isCaller ? (
-            <BroadcastOutgoingCallControls onDone={onExit} />
+            <BroadcastOutgoingCallControls onDone={exitToChat} />
           ) : (
             <BroadcastIncomingCallControls
               isVideoCall={isVideoCall}
-              onDone={onExit}
+              onDone={exitToChat}
             />
           )
         }
@@ -266,7 +290,7 @@ function CallUI({
     } else {
       await call?.leave();
     }
-    onExit();
+    exitToChat();
   };
 
   if (!isVideoCall) {
@@ -278,10 +302,12 @@ function CallUI({
           </div>
           <p className="text-lg font-bold">{remotePeer.name}</p>
           <p className="text-sm text-white/60">
-            {statusLabel(sessionStatus) ||
-              (remotePeer.isGroup
-                ? remotePeer.subtitle || "Group voice call"
-                : "Voice call")}
+            {isJoined
+              ? callDuration
+              : statusLabel(sessionStatus) ||
+                (remotePeer.isGroup
+                  ? remotePeer.subtitle || "Group voice call"
+                  : "Voice call")}
           </p>
         </div>
         <div className="border-t border-white/10 px-6 py-8">
@@ -311,7 +337,7 @@ function CallUI({
       </div>
       <div className="border-t border-white/10 bg-[#0b0b0f] px-6 py-6">
         <p className="mb-4 text-center text-xs font-medium text-white/50">
-          {statusLabel(sessionStatus) || "Connected"} ·{" "}
+          {isJoined ? callDuration : statusLabel(sessionStatus) || "Connected"} ·{" "}
           {remotePeer.isGroup ? "Group video" : "Video call"} · {remotePeer.name}
           {remotePeer.subtitle ? ` · ${remotePeer.subtitle}` : ""}
         </p>

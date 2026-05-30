@@ -35,6 +35,8 @@ type UseCallManagerOptions = {
   isCaller: boolean;
   urlCallMode: CallMode;
   userId: string | null | undefined;
+  /** True when callee accepted via overlay or in-call accept button. */
+  callAccepted?: boolean;
 };
 
 export function useCallManager({
@@ -44,6 +46,7 @@ export function useCallManager({
   isCaller,
   urlCallMode,
   userId,
+  callAccepted = false,
 }: UseCallManagerOptions) {
   const channelId = rawCallId ? messagingChannelIdFromRoute(rawCallId) : "";
   const videoCallId = channelId ? streamVideoCallId(channelId) : "";
@@ -140,30 +143,31 @@ export function useCallManager({
             return;
           }
 
-          if (
+          const alreadyConnecting =
+            callAccepted ||
             streamCall.state.callingState === CallingState.JOINING ||
-            isCallJoinInProgress(videoCallId)
-          ) {
+            streamCall.state.callingState === CallingState.JOINED ||
+            isCallJoinInProgress(videoCallId);
+
+          if (alreadyConnecting) {
             if (!cancelled && generation === setupGenerationRef.current) {
               setCall(streamCall);
             }
             void hydratePeerInfo().catch(() => {});
-            void joinCallWithMedia(streamCall, mode === "video").catch((err) =>
-              callDebug.warn("callee-join-failed", err),
-            );
+            if (streamCall.state.callingState !== CallingState.JOINED) {
+              void joinCallWithMedia(streamCall, mode === "video").catch((err) =>
+                callDebug.warn("callee-join-failed", err),
+              );
+            } else {
+              void joinCallWithMedia(streamCall, mode === "video").catch((err) =>
+                callDebug.warn("callee-resync-failed", err),
+              );
+            }
             return;
           }
 
-          if (streamCall.state.callingState !== CallingState.JOINED) {
-            if (!streamCall.ringing) {
-              await streamCall.get({
-                ring: true,
-                video: mode === "video",
-              });
-            }
-            await joinCallWithMedia(streamCall, mode === "video");
-          } else {
-            await joinCallWithMedia(streamCall, mode === "video");
+          if (streamCall.state.callingState === CallingState.IDLE) {
+            await streamCall.get({ ring: false, video: mode === "video" });
           }
 
           if (!cancelled && generation === setupGenerationRef.current) {
@@ -234,6 +238,7 @@ export function useCallManager({
     userId,
     isCaller,
     urlCallMode,
+    callAccepted,
   ]);
 
   useEffect(() => {
@@ -324,17 +329,16 @@ export function useCallManager({
         return;
       }
 
-      void (async () => {
-        try {
-          if (activeCall.isCreatedByMe) {
-            await activeCall.endCall();
-          } else {
-            await activeCall.leave();
-          }
-        } catch {
-          /* ignore */
-        }
-      })();
+      // Only cancel outgoing rings when the caller leaves the screen.
+      if (
+        activeCall.isCreatedByMe &&
+        (activeCall.state.callingState === CallingState.RINGING ||
+          activeCall.ringing)
+      ) {
+        void activeCall
+          .leave({ reject: true, reason: "cancel" })
+          .catch(() => {});
+      }
     };
   }, []);
 

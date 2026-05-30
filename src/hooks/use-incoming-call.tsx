@@ -15,7 +15,6 @@ import { getCallVideoClient } from "@/lib/call-session-registry";
 import { rejectRingingCall } from "@/lib/call-busy";
 import { callDebug } from "@/lib/call-debug";
 import { joinCallWithMedia, prewarmIncomingCall } from "@/lib/call-media";
-import { cn } from "@/lib/utils";
 
 export type IncomingCallPayload = {
   callId: string;
@@ -49,51 +48,54 @@ function IncomingCallModal({
   const isVideo = incomingCall.callMode !== "audio";
 
   return (
-    <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/70 p-6 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-3xl border border-white/10 bg-[#0b0b0f] p-8 text-center text-white shadow-2xl">
+    <div className="fixed inset-0 z-[100] flex flex-col justify-between bg-[#0b0b0f] px-6 pb-12 pt-16 text-white">
+      <div className="flex flex-1 flex-col items-center justify-center">
         {incomingCall.callerImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={incomingCall.callerImage}
             alt=""
-            className="mx-auto mb-5 h-28 w-28 rounded-full object-cover"
+            className="mb-6 h-36 w-36 rounded-full object-cover"
           />
         ) : (
-          <div className="mx-auto mb-5 flex h-28 w-28 items-center justify-center rounded-full bg-white/10">
-            <User className="h-11 w-11 text-white/90" />
+          <div className="mb-6 flex h-36 w-36 items-center justify-center rounded-full bg-white/10">
+            <User className="h-14 w-14 text-white/90" />
           </div>
         )}
 
-        <h2 className="text-xl font-bold">{incomingCall.callerName}</h2>
-        <p className="mt-2 text-sm text-white/70">
-          {isVideo ? "Incoming video call…" : "Incoming call…"}
+        <h2 className="text-3xl font-bold">{incomingCall.callerName}</h2>
+        <p className="mt-3 text-base text-white/70">
+          {isVideo ? "Incoming video call" : "Incoming voice call"}
         </p>
+      </div>
 
-        <div className="mt-10 flex items-center justify-center gap-12">
-          <button
-            type="button"
-            aria-label="Decline"
-            onClick={onDecline}
-            className="flex h-[76px] w-[76px] items-center justify-center rounded-full bg-red-500 shadow-lg transition-transform hover:scale-105"
-          >
+      <div className="flex items-end justify-center gap-14">
+        <button
+          type="button"
+          aria-label="Decline"
+          onClick={onDecline}
+          className="flex flex-col items-center gap-2"
+        >
+          <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-red-500 shadow-lg">
             <PhoneOff className="h-7 w-7 rotate-135 text-white" />
-          </button>
-          <button
-            type="button"
-            aria-label="Accept"
-            onClick={onAccept}
-            className={cn(
-              "flex h-[76px] w-[76px] items-center justify-center rounded-full shadow-lg transition-transform hover:scale-105",
-              isVideo ? "bg-emerald-500" : "bg-emerald-500",
-            )}
-          >
+          </span>
+          <span className="text-sm font-medium text-white/80">Decline</span>
+        </button>
+        <button
+          type="button"
+          aria-label="Accept"
+          onClick={onAccept}
+          className="flex flex-col items-center gap-2"
+        >
+          <span className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-emerald-500 shadow-lg">
             {isVideo ? (
               <Video className="h-7 w-7 text-white" />
             ) : (
               <Phone className="h-7 w-7 text-white" />
             )}
-          </button>
-        </div>
+          </span>
+          <span className="text-sm font-medium text-white/80">Accept</span>
+        </button>
       </div>
     </div>
   );
@@ -116,8 +118,8 @@ export function IncomingCallProvider({
 
   const showIncomingCall = useCallback((payload: IncomingCallPayload) => {
     const client = getCallVideoClient();
-    if (client && payload.callMode !== "audio") {
-      prewarmIncomingCall(client, payload.callId, true);
+    if (client) {
+      prewarmIncomingCall(client, payload.callId, payload.callMode !== "audio");
     }
     setIncomingCall((current) => {
       if (current) return current;

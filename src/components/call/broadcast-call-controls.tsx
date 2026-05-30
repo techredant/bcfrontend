@@ -60,7 +60,11 @@ export function BroadcastIncomingCallControls({
         onPress={accept}
         loading={busy === "accept"}
       >
-        <Phone className="h-7 w-7 text-white" />
+        {isVideoCall ? (
+          <Video className="h-7 w-7 text-white" />
+        ) : (
+          <Phone className="h-7 w-7 text-white" />
+        )}
       </CircleButton>
     </div>
   );
