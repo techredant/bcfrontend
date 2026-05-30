@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { Call } from "@stream-io/video-react-sdk";
-import { CallingState } from "@stream-io/video-react-sdk";
 import { callDebug } from "@/lib/call-debug";
 
+/** Web: permission probe only — joinCallWithMedia publishes tracks once. */
 export function useWebRTC(
   call: Call | null | undefined,
   isVideoCall: boolean,
@@ -42,40 +42,8 @@ export function useWebRTC(
 
   useEffect(() => {
     if (!call || !isActive) return;
-
-    const unsubJoined = call.on("call.session_participant_joined", (e) => {
-      callDebug.log("participant-joined", e.participant?.user?.id);
-    });
-
-    return () => {
-      unsubJoined();
-    };
-  }, [call, isActive]);
-
-  useEffect(() => {
-    if (!call || !isActive || call.state.callingState !== CallingState.JOINED) {
-      return;
-    }
-
-    void (async () => {
-      const ok = await requestPermissions();
-      if (!ok) return;
-
-      try {
-        if (!isVideoCall) {
-          await call.camera.disable();
-        }
-        if (call.microphone.state.status !== "enabled") {
-          await call.microphone.enable();
-        }
-        if (isVideoCall && call.camera.state.status !== "enabled") {
-          await call.camera.enable();
-        }
-      } catch (err) {
-        callDebug.warn("media-sync-failed", err);
-      }
-    })();
-  }, [call, isActive, isVideoCall, requestPermissions]);
+    void requestPermissions();
+  }, [call, isActive, requestPermissions]);
 
   return {
     permissionError,

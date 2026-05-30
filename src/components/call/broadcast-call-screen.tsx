@@ -30,6 +30,7 @@ import {
   statusLabel,
 } from "@/lib/call-status";
 import { streamChannelPath } from "@/lib/notification-routing";
+import { StreamConnectionOverlay } from "@/components/call/stream-connection-overlay";
 import { useCallDuration } from "@/hooks/use-call-duration";
 
 type BroadcastCallScreenProps = {
@@ -169,9 +170,14 @@ function CallUI({
 }) {
   const call = useCall();
   const router = useRouter();
-  const { useCallCallingState } = useCallStateHooks();
+  const { useCallCallingState, useRemoteParticipants } = useCallStateHooks();
   const callingState = useCallCallingState();
-  const [calleeConnected, setCalleeConnected] = useState(!isCaller);
+  const remoteParticipants = useRemoteParticipants();
+
+  const calleeConnected = useMemo(() => {
+    if (!isCaller || !call) return true;
+    return remoteParticipants.some((p) => p.userId !== call.currentUserId);
+  }, [isCaller, call, remoteParticipants]);
 
   const exitToChat = () => {
     if (channelId) {
@@ -180,27 +186,6 @@ function CallUI({
     }
     router.back();
   };
-
-  useEffect(() => {
-    if (!call || !isCaller) return;
-
-    const markConnected = (userId?: string) => {
-      if (!userId || userId === call.currentUserId) return;
-      setCalleeConnected(true);
-    };
-
-    const unsubAccepted = call.on("call.accepted", (event) => {
-      markConnected(event.user?.id);
-    });
-    const unsubJoined = call.on("call.session_participant_joined", (event) => {
-      markConnected(event.participant?.user?.id);
-    });
-
-    return () => {
-      unsubAccepted();
-      unsubJoined();
-    };
-  }, [call, isCaller]);
 
   const callMode = useMemo(
     () => resolveCallMode(call, { urlMode: urlCallMode, isCaller }),
@@ -214,15 +199,15 @@ function CallUI({
   const callDuration = useCallDuration(isJoined);
 
   const isRinging = isCaller
-    ? waitingForCallee ||
-      [CallingState.RINGING, CallingState.JOINING, CallingState.IDLE].includes(
-        callingState,
-      ) ||
-      Boolean(
-        call?.ringing &&
-          callingState !== CallingState.JOINED &&
-          callingState !== CallingState.LEFT,
-      )
+    ? !isJoined &&
+      (waitingForCallee ||
+        [CallingState.RINGING, CallingState.JOINING, CallingState.IDLE].includes(
+          callingState,
+        ) ||
+        Boolean(
+          call?.ringing &&
+            callingState !== CallingState.LEFT,
+        ))
     : !isJoined &&
       callingState !== CallingState.LEFT &&
       !isCalleeConnecting;
@@ -243,7 +228,7 @@ function CallUI({
   const { permissionError } = useWebRTC(
     call,
     isVideoCall,
-    (isJoined && !waitingForCallee) || isCalleeConnecting,
+    isJoined || isCalleeConnecting,
   );
 
   useEffect(() => {
@@ -333,6 +318,7 @@ function CallUI({
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-black">
       <div className="relative min-h-0 flex-1">
+        <StreamConnectionOverlay />
         <BroadcastVideoCallLayout />
       </div>
       <div className="border-t border-white/10 bg-[#0b0b0f] px-6 py-6">

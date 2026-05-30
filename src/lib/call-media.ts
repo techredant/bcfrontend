@@ -1,9 +1,12 @@
 import type { Call, StreamVideoClient } from "@stream-io/video-react-sdk";
 import { CallingState } from "@stream-io/video-react-sdk";
 import { combineLatest, filter, firstValueFrom, take } from "rxjs";
-
-let mediaLock: Promise<void> | null = null;
-let mediaLockCallId: string | null = null;
+import {
+  configureCallDefaults,
+  isCallJoinInProgressForId,
+  normalizeCallLockId,
+  withCallJoinLock,
+} from "@/lib/stream-call-lifecycle";
 
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
@@ -52,11 +55,12 @@ async function waitForLocalParticipant(call: Call): Promise<void> {
 export function prewarmIncomingCall(
   client: StreamVideoClient,
   callId: string,
-  isVideoCall: boolean,
+  _isVideoCall?: boolean,
 ): void {
   try {
     const call = client.call("default", callId, { reuseInstance: true });
-    void call.get({ ring: true, video: isVideoCall }).catch(() => {});
+    configureCallDefaults(call);
+    void call.get({ ring: false, video: false }).catch(() => {});
   } catch {
     /* ignore */
   }
@@ -73,9 +77,25 @@ async function ensureJoined(call: Call, isVideoCall: boolean): Promise<void> {
   }
 
   if (call.state.callingState !== CallingState.JOINED) {
-    await call.join({ video: isVideoCall });
+    await call.join({ video: isVideoCall, maxJoinRetries: 3 });
     await waitUntilJoined(call);
   }
+}
+
+async function enableCameraTrack(call: Call): Promise<void> {
+  try {
+    await call.camera.enable();
+  } catch {
+    if (call.camera.state.status === "enabled") {
+      await call.camera.disable();
+    }
+    await call.camera.enable();
+  }
+}
+
+async function enableMicrophoneTrack(call: Call): Promise<void> {
+  if (call.microphone.state.status === "enabled") return;
+  await call.microphone.enable();
 }
 
 async function publishTracks(call: Call, isVideoCall: boolean): Promise<void> {
@@ -85,20 +105,12 @@ async function publishTracks(call: Call, isVideoCall: boolean): Promise<void> {
 
   if (!isVideoCall) {
     await call.camera.disable();
-    if (call.microphone.state.status !== "enabled") {
-      await call.microphone.enable();
-    }
+    await enableMicrophoneTrack(call);
     return;
   }
 
-  await Promise.all([
-    call.camera.state.status !== "enabled"
-      ? call.camera.enable()
-      : Promise.resolve(),
-    call.microphone.state.status !== "enabled"
-      ? call.microphone.enable()
-      : Promise.resolve(),
-  ]);
+  await enableMicrophoneTrack(call);
+  await enableCameraTrack(call);
 }
 
 export async function joinCallWithMedia(
@@ -109,18 +121,15 @@ export async function joinCallWithMedia(
     return;
   }
 
-  if (mediaLock && mediaLockCallId === call.id) {
-    await mediaLock.catch(() => {});
-    return;
-  }
+  configureCallDefaults(call);
 
-  const task = (async () => {
+  await withCallJoinLock(call.id, async () => {
+    if (isCallLeft(call)) return;
+
     try {
       await ensureJoined(call, isVideoCall);
     } catch (err) {
-      if (isCallLeft(call)) {
-        return;
-      }
+      if (isCallLeft(call)) return;
       throw err;
     }
 
@@ -131,24 +140,9 @@ export async function joinCallWithMedia(
       await sleep(250);
       await publishTracks(call, isVideoCall);
     }
-  })();
-
-  mediaLock = task;
-  mediaLockCallId = call.id;
-
-  try {
-    await task;
-  } finally {
-    if (mediaLock === task) {
-      mediaLock = null;
-      mediaLockCallId = null;
-    }
-  }
+  });
 }
 
 export function isCallJoinInProgress(callId: string): boolean {
-  const normalized = callId.includes(":")
-    ? callId.split(":").pop()!
-    : callId;
-  return mediaLockCallId === normalized && mediaLock !== null;
+  return isCallJoinInProgressForId(normalizeCallLockId(callId));
 }

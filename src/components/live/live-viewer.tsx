@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import {
@@ -14,6 +14,7 @@ import {
 import { ArrowLeft, Loader2, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BroadcastActiveCallControls } from "@/components/call/broadcast-call-controls";
+import { StreamConnectionOverlay } from "@/components/call/stream-connection-overlay";
 import { MarketLiveProductRail } from "@/components/market/market-live-product-rail";
 import {
   productFromLiveCustom,
@@ -21,21 +22,52 @@ import {
   type MarketLiveProduct,
 } from "@/lib/market-live";
 import { notifyLiveStarted } from "@/lib/notify-live-started";
+import { configureCallDefaults } from "@/lib/stream-call-lifecycle";
 
 type Variant = "community" | "market";
+
+function LivestreamAutoJoin({ isHost }: { isHost: boolean }) {
+  const call = useCall();
+  const { useIsCallLive, useCallCallingState } = useCallStateHooks();
+  const isLive = useIsCallLive();
+  const callingState = useCallCallingState();
+
+  useEffect(() => {
+    if (isHost || !call || !isLive) return;
+    if (callingState !== CallingState.IDLE) return;
+    void call.join({ create: false, maxJoinRetries: 3 }).catch((err) => {
+      console.warn("[Live] auto-join failed:", err);
+    });
+  }, [call, isHost, isLive, callingState]);
+
+  useEffect(() => {
+    if (isHost || !call || callingState !== CallingState.JOINED) return;
+    call.setIncomingVideoEnabled(true);
+  }, [call, isHost, callingState]);
+
+  return null;
+}
 
 function LiveCallUI({
   onLeave,
   variant,
   marketProduct,
+  isHost,
 }: {
   onLeave: () => void;
   variant: Variant;
   marketProduct?: MarketLiveProduct | null;
+  isHost: boolean;
 }) {
   const call = useCall();
-  const { useCallCallingState } = useCallStateHooks();
+  const {
+    useCallCallingState,
+    useIsCallLive,
+    useCallEndedAt,
+  } = useCallStateHooks();
   const callingState = useCallCallingState();
+  const isLive = useIsCallLive();
+  const endedAt = useCallEndedAt();
   const isMarket = variant === "market";
 
   const custom = call?.state?.custom as Record<string, unknown> | undefined;
@@ -46,7 +78,16 @@ function LiveCallUI({
     (typeof custom?.hostUserId === "string" && custom.hostUserId) ||
     call?.state.createdBy?.id;
 
-  if (callingState === CallingState.LEFT) {
+  const hangup = async () => {
+    if (call?.isCreatedByMe) {
+      await call.endCall();
+    } else {
+      await call?.leave();
+    }
+    onLeave();
+  };
+
+  if (endedAt != null || callingState === CallingState.LEFT) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 p-12 text-white">
         <Radio className="h-12 w-12 text-red-400" />
@@ -54,6 +95,15 @@ function LiveCallUI({
         <Link href={isMarket ? "/market/live" : "/live"}>
           <Button variant="secondary">Back</Button>
         </Link>
+      </div>
+    );
+  }
+
+  if (!isHost && !isLive && callingState !== CallingState.JOINED) {
+    return (
+      <div className="flex flex-1 flex-col items-center justify-center gap-3 text-white">
+        <Loader2 className="h-10 w-10 animate-spin text-white/80" />
+        <p className="text-sm text-white/70">Waiting for host to go live…</p>
       </div>
     );
   }
@@ -70,18 +120,10 @@ function LiveCallUI({
     );
   }
 
-  const hangup = async () => {
-    if (call?.isCreatedByMe) {
-      await call.endCall();
-    } else {
-      await call?.leave();
-    }
-    onLeave();
-  };
-
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-black">
       <div className="relative flex min-h-0 flex-1 flex-col">
+        <StreamConnectionOverlay />
         <LivestreamLayout />
         {isMarket && hostUserId ? (
           <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 px-4 pb-2">
@@ -95,7 +137,10 @@ function LiveCallUI({
         ) : null}
       </div>
       <div className="border-t border-white/10 bg-[#0b0b0f] px-6 py-5">
-        <BroadcastActiveCallControls showCamera onHangup={hangup} />
+        <BroadcastActiveCallControls
+          showCamera={isHost}
+          onHangup={hangup}
+        />
       </div>
     </div>
   );
@@ -114,59 +159,74 @@ export function LiveViewer({
 }) {
   const client = useStreamVideoClient();
   const { user } = useUser();
-  const [ready, setReady] = useState(false);
+  const [call, setCall] = useState<ReturnType<
+    NonNullable<typeof client>["call"]
+  > | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const notifySentRef = useRef(false);
   const isMarket = variant === "market";
   const backHref = isMarket ? "/market/live" : "/live";
 
+  const streamCall = useMemo(() => {
+    if (!client) return null;
+    const instance = client.call("livestream", callId);
+    configureCallDefaults(instance);
+    return instance;
+  }, [client, callId]);
+
   useEffect(() => {
-    if (!client || !callId) return;
+    if (!streamCall) return;
 
     let cancelled = false;
-    const call = client.call("livestream", callId);
+    notifySentRef.current = false;
 
     void (async () => {
       try {
         if (isHost) {
-          if (isMarket && user?.id) {
-            await call.getOrCreate({
-              data: {
-                custom: {
-                  title: marketProduct?.title ?? "Market Live",
-                  streamKind: STREAM_KIND_MARKET,
-                  hostUserId: user.id,
-                  marketLive: true,
-                  ...(marketProduct
-                    ? {
-                        productId: marketProduct.productId,
-                        productTitle: marketProduct.title,
-                        productPrice: marketProduct.price,
-                        productImage: marketProduct.image,
-                      }
-                    : {}),
+          await streamCall.getOrCreate({
+            data: {
+              custom: isMarket && user?.id
+                ? {
+                    title: marketProduct?.title ?? "Market Live",
+                    streamKind: STREAM_KIND_MARKET,
+                    hostUserId: user.id,
+                    marketLive: true,
+                    ...(marketProduct
+                      ? {
+                          productId: marketProduct.productId,
+                          productTitle: marketProduct.title,
+                          productPrice: marketProduct.price,
+                          productImage: marketProduct.image,
+                        }
+                      : {}),
+                  }
+                : undefined,
+              settings_override: {
+                backstage: {
+                  enabled: true,
+                  join_ahead_time_seconds: 0,
                 },
               },
+            },
+          });
+          await streamCall.camera.enable();
+          await streamCall.microphone.enable();
+          await streamCall.join({ create: true, maxJoinRetries: 3 });
+          await streamCall.goLive();
+          if (user?.id && !notifySentRef.current) {
+            notifySentRef.current = true;
+            void notifyLiveStarted({
+              hostClerkId: user.id,
+              callId,
+              title: marketProduct?.title ?? "Market Live",
             });
-          } else {
-            await call.getOrCreate();
-          }
-          await call.camera.enable();
-          await call.microphone.enable();
-          await call.join({ create: true });
-          if (isHost) {
-            await call.goLive();
-            if (user?.id) {
-              void notifyLiveStarted({
-                hostClerkId: user.id,
-                callId,
-                title: marketProduct?.title ?? "Market Live",
-              });
-            }
           }
         } else {
-          await call.join({ create: false });
+          await streamCall.join({ create: false, maxJoinRetries: 3 });
+          streamCall.setIncomingVideoEnabled(true);
         }
-        if (!cancelled) setReady(true);
+
+        if (!cancelled) setCall(streamCall);
       } catch (err) {
         console.error("Live join failed:", err);
         if (!cancelled) setError("Could not join this live stream.");
@@ -175,10 +235,10 @@ export function LiveViewer({
 
     return () => {
       cancelled = true;
-      void (isHost ? call.endCall() : call.leave()).catch(() => {});
-      setReady(false);
+      void streamCall.leave().catch(() => {});
+      setCall(null);
     };
-  }, [client, callId, isHost, isMarket, marketProduct, user?.id]);
+  }, [streamCall, callId, isHost, isMarket, marketProduct, user?.id]);
 
   if (!client) {
     return (
@@ -199,15 +259,13 @@ export function LiveViewer({
     );
   }
 
-  if (!ready) {
+  if (!call) {
     return (
       <div className="flex h-full items-center justify-center bg-black text-white">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
-
-  const call = client.call("livestream", callId);
 
   return (
     <div className="flex h-[calc(100vh-0px)] flex-col">
@@ -223,9 +281,11 @@ export function LiveViewer({
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
         <StreamCall call={call}>
+          <LivestreamAutoJoin isHost={isHost} />
           <LiveCallUI
             variant={variant}
             marketProduct={marketProduct}
+            isHost={isHost}
             onLeave={() => window.location.assign(backHref)}
           />
         </StreamCall>

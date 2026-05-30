@@ -20,6 +20,7 @@ import { joinCallWithMedia, isCallJoinInProgress } from "@/lib/call-media";
 import { upsertStreamUser } from "@/lib/stream";
 import { isUserBusyInAnotherCall, rejectRingingCall } from "@/lib/call-busy";
 import { callDebug } from "@/lib/call-debug";
+import { configureCallDefaults } from "@/lib/stream-call-lifecycle";
 
 export type CallRemotePeer = {
   name: string;
@@ -35,7 +36,6 @@ type UseCallManagerOptions = {
   isCaller: boolean;
   urlCallMode: CallMode;
   userId: string | null | undefined;
-  /** True when callee accepted via overlay or in-call accept button. */
   callAccepted?: boolean;
 };
 
@@ -59,6 +59,7 @@ export function useCallManager({
   callRef.current = call;
   const chatUserId = chatClient?.userID;
   const acceptHandledRef = useRef(false);
+  const calleeJoinStartedRef = useRef(false);
   const setupGenerationRef = useRef(0);
   const isVideoCall = urlCallMode === "video";
 
@@ -76,6 +77,7 @@ export function useCallManager({
     const generation = ++setupGenerationRef.current;
     let cancelled = false;
     acceptHandledRef.current = false;
+    calleeJoinStartedRef.current = false;
 
     const resolveCallMode = (streamCall: Call) => {
       const custom = streamCall.state?.custom as
@@ -136,33 +138,11 @@ export function useCallManager({
           const streamCall = videoClient.call("default", videoCallId, {
             reuseInstance: true,
           });
+          configureCallDefaults(streamCall);
           const mode = resolveCallMode(streamCall);
 
           if (streamCall.state.callingState === CallingState.LEFT) {
             if (!cancelled) setError("Call ended.");
-            return;
-          }
-
-          const alreadyConnecting =
-            callAccepted ||
-            streamCall.state.callingState === CallingState.JOINING ||
-            streamCall.state.callingState === CallingState.JOINED ||
-            isCallJoinInProgress(videoCallId);
-
-          if (alreadyConnecting) {
-            if (!cancelled && generation === setupGenerationRef.current) {
-              setCall(streamCall);
-            }
-            void hydratePeerInfo().catch(() => {});
-            if (streamCall.state.callingState !== CallingState.JOINED) {
-              void joinCallWithMedia(streamCall, mode === "video").catch((err) =>
-                callDebug.warn("callee-join-failed", err),
-              );
-            } else {
-              void joinCallWithMedia(streamCall, mode === "video").catch((err) =>
-                callDebug.warn("callee-resync-failed", err),
-              );
-            }
             return;
           }
 
@@ -185,6 +165,7 @@ export function useCallManager({
         const streamCall = videoClient.call("default", videoCallId, {
           reuseInstance: false,
         });
+        configureCallDefaults(streamCall);
         const memberIds = new Set<string>([myId]);
         Object.values(channel.state.members).forEach((m) => {
           if (m.user_id) memberIds.add(m.user_id);
@@ -238,24 +219,27 @@ export function useCallManager({
     userId,
     isCaller,
     urlCallMode,
-    callAccepted,
   ]);
+
+  useEffect(() => {
+    if (!call || isCaller) return;
+    if (!callAccepted && call.state.callingState !== CallingState.JOINED) return;
+    if (calleeJoinStartedRef.current) return;
+    if (isCallJoinInProgress(call.id)) return;
+
+    calleeJoinStartedRef.current = true;
+    void joinCallWithMedia(call, isVideoCall).catch((err) =>
+      callDebug.warn("callee-join-failed", err),
+    );
+  }, [call, isCaller, callAccepted, isVideoCall]);
 
   useEffect(() => {
     if (!call || !isCaller) return;
 
-    const joinCaller = async () => {
+    const joinCallerMedia = async () => {
       if (acceptHandledRef.current) return;
       if (call.state.callingState === CallingState.LEFT) return;
-      if (call.state.callingState === CallingState.JOINING) return;
       if (isCallJoinInProgress(call.id)) return;
-
-      const shouldJoin =
-        call.state.callingState === CallingState.JOINED ||
-        !call.ringing ||
-        call.state.remoteParticipants.length > 0;
-
-      if (!shouldJoin) return;
 
       acceptHandledRef.current = true;
       try {
@@ -267,16 +251,24 @@ export function useCallManager({
       }
     };
 
+    const onRemoteJoined = () => {
+      const remoteJoined = call.state.remoteParticipants.some(
+        (participant) => participant.userId !== call.currentUserId,
+      );
+      if (!remoteJoined && call.ringing) return;
+      void joinCallerMedia();
+    };
+
     const onAccepted = (event: { user: { id?: string } }) => {
       if (event.user?.id === call.currentUserId) return;
-      void joinCaller();
+      void joinCallerMedia();
     };
     const onJoined = (event: { participant?: { user?: { id?: string } } }) => {
       if (event.participant?.user?.id === call.currentUserId) return;
-      void joinCaller();
+      void joinCallerMedia();
     };
 
-    void joinCaller();
+    onRemoteJoined();
 
     const unsubAccepted = call.on("call.accepted", onAccepted);
     const unsubJoined = call.on("call.session_participant_joined", onJoined);
@@ -286,26 +278,6 @@ export function useCallManager({
       unsubJoined();
     };
   }, [call, isCaller, isVideoCall]);
-
-  useEffect(() => {
-    const onOffline = () => callDebug.warn("network-offline");
-    const onOnline = () => {
-      const activeCall = callRef.current;
-      if (!activeCall || activeCall.state.callingState !== CallingState.JOINED) {
-        return;
-      }
-      void joinCallWithMedia(activeCall, isVideoCall).catch((err) =>
-        callDebug.warn("reconnect-media-failed", err),
-      );
-    };
-
-    window.addEventListener("offline", onOffline);
-    window.addEventListener("online", onOnline);
-    return () => {
-      window.removeEventListener("offline", onOffline);
-      window.removeEventListener("online", onOnline);
-    };
-  }, [isVideoCall]);
 
   useEffect(() => {
     const onBeforeUnload = () => {
@@ -329,7 +301,6 @@ export function useCallManager({
         return;
       }
 
-      // Only cancel outgoing rings when the caller leaves the screen.
       if (
         activeCall.isCreatedByMe &&
         (activeCall.state.callingState === CallingState.RINGING ||

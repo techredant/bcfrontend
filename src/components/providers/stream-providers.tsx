@@ -127,6 +127,9 @@ export function StreamProviders({ children }: StreamProvidersProps) {
               image: live?.image,
             });
           },
+          options: {
+            rejectCallWhenBusy: true,
+          },
         });
 
         video.on("call.session_started", (event) => {

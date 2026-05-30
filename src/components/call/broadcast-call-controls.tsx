@@ -109,16 +109,17 @@ export function BroadcastActiveCallControls({
   showCamera?: boolean;
 }) {
   const call = useCall();
-  const micOn = call?.microphone.state.status === "enabled";
-  const camOn = call?.camera.state.status === "enabled";
+  const { useMicrophoneState, useCameraState } = useCallStateHooks();
+  const { microphone, optimisticIsMute } = useMicrophoneState();
+  const { camera, isEnabled: cameraEnabled } = useCameraState();
 
   return (
     <div className="flex items-center justify-center gap-8 pb-2">
       <SmallButton
-        label={micOn ? "Mute" : "Unmute"}
-        onPress={() => void call?.microphone.toggle()}
+        label={!optimisticIsMute ? "Mute" : "Unmute"}
+        onPress={() => void microphone.toggle()}
       >
-        {micOn ? (
+        {!optimisticIsMute ? (
           <Mic className="h-5 w-5" />
         ) : (
           <MicOff className="h-5 w-5" />
@@ -135,10 +136,10 @@ export function BroadcastActiveCallControls({
 
       {showCamera ? (
         <SmallButton
-          label={camOn ? "Camera off" : "Camera on"}
-          onPress={() => void call?.camera.toggle()}
+          label={cameraEnabled ? "Camera off" : "Camera on"}
+          onPress={() => void camera.toggle()}
         >
-          {camOn ? (
+          {cameraEnabled ? (
             <Video className="h-5 w-5" />
           ) : (
             <VideoOff className="h-5 w-5" />
