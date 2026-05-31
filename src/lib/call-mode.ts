@@ -1,22 +1,17 @@
-import type { Call, StreamVideoClient } from "@stream-io/video-react-sdk";
-import { CallingState } from "@stream-io/video-react-sdk";
-import type { CallRingEvent } from "@stream-io/video-client";
+import type { AgoraRtcClient, RtcCall } from "@/lib/rtc/rtc-call";
+import { RtcConnectionState } from "@/lib/rtc/types";
+import { endCallApi } from "@/lib/rtc/agora-api";
+import type { CallRingPayload } from "@/lib/rtc/types";
 
 export type CallMode = "video" | "audio";
 
 type ResolveOptions = {
-  /** Mode from the route query (`?mode=video|audio`). */
   urlMode: CallMode;
-  /** True when this user started the call from the chat toolbar. */
   isCaller: boolean;
 };
 
-/**
- * Resolve whether this session is video or voice.
- * Caller uses URL intent; callee trusts live call custom data when available.
- */
 export function resolveCallMode(
-  call: Call | null | undefined,
+  call: RtcCall | null | undefined,
   { urlMode, isCaller }: ResolveOptions,
 ): CallMode {
   if (isCaller) {
@@ -34,19 +29,9 @@ export function resolveCallMode(
   return urlMode;
 }
 
-/** Map Stream `call.ring` to route mode — prefer live ring metadata over stale custom. */
-export function callModeFromRingEvent(event: CallRingEvent): CallMode {
-  if (event.video === true) return "video";
-  if (event.video === false) return "audio";
-
-  const videoEnabled = event.call?.settings?.video?.enabled;
-  if (videoEnabled === true) return "video";
-  if (videoEnabled === false) return "audio";
-
-  const custom = event.call?.custom as { callMode?: string } | undefined;
-  if (custom?.callMode === "video") return "video";
-  if (custom?.callMode === "audio") return "audio";
-
+export function callModeFromRingEvent(event: CallRingPayload): CallMode {
+  if (event.callMode === "audio") return "audio";
+  if (event.callMode === "video") return "video";
   return "video";
 }
 
@@ -68,18 +53,17 @@ export function buildOutgoingCallRequest(
   };
 }
 
-/** End a leftover session on this DM channel so a new video ring is not stuck as voice. */
 export async function endStaleCallBeforeOutgoing(
-  videoClient: StreamVideoClient,
+  videoClient: AgoraRtcClient,
   callId: string,
 ): Promise<void> {
-  const cid = `default:${callId}`;
-  const probe = videoClient.state.calls.find((c) => c.cid === cid);
+  const probe = videoClient.state.calls.find((c) => c.id === callId);
   if (!probe) return;
 
-  if (probe.state.callingState === CallingState.LEFT) return;
+  if (probe.state.callingState === RtcConnectionState.LEFT) return;
 
   try {
+    await endCallApi(callId, probe.currentUserId).catch(() => {});
     if (probe.isCreatedByMe) {
       await probe.endCall();
     } else {

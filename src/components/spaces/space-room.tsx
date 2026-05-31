@@ -4,15 +4,43 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   CallingState,
-  SpeakerLayout,
-  StreamCall,
+  RtcSessionProvider,
   useCall,
   useCallStateHooks,
   useStreamVideoClient,
-} from "@stream-io/video-react-sdk";
-import { ArrowLeft, Loader2, Mic2 } from "lucide-react";
+} from "@/lib/rtc";
+import { ArrowLeft, Loader2, Mic2, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BroadcastActiveCallControls } from "@/components/call/broadcast-call-controls";
+
+function AudioParticipants() {
+  const { useLocalParticipant, useRemoteParticipants } = useCallStateHooks();
+  const local = useLocalParticipant();
+  const remote = useRemoteParticipants();
+  const participants = [
+    ...(local ? [local] : []),
+    ...remote.filter((p) => p.userId !== local?.userId),
+  ];
+
+  return (
+    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+      {participants.map((p) => (
+        <div
+          key={String(p.uid)}
+          className="flex flex-col items-center gap-2 rounded-2xl border border-violet-500/20 bg-violet-500/10 p-4"
+        >
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-violet-500/30">
+            <User className="h-8 w-8 text-violet-200" />
+          </div>
+          <p className="truncate text-sm font-semibold">{p.name || p.userId}</p>
+          {p.hasAudio === false ? (
+            <span className="text-xs text-muted-foreground">Muted</span>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function SpaceCallUI({ onLeave }: { onLeave: () => void }) {
   const call = useCall();
@@ -54,7 +82,7 @@ function SpaceCallUI({ onLeave }: { onLeave: () => void }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="relative mx-auto w-full max-w-2xl flex-1 px-4 py-8">
-        <SpeakerLayout participantsBarPosition="bottom" />
+        <AudioParticipants />
       </div>
       <div className="border-t border-border bg-background/80 px-6 py-6 backdrop-blur">
         <BroadcastActiveCallControls showCamera={false} onHangup={hangup} />
@@ -71,25 +99,30 @@ export function SpaceRoom({
   isHost?: boolean;
 }) {
   const client = useStreamVideoClient();
-  const [ready, setReady] = useState(false);
+  const [call, setCall] = useState<ReturnType<
+    NonNullable<typeof client>["call"]
+  > | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!client || !roomId) return;
 
     let cancelled = false;
-    const call = client.call("audio_room", roomId);
+    const streamCall = client.call("audio_room", roomId);
 
     void (async () => {
       try {
         if (isHost) {
-          await call.getOrCreate();
-          await call.microphone.enable();
-          await call.join({ create: true });
+          await streamCall.getOrCreate({
+            data: { custom: { title: "Audio space", callMode: "audio" } },
+          });
+          await streamCall.join({ create: true, video: false, role: "host" });
+          await streamCall.microphone.enable();
+          await streamCall.goLive({ variant: "audio" });
         } else {
-          await call.join({ create: false });
+          await streamCall.join({ create: false, video: false, role: "audience" });
         }
-        if (!cancelled) setReady(true);
+        if (!cancelled) setCall(streamCall);
       } catch (err) {
         console.error("Space join failed:", err);
         if (!cancelled) setError("Could not join this audio space.");
@@ -98,8 +131,8 @@ export function SpaceRoom({
 
     return () => {
       cancelled = true;
-      void (isHost ? call.endCall() : call.leave()).catch(() => {});
-      setReady(false);
+      void (isHost ? streamCall.endCall() : streamCall.leave()).catch(() => {});
+      setCall(null);
     };
   }, [client, roomId, isHost]);
 
@@ -123,15 +156,13 @@ export function SpaceRoom({
     );
   }
 
-  if (!ready) {
+  if (!call) {
     return (
       <div className="flex h-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
-
-  const call = client.call("audio_room", roomId);
 
   return (
     <div className="flex h-full flex-col">
@@ -144,9 +175,9 @@ export function SpaceRoom({
         <h1 className="font-bold">Audio space</h1>
       </div>
       <div className="flex min-h-0 flex-1 flex-col bg-gradient-to-b from-violet-950/30 to-background">
-        <StreamCall call={call}>
+        <RtcSessionProvider call={call}>
           <SpaceCallUI onLeave={() => window.location.assign("/spaces")} />
-        </StreamCall>
+        </RtcSessionProvider>
       </div>
     </div>
   );

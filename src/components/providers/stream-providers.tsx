@@ -12,10 +12,6 @@ import { useAuth } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
 import { Chat } from "stream-chat-react";
 import { StreamChat } from "stream-chat";
-import {
-  StreamVideo,
-  StreamVideoClient,
-} from "@stream-io/video-react-sdk";
 import { STREAM_API_KEY } from "@/constants/api";
 import { getLiveProfileFields } from "@/lib/account-display";
 import {
@@ -30,6 +26,10 @@ import { ProfileSyncEffect } from "@/components/providers/profile-sync-effect";
 import { IncomingCallProvider } from "@/hooks/use-incoming-call";
 import { CallRingBridge } from "@/components/call/call-ring-bridge";
 import { CallAudioUnlock } from "@/components/call/call-audio-unlock";
+import {
+  AgoraRtcProvider,
+  useAgoraRtc,
+} from "@/lib/rtc/agora-rtc-context";
 
 type StreamProvidersProps = {
   children: React.ReactNode;
@@ -37,6 +37,8 @@ type StreamProvidersProps = {
 
 type StreamStatus = {
   chatReady: boolean;
+  rtcReady: boolean;
+  /** @deprecated Use rtcReady */
   videoReady: boolean;
   connecting: boolean;
   error: string | null;
@@ -44,6 +46,7 @@ type StreamStatus = {
 
 const StreamStatusContext = createContext<StreamStatus>({
   chatReady: false,
+  rtcReady: false,
   videoReady: false,
   connecting: false,
   error: null,
@@ -53,14 +56,24 @@ export function useStreamStatus() {
   return useContext(StreamStatusContext);
 }
 
+function RtcReadyBridge({
+  onReady,
+}: {
+  onReady: (ready: boolean) => void;
+}) {
+  const { ready } = useAgoraRtc();
+  useEffect(() => {
+    onReady(ready);
+  }, [ready, onReady]);
+  return null;
+}
+
 export function StreamProviders({ children }: StreamProvidersProps) {
   const { userId, isLoaded } = useAuth();
   const { resolvedTheme } = useTheme();
   const userDetails = useUserStore((s) => s.userDetails);
   const [chatClient, setChatClient] = useState<StreamChat | null>(null);
-  const [videoClient, setVideoClient] = useState<StreamVideoClient | null>(
-    null,
-  );
+  const [rtcReady, setRtcReady] = useState(false);
   const [streamError, setStreamError] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
@@ -70,7 +83,7 @@ export function StreamProviders({ children }: StreamProvidersProps) {
   const retryStream = useCallback(() => {
     setStreamError(null);
     setChatClient(null);
-    setVideoClient(null);
+    setRtcReady(false);
     setRetryCount((n) => n + 1);
   }, []);
 
@@ -78,7 +91,6 @@ export function StreamProviders({ children }: StreamProvidersProps) {
     if (!isLoaded || !userId) return;
 
     let chat: StreamChat | null = null;
-    let video: StreamVideoClient | null = null;
     let cancelled = false;
 
     setConnecting(true);
@@ -110,37 +122,6 @@ export function StreamProviders({ children }: StreamProvidersProps) {
         if (cancelled) return;
 
         chat = StreamChat.getInstance(STREAM_API_KEY);
-        video = StreamVideoClient.getOrCreateInstance({
-          apiKey: STREAM_API_KEY,
-          user: { id: userId, name: displayName, image: profileImage },
-          tokenProvider: () => {
-            const live = getLiveProfileFields(userDetailsRef.current);
-            return fetchStreamToken({
-              userId,
-              name: buildStreamDisplayName({
-                clerkId: userId,
-                firstName: live?.firstName,
-                lastName: live?.lastName,
-                companyName: live?.companyName,
-                nickName: live?.nickName,
-              }),
-              image: live?.image,
-            });
-          },
-          options: {
-            rejectCallWhenBusy: true,
-          },
-        });
-
-        video.on("call.session_started", (event) => {
-          if (process.env.NODE_ENV === "development") {
-            console.log("[Call:session-started]", event);
-          }
-        });
-
-        if (!cancelled) {
-          setVideoClient(video);
-        }
 
         await chat.connectUser(
           { id: userId, name: displayName, image: profileImage },
@@ -173,15 +154,15 @@ export function StreamProviders({ children }: StreamProvidersProps) {
       cancelled = true;
       setConnecting(false);
       chat?.disconnectUser().catch(() => {});
-      video?.disconnectUser().catch(() => {});
       setChatClient(null);
-      setVideoClient(null);
+      setRtcReady(false);
     };
   }, [isLoaded, userId, retryCount]);
 
   const status: StreamStatus = {
     chatReady: Boolean(chatClient),
-    videoReady: Boolean(videoClient),
+    rtcReady,
+    videoReady: rtcReady,
     connecting: connecting && !chatClient,
     error: streamError,
   };
@@ -191,14 +172,15 @@ export function StreamProviders({ children }: StreamProvidersProps) {
       ? "str-chat__theme-light"
       : "str-chat__theme-dark";
 
-  const inner = videoClient ? (
-    <IncomingCallProvider>
-      <CallAudioUnlock />
-      <StreamVideo client={videoClient}>
+  const inner = userId ? (
+    <AgoraRtcProvider userId={userId}>
+      <RtcReadyBridge onReady={setRtcReady} />
+      <IncomingCallProvider>
+        <CallAudioUnlock />
         <CallRingBridge />
         <ActiveLiveHostsProvider>{children}</ActiveLiveHostsProvider>
-      </StreamVideo>
-    </IncomingCallProvider>
+      </IncomingCallProvider>
+    </AgoraRtcProvider>
   ) : (
     children
   );

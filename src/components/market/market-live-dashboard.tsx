@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import { ArrowLeft, Loader2, Plus, Radio } from "lucide-react";
-import type { Call } from "@stream-io/video-react-sdk";
-import { useStreamVideoClient } from "@stream-io/video-react-sdk";
+import type { RtcCall } from "@/lib/rtc/rtc-call";
+import { useStreamVideoClient } from "@/lib/rtc";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
@@ -23,13 +23,14 @@ import {
   getStreamCallDisplayStatus,
   sortCallsForDisplay,
 } from "@/lib/stream-call-status";
+import { joinLivestreamAsHost } from "@/lib/call-media";
 
 export function MarketLiveDashboard() {
   const client = useStreamVideoClient();
   const { user } = useUser();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [calls, setCalls] = useState<Call[]>([]);
+  const [calls, setCalls] = useState<RtcCall[]>([]);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
   const autoStartRef = useRef(false);

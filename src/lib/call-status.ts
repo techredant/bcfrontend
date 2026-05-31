@@ -1,4 +1,4 @@
-import { CallingState } from "@stream-io/video-react-sdk";
+import { CallingState } from "@/lib/rtc";
 
 export type CallSessionStatus =
   | "idle"
@@ -17,14 +17,9 @@ export function mapCallingStateToStatus(
 ): CallSessionStatus {
   if (callingState === CallingState.LEFT) return "ended";
   if (callingState === CallingState.JOINED) return "connected";
-  if (
-    callingState === CallingState.RECONNECTING ||
-    callingState === CallingState.MIGRATING ||
-    callingState === CallingState.OFFLINE
-  ) {
+  if (callingState === CallingState.RECONNECTING) {
     return "reconnecting";
   }
-  if (callingState === CallingState.RECONNECTING_FAILED) return "reconnecting";
   if (callingState === CallingState.JOINING) return "connecting";
   if (opts.ringing || callingState === CallingState.RINGING) return "ringing";
   if (callingState === CallingState.IDLE) {

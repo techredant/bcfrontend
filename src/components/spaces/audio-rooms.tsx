@@ -14,8 +14,8 @@ import {
   Users,
   X,
 } from "lucide-react";
-import type { Call } from "@stream-io/video-react-sdk";
-import { useStreamVideoClient } from "@stream-io/video-react-sdk";
+import type { RtcCall } from "@/lib/rtc/rtc-call";
+import { useStreamVideoClient } from "@/lib/rtc";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { buildAudioRoomGetOrCreateRequest } from "@/lib/audio-room-call";
@@ -38,7 +38,7 @@ export function AudioRooms() {
   const currentLevel = useUserStore((s) => s.currentLevel);
   const userDetails = useUserStore((s) => s.userDetails);
 
-  const [rooms, setRooms] = useState<Call[]>([]);
+  const [rooms, setRooms] = useState<RtcCall[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [creatingRoom, setCreatingRoom] = useState(false);
@@ -88,7 +88,7 @@ export function AudioRooms() {
   };
 
   const matchesCategory = useCallback(
-    (room: Call) => {
+    (room: RtcCall) => {
       if (selectedCategory === "All") return true;
       const cat = (room.state.custom as { category?: string } | undefined)
         ?.category;

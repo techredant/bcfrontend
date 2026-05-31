@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { Call } from "@stream-io/video-react-sdk";
+import type { RtcCall } from "@/lib/rtc/rtc-call";
 import { callDebug } from "@/lib/call-debug";
 
 /** Web: permission probe only — joinCallWithMedia publishes tracks once. */
 export function useWebRTC(
-  call: Call | null | undefined,
+  call: RtcCall | null | undefined,
   isVideoCall: boolean,
   isActive: boolean,
 ) {

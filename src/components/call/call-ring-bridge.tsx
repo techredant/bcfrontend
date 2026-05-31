@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from "react";
 import { useAuth } from "@clerk/nextjs";
-import type { CallRingEvent } from "@stream-io/video-client";
-import { useStreamVideoClient } from "@stream-io/video-react-sdk";
+import { useAgoraRtc, useStreamVideoClient } from "@/lib/rtc/agora-rtc-context";
+import type { CallRingPayload } from "@/lib/rtc/types";
 import { useIncomingCall, type IncomingCallPayload } from "@/hooks/use-incoming-call";
 import { callModeFromRingEvent } from "@/lib/call-mode";
 import {
@@ -15,9 +15,10 @@ import { callDebug } from "@/lib/call-debug";
 import { prewarmIncomingCall } from "@/lib/call-media";
 import { registerIncomingCallDispatch } from "@/lib/incoming-call-dispatch";
 
-/** Global Stream `call.ring` handler — shows incoming-call overlay. */
+/** Global Agora call-ring handler — shows incoming-call overlay. */
 export function CallRingBridge() {
   const videoClient = useStreamVideoClient();
+  const { socket } = useAgoraRtc();
   const { userId } = useAuth();
   const { showIncomingCall } = useIncomingCall();
   const showIncomingRef = useRef(showIncomingCall);
@@ -31,7 +32,7 @@ export function CallRingBridge() {
   }, [videoClient]);
 
   useEffect(() => {
-    if (!videoClient) return;
+    if (!videoClient || !socket) return;
 
     const presentIncoming = (payload: IncomingCallPayload) => {
       if (isUserBusyInAnotherCall(videoClient, payload.callId)) {
@@ -48,33 +49,32 @@ export function CallRingBridge() {
 
     registerIncomingCallDispatch(presentIncoming);
 
-    const unsubscribe = videoClient.on("call.ring", (event: CallRingEvent) => {
-      const callId = event.call_cid?.split(":")[1];
+    const onRing = (event: CallRingPayload) => {
+      const callId = event.channelName;
       if (!callId) return;
 
       const myId = userIdRef.current;
-      if (!myId) return;
-
-      const custom = event.call?.custom as { triggeredBy?: string } | undefined;
-      if (custom?.triggeredBy === myId || event.user?.id === myId) {
+      if (!myId || event.callerId === myId) {
         return;
       }
 
-      callDebug.log("ring", { callId, from: event.user?.id });
+      callDebug.log("ring", { callId, from: event.callerId });
 
       presentIncoming({
         callId,
-        callerName: event.user?.name || "Incoming call",
-        callerImage: event.user?.image,
+        callerName: event.callerName || "Incoming call",
+        callerImage: event.callerImage ?? undefined,
         callMode: callModeFromRingEvent(event),
       });
-    });
+    };
+
+    socket.on("call:ring", onRing);
 
     return () => {
-      unsubscribe();
+      socket.off("call:ring", onRing);
       registerIncomingCallDispatch(null);
     };
-  }, [videoClient]);
+  }, [videoClient, socket]);
 
   return null;
 }

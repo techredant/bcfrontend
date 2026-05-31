@@ -1,46 +1,39 @@
-import type { Call } from "@stream-io/video-react-sdk";
+import type { RtcCall } from "@/lib/rtc/rtc-call";
 
 export type StreamCallDisplayStatus = "live" | "ended" | "offline";
 
-/** Call has ended on Stream (call or session). */
-export function isStreamCallEnded(call: Call): boolean {
-  if (call.state.endedAt != null) return true;
-  if (call.state.session?.ended_at) return true;
-  return false;
+export function isStreamCallEnded(call: RtcCall): boolean {
+  return call.state.endedAt != null;
 }
 
-/** Same as mobile `isStreamCallLive` — not ended (may still be backstage). */
-export function isStreamCallActive(call: Call): boolean {
+export function isStreamCallActive(call: RtcCall): boolean {
   return !isStreamCallEnded(call);
 }
 
-/** Currently broadcasting (not ended and past backstage). */
-export function isStreamCallOnAir(call: Call): boolean {
+export function isStreamCallOnAir(call: RtcCall): boolean {
   if (isStreamCallEnded(call)) return false;
   return call.state.backstage === false;
 }
 
-export function getStreamCallDisplayStatus(call: Call): StreamCallDisplayStatus {
+export function getStreamCallDisplayStatus(call: RtcCall): StreamCallDisplayStatus {
   if (isStreamCallEnded(call)) return "ended";
   if (isStreamCallOnAir(call)) return "live";
   return "offline";
 }
 
-export function getCallEndedAtMs(call: Call): number | null {
+export function getCallEndedAtMs(call: RtcCall): number | null {
   const endedAt = call.state.endedAt;
-  if (endedAt) return endedAt.getTime();
-
-  const sessionEnded = call.state.session?.ended_at;
-  if (sessionEnded) return new Date(sessionEnded).getTime();
-
+  if (endedAt != null) return endedAt;
   return null;
 }
 
-export function formatEndedAgo(call: Call): string {
+export function formatEndedAgo(call: RtcCall): string {
+  const raw = call.state as {
+    updatedAt?: number;
+    createdAt?: number;
+  };
   const endedMs =
-    getCallEndedAtMs(call) ??
-    call.state.updatedAt?.getTime() ??
-    call.state.createdAt?.getTime();
+    getCallEndedAtMs(call) ?? raw.updatedAt ?? raw.createdAt;
 
   if (endedMs == null) return "Ended";
 
@@ -52,14 +45,13 @@ export function formatEndedAgo(call: Call): string {
   return `Ended ${Math.floor(diffHr / 24)}d ago`;
 }
 
-export function callListTitle(call: Call): string {
+export function callListTitle(call: RtcCall): string {
   const custom = call.state.custom as { title?: string } | undefined;
   return custom?.title?.trim() || "Untitled";
 }
 
-/** Live on-air first, then offline, then ended (newest ended first). */
-export function sortCallsForDisplay(calls: Call[]): Call[] {
-  const rank = (c: Call) => {
+export function sortCallsForDisplay(calls: RtcCall[]): RtcCall[] {
+  const rank = (c: RtcCall) => {
     const status = getStreamCallDisplayStatus(c);
     if (status === "live") return 0;
     if (status === "offline") return 1;
@@ -74,8 +66,8 @@ export function sortCallsForDisplay(calls: Call[]): Call[] {
       return (getCallEndedAtMs(b) ?? 0) - (getCallEndedAtMs(a) ?? 0);
     }
 
-    return (
-      (b.state.createdAt?.getTime() ?? 0) - (a.state.createdAt?.getTime() ?? 0)
-    );
+    const aRaw = a.state as { createdAt?: number };
+    const bRaw = b.state as { createdAt?: number };
+    return (bRaw.createdAt ?? 0) - (aRaw.createdAt ?? 0);
   });
 }

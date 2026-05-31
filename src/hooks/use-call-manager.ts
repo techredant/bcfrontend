@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Call, StreamVideoClient } from "@stream-io/video-react-sdk";
-import { CallingState } from "@stream-io/video-react-sdk";
+import type { AgoraRtcClient, RtcCall } from "@/lib/rtc/rtc-call";
+import { CallingState, RtcConnectionState, setActiveRtcCall } from "@/lib/rtc";
+import { useAgoraRtc } from "@/lib/rtc/agora-rtc-context";
 import type { StreamChat } from "stream-chat";
 import {
   buildCallMemberDisplayNames,
@@ -30,7 +31,7 @@ export type CallRemotePeer = {
 };
 
 type UseCallManagerOptions = {
-  videoClient: StreamVideoClient | null | undefined;
+  videoClient: AgoraRtcClient | null | undefined;
   chatClient: StreamChat | null | undefined;
   rawCallId: string;
   isCaller: boolean;
@@ -48,20 +49,22 @@ export function useCallManager({
   userId,
   callAccepted = false,
 }: UseCallManagerOptions) {
+  const { socket } = useAgoraRtc();
   const channelId = rawCallId ? messagingChannelIdFromRoute(rawCallId) : "";
   const videoCallId = channelId ? streamVideoCallId(channelId) : "";
 
-  const [call, setCall] = useState<Call | null>(null);
+  const [call, setCall] = useState<RtcCall | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [effectiveCallMode, setEffectiveCallMode] =
+    useState<CallMode>(urlCallMode);
   const [remotePeer, setRemotePeer] = useState<CallRemotePeer>({ name: "User" });
-  const callRef = useRef<Call | null>(null);
+  const callRef = useRef<RtcCall | null>(null);
   callRef.current = call;
   const chatUserId = chatClient?.userID;
   const acceptHandledRef = useRef(false);
   const calleeJoinStartedRef = useRef(false);
   const setupGenerationRef = useRef(0);
-  const isVideoCall = urlCallMode === "video";
 
   useEffect(() => {
     if (!videoCallId || !channelId) {
@@ -79,10 +82,8 @@ export function useCallManager({
     acceptHandledRef.current = false;
     calleeJoinStartedRef.current = false;
 
-    const resolveCallMode = (streamCall: Call) => {
-      const custom = streamCall.state?.custom as
-        | { callMode?: string }
-        | undefined;
+    const resolveCallMode = (streamCall: RtcCall) => {
+      const custom = streamCall.state?.custom as { callMode?: string } | undefined;
       if (custom?.callMode === "audio") return "audio" as const;
       if (custom?.callMode === "video") return "video" as const;
       return urlCallMode;
@@ -141,17 +142,19 @@ export function useCallManager({
           configureCallDefaults(streamCall);
           const mode = resolveCallMode(streamCall);
 
-          if (streamCall.state.callingState === CallingState.LEFT) {
+          if (streamCall.state.callingState === RtcConnectionState.LEFT) {
             if (!cancelled) setError("Call ended.");
             return;
           }
 
-          if (streamCall.state.callingState === CallingState.IDLE) {
+          if (streamCall.state.callingState === RtcConnectionState.IDLE) {
             await streamCall.get({ ring: false, video: mode === "video" });
           }
 
           if (!cancelled && generation === setupGenerationRef.current) {
+            setEffectiveCallMode(mode);
             setCall(streamCall);
+            setActiveRtcCall(streamCall);
           }
 
           void hydratePeerInfo().catch(() => {});
@@ -166,6 +169,7 @@ export function useCallManager({
           reuseInstance: false,
         });
         configureCallDefaults(streamCall);
+        const isVideoCall = urlCallMode === "video";
         const memberIds = new Set<string>([myId]);
         Object.values(channel.state.members).forEach((m) => {
           if (m.user_id) memberIds.add(m.user_id);
@@ -177,17 +181,22 @@ export function useCallManager({
 
         await streamCall.getOrCreate(
           buildOutgoingCallRequest(
-            urlCallMode === "video",
+            isVideoCall,
             myId,
             Array.from(memberIds),
             messagingChannelCid(channelId),
           ),
         );
 
-        callDebug.log("setup-complete", { videoCallId, isCaller, urlCallMode });
+        callDebug.log("setup-complete", {
+          videoCallId,
+          isCaller,
+          mode: urlCallMode,
+        });
 
         if (!cancelled && generation === setupGenerationRef.current) {
           setCall(streamCall);
+          setActiveRtcCall(streamCall);
         }
 
         void watchPromise;
@@ -223,32 +232,40 @@ export function useCallManager({
 
   useEffect(() => {
     if (!call || isCaller) return;
-    if (!callAccepted && call.state.callingState !== CallingState.JOINED) return;
+    if (!callAccepted && call.state.callingState !== RtcConnectionState.JOINED) return;
     if (calleeJoinStartedRef.current) return;
     if (isCallJoinInProgress(call.id)) return;
 
     calleeJoinStartedRef.current = true;
-    void joinCallWithMedia(call, isVideoCall).catch((err) =>
+    void joinCallWithMedia(call, effectiveCallMode === "video").catch((err) =>
       callDebug.warn("callee-join-failed", err),
     );
-  }, [call, isCaller, callAccepted, isVideoCall]);
+  }, [call, isCaller, callAccepted, effectiveCallMode]);
 
   useEffect(() => {
-    if (!call || !isCaller) return;
+    if (!call || !isCaller || !socket) return;
+
+    const mode = effectiveCallMode === "video";
 
     const joinCallerMedia = async () => {
       if (acceptHandledRef.current) return;
-      if (call.state.callingState === CallingState.LEFT) return;
+      if (call.state.callingState === RtcConnectionState.LEFT) return;
       if (isCallJoinInProgress(call.id)) return;
 
       acceptHandledRef.current = true;
       try {
-        await joinCallWithMedia(call, isVideoCall);
+        await joinCallWithMedia(call, mode);
         callDebug.log("caller-joined-on-accept");
       } catch (err) {
         acceptHandledRef.current = false;
         callDebug.error("caller-join-failed", err);
       }
+    };
+
+    const onAccepted = (payload: { channelName: string; userId: string }) => {
+      if (payload.channelName !== call.id) return;
+      if (payload.userId === call.currentUserId) return;
+      void joinCallerMedia();
     };
 
     const onRemoteJoined = () => {
@@ -259,56 +276,34 @@ export function useCallManager({
       void joinCallerMedia();
     };
 
-    const onAccepted = (event: { user: { id?: string } }) => {
-      if (event.user?.id === call.currentUserId) return;
-      void joinCallerMedia();
-    };
-    const onJoined = (event: { participant?: { user?: { id?: string } } }) => {
-      if (event.participant?.user?.id === call.currentUserId) return;
-      void joinCallerMedia();
-    };
-
     onRemoteJoined();
 
-    const unsubAccepted = call.on("call.accepted", onAccepted);
-    const unsubJoined = call.on("call.session_participant_joined", onJoined);
+    const unsubCall = call.on("call.accepted", (payload) => {
+      void onAccepted(payload as { channelName: string; userId: string });
+    });
+    socket.on("call:accepted", onAccepted);
 
     return () => {
-      unsubAccepted();
-      unsubJoined();
+      unsubCall();
+      socket.off("call:accepted", onAccepted);
     };
-  }, [call, isCaller, isVideoCall]);
-
-  useEffect(() => {
-    const onBeforeUnload = () => {
-      const activeCall = callRef.current;
-      if (!activeCall || activeCall.state.callingState === CallingState.LEFT) {
-        return;
-      }
-      void (activeCall.isCreatedByMe
-        ? activeCall.endCall()
-        : activeCall.leave());
-    };
-
-    window.addEventListener("beforeunload", onBeforeUnload);
-    return () => window.removeEventListener("beforeunload", onBeforeUnload);
-  }, []);
+  }, [call, isCaller, effectiveCallMode, socket]);
 
   useEffect(() => {
     return () => {
       const activeCall = callRef.current;
-      if (!activeCall || activeCall.state.callingState === CallingState.LEFT) {
+      if (!activeCall) return;
+
+      const state = activeCall.state.callingState;
+      if (state === RtcConnectionState.LEFT || state === RtcConnectionState.JOINING) {
         return;
       }
 
       if (
         activeCall.isCreatedByMe &&
-        (activeCall.state.callingState === CallingState.RINGING ||
-          activeCall.ringing)
+        (state === RtcConnectionState.RINGING || activeCall.ringing)
       ) {
-        void activeCall
-          .leave({ reject: true, reason: "cancel" })
-          .catch(() => {});
+        void activeCall.leave({ reject: true, reason: "cancel" }).catch(() => {});
       }
     };
   }, []);
@@ -318,8 +313,10 @@ export function useCallManager({
     loading,
     error,
     remotePeer,
-    urlCallMode,
+    urlCallMode: effectiveCallMode,
     videoCallId,
     channelId,
   };
 }
+
+export { CallingState };

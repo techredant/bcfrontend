@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Call } from "@stream-io/video-react-sdk";
-import { useStreamVideoClient } from "@stream-io/video-react-sdk";
+import type { RtcCall } from "@/lib/rtc/rtc-call";
+import { useStreamVideoClient } from "@/lib/rtc";
 import { useAuth } from "@clerk/nextjs";
 import {
   isMarketLiveCall,
@@ -14,14 +14,14 @@ import type { MarketplaceProduct } from "@/types/marketplace";
 const POLL_MS = 25_000;
 const MIN_FETCH_MS = 12_000;
 
-function readCustom(call: Call): Record<string, unknown> | undefined {
+function readCustom(call: RtcCall): Record<string, unknown> | undefined {
   const fromState = call.state?.custom as Record<string, unknown> | undefined;
   if (fromState && Object.keys(fromState).length > 0) return fromState;
   const raw = call.state as { settings?: { custom?: Record<string, unknown> } };
   return raw?.settings?.custom;
 }
 
-function hostIdFromCall(call: Call): string | undefined {
+function hostIdFromCall(call: RtcCall): string | undefined {
   const custom = readCustom(call);
   const parsed = parseMarketCallId(call.id);
   return (
@@ -33,7 +33,7 @@ function hostIdFromCall(call: Call): string | undefined {
 }
 
 function registerCall(
-  call: Call,
+  call: RtcCall,
   liveHostIds: Set<string>,
   callIdByHostId: Map<string, string>,
   liveProductIds: Set<string>,
@@ -74,7 +74,7 @@ function registerCall(
   }
 }
 
-async function buildLiveMaps(calls: Call[]) {
+async function buildLiveMaps(calls: RtcCall[]) {
   const liveHostIds = new Set<string>();
   const callIdByHostId = new Map<string, string>();
   const liveProductIds = new Set<string>();
@@ -85,26 +85,19 @@ async function buildLiveMaps(calls: Call[]) {
 
   const candidates = (calls ?? []).filter((c) => isStreamCallActive(c));
 
-  await Promise.all(
-    candidates.map(async (call) => {
-      try {
-        await call.get();
-      } catch {
-        /* cached state */
-      }
-      if (!isStreamCallActive(call)) return;
-      activeLiveCallIds.add(call.id);
-      registerCall(
-        call,
-        liveHostIds,
-        callIdByHostId,
-        liveProductIds,
-        liveSellerIds,
-        callIdByProductId,
-        callIdBySellerId,
-      );
-    }),
-  );
+  for (const call of candidates) {
+    if (!isStreamCallActive(call)) continue;
+    activeLiveCallIds.add(call.id);
+    registerCall(
+      call,
+      liveHostIds,
+      callIdByHostId,
+      liveProductIds,
+      liveSellerIds,
+      callIdByProductId,
+      callIdBySellerId,
+    );
+  }
 
   return {
     liveHostIds,

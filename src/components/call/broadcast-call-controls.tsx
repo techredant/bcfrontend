@@ -6,7 +6,7 @@ import {
   CallingState,
   useCall,
   useCallStateHooks,
-} from "@stream-io/video-react-sdk";
+} from "@/lib/rtc";
 import { joinCallWithMedia } from "@/lib/call-media";
 import { cn } from "@/lib/utils";
 

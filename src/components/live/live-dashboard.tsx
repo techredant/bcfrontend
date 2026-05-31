@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { Radio, Plus } from "lucide-react";
-import type { Call } from "@stream-io/video-react-sdk";
-import { useStreamVideoClient } from "@stream-io/video-react-sdk";
+import type { RtcCall } from "@/lib/rtc/rtc-call";
+import { useStreamVideoClient } from "@/lib/rtc";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { isCommunityLiveCall } from "@/lib/market-live";
@@ -14,11 +14,12 @@ import {
   getStreamCallDisplayStatus,
   sortCallsForDisplay,
 } from "@/lib/stream-call-status";
+import { joinLivestreamAsHost } from "@/lib/call-media";
 
 export function LiveDashboard() {
   const client = useStreamVideoClient();
   const { userId } = useAuth();
-  const [calls, setCalls] = useState<Call[]>([]);
+  const [calls, setCalls] = useState<RtcCall[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -61,8 +62,10 @@ export function LiveDashboard() {
   const startLive = async () => {
     if (!client || !userId) return;
     const call = client.call("livestream", `live-${userId}-${Date.now()}`);
-    await call.getOrCreate();
-    await call.join({ create: true });
+    await call.getOrCreate({
+      data: { custom: { title: "Live", hostUserId: userId } },
+    });
+    await joinLivestreamAsHost(call, { variant: "community" });
     window.location.href = `/live/${call.id}?host=true`;
   };
 

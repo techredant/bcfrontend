@@ -1,4 +1,4 @@
-import type { Call } from "@stream-io/video-react-sdk";
+import type { RtcCall } from "@/lib/rtc/rtc-call";
 import type { MarketplaceProduct } from "@/types/marketplace";
 
 export const STREAM_KIND_MARKET = "market" as const;
@@ -37,14 +37,14 @@ export function parseMarketCallId(callId: string): {
   return { hostId: middle };
 }
 
-export function isMarketLiveCall(call: Call): boolean {
+export function isMarketLiveCall(call: RtcCall): boolean {
   const custom = call.state?.custom as Record<string, unknown> | undefined;
   if (custom?.streamKind === STREAM_KIND_MARKET) return true;
   if (custom?.marketLive === true) return true;
   return call.id.startsWith("market_");
 }
 
-export function isCommunityLiveCall(call: Call): boolean {
+export function isCommunityLiveCall(call: RtcCall): boolean {
   return !isMarketLiveCall(call);
 }
 

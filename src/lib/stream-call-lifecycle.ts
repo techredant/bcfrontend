@@ -1,11 +1,7 @@
-import type { Call } from "@stream-io/video-react-sdk";
+import type { RtcCall } from "@/lib/rtc/rtc-call";
 
-/**
- * Apply Stream-recommended defaults when a Call instance is created.
- * @see https://getstream.io/video/docs/react-native/ui-cookbook/network-disruption/
- */
-export function configureCallDefaults(call: Call): void {
-  call.setDisconnectionTimeout(0);
+export function configureCallDefaults(_call: RtcCall): void {
+  /* Agora: no Stream disconnection timeout */
 }
 
 const joinLocks = new Map<string, Promise<void>>();

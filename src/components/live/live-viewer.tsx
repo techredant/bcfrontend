@@ -5,16 +5,16 @@ import Link from "next/link";
 import { useUser } from "@clerk/nextjs";
 import {
   CallingState,
-  LivestreamLayout,
-  StreamCall,
+  RtcSessionProvider,
   useCall,
   useCallStateHooks,
   useStreamVideoClient,
-} from "@stream-io/video-react-sdk";
+} from "@/lib/rtc";
 import { ArrowLeft, Loader2, Radio } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BroadcastActiveCallControls } from "@/components/call/broadcast-call-controls";
 import { StreamConnectionOverlay } from "@/components/call/stream-connection-overlay";
+import { RtcRemoteAudio, RtcVideoView } from "@/components/call/rtc-video-view";
 import { MarketLiveProductRail } from "@/components/market/market-live-product-rail";
 import {
   productFromLiveCustom,
@@ -23,6 +23,7 @@ import {
 } from "@/lib/market-live";
 import { notifyLiveStarted } from "@/lib/notify-live-started";
 import { configureCallDefaults } from "@/lib/stream-call-lifecycle";
+import { joinLivestreamAsHost } from "@/lib/call-media";
 
 type Variant = "community" | "market";
 
@@ -35,17 +36,42 @@ function LivestreamAutoJoin({ isHost }: { isHost: boolean }) {
   useEffect(() => {
     if (isHost || !call || !isLive) return;
     if (callingState !== CallingState.IDLE) return;
-    void call.join({ create: false, maxJoinRetries: 3 }).catch((err) => {
+    void call.join({ create: false, role: "audience", video: false }).catch((err) => {
       console.warn("[Live] auto-join failed:", err);
     });
   }, [call, isHost, isLive, callingState]);
 
-  useEffect(() => {
-    if (isHost || !call || callingState !== CallingState.JOINED) return;
-    call.setIncomingVideoEnabled(true);
-  }, [call, isHost, callingState]);
-
   return null;
+}
+
+function LiveVideoStage({ isHost }: { isHost: boolean }) {
+  const call = useCall();
+  const { useRemoteParticipants } = useCallStateHooks();
+  const remoteParticipants = useRemoteParticipants();
+  const hostParticipant = isHost
+    ? call?.state.localParticipant
+    : remoteParticipants[0];
+
+  const uid = hostParticipant?.uid;
+  const remoteEntry = uid != null ? call?.remoteUsers.get(uid) : undefined;
+  const videoTrack = isHost
+    ? call?.localVideoTrack
+    : remoteEntry?.video ?? null;
+  const audioTracks =
+    !isHost && remoteEntry?.audio ? [{ audio: remoteEntry.audio }] : [];
+
+  return (
+    <div className="relative h-full min-h-0 w-full bg-black">
+      <RtcRemoteAudio tracks={audioTracks} />
+      {videoTrack ? (
+        <RtcVideoView track={videoTrack} mirror={isHost} className="h-full w-full" />
+      ) : (
+        <div className="flex h-full items-center justify-center text-white/60">
+          Waiting for video…
+        </div>
+      )}
+    </div>
+  );
 }
 
 function LiveCallUI({
@@ -124,7 +150,7 @@ function LiveCallUI({
     <div className="flex min-h-0 flex-1 flex-col bg-black">
       <div className="relative flex min-h-0 flex-1 flex-col">
         <StreamConnectionOverlay />
-        <LivestreamLayout />
+        <LiveVideoStage isHost={isHost} />
         {isMarket && hostUserId ? (
           <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 px-4 pb-2">
             <div className="pointer-events-auto">
@@ -201,18 +227,11 @@ export function LiveViewer({
                       : {}),
                   }
                 : undefined,
-              settings_override: {
-                backstage: {
-                  enabled: true,
-                  join_ahead_time_seconds: 0,
-                },
-              },
             },
           });
-          await streamCall.camera.enable();
-          await streamCall.microphone.enable();
-          await streamCall.join({ create: true, maxJoinRetries: 3 });
-          await streamCall.goLive();
+          await joinLivestreamAsHost(streamCall, {
+            variant: isMarket ? "market" : "community",
+          });
           if (user?.id && !notifySentRef.current) {
             notifySentRef.current = true;
             void notifyLiveStarted({
@@ -222,8 +241,7 @@ export function LiveViewer({
             });
           }
         } else {
-          await streamCall.join({ create: false, maxJoinRetries: 3 });
-          streamCall.setIncomingVideoEnabled(true);
+          await streamCall.join({ create: false, role: "audience", video: false });
         }
 
         if (!cancelled) setCall(streamCall);
@@ -280,7 +298,7 @@ export function LiveViewer({
         </h1>
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
-        <StreamCall call={call}>
+        <RtcSessionProvider call={call}>
           <LivestreamAutoJoin isHost={isHost} />
           <LiveCallUI
             variant={variant}
@@ -288,7 +306,7 @@ export function LiveViewer({
             isHost={isHost}
             onLeave={() => window.location.assign(backHref)}
           />
-        </StreamCall>
+        </RtcSessionProvider>
       </div>
     </div>
   );

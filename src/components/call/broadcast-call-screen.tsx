@@ -7,11 +7,11 @@ import { useAuth } from "@clerk/nextjs";
 import { useChatContext } from "stream-chat-react";
 import {
   CallingState,
-  StreamCall,
+  RtcSessionProvider,
   useCall,
   useCallStateHooks,
   useStreamVideoClient,
-} from "@stream-io/video-react-sdk";
+} from "@/lib/rtc";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -106,14 +106,14 @@ export function BroadcastCallScreen({
 
   return (
     <CallShell immersive>
-      <StreamCall call={call}>
+      <RtcSessionProvider call={call}>
         <CallUI
           isCaller={isCaller}
           urlCallMode={callMode}
           remotePeer={remotePeer}
           channelId={channelId}
         />
-      </StreamCall>
+      </RtcSessionProvider>
     </CallShell>
   );
 }
@@ -201,9 +201,9 @@ function CallUI({
   const isRinging = isCaller
     ? !isJoined &&
       (waitingForCallee ||
-        [CallingState.RINGING, CallingState.JOINING, CallingState.IDLE].includes(
-          callingState,
-        ) ||
+        (callingState === CallingState.RINGING ||
+          callingState === CallingState.JOINING ||
+          callingState === CallingState.IDLE) ||
         Boolean(
           call?.ringing &&
             callingState !== CallingState.LEFT,
@@ -212,7 +212,7 @@ function CallUI({
       callingState !== CallingState.LEFT &&
       !isCalleeConnecting;
 
-  const sessionStatus = mapCallingStateToStatus(callingState, {
+  const sessionStatus = mapCallingStateToStatus(callingState as CallingState, {
     ringing: Boolean(call?.ringing),
     isCaller,
   });

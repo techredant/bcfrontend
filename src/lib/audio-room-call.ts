@@ -1,5 +1,3 @@
-import type { GetOrCreateCallRequest } from "@stream-io/video-react-sdk";
-
 export const AUDIO_ROOM_SCREENSHARE_SETTINGS = {
   screensharing: {
     enabled: true,
@@ -7,7 +5,10 @@ export const AUDIO_ROOM_SCREENSHARE_SETTINGS = {
   },
 } as const;
 
-type AudioRoomCreateData = NonNullable<GetOrCreateCallRequest["data"]>;
+type AudioRoomCreateData = {
+  custom?: Record<string, unknown>;
+  settings_override?: Record<string, unknown>;
+};
 
 export function withAudioRoomScreenShareSettings(
   data?: AudioRoomCreateData,
@@ -21,8 +22,6 @@ export function withAudioRoomScreenShareSettings(
   };
 }
 
-export function buildAudioRoomGetOrCreateRequest(
-  data?: AudioRoomCreateData,
-): GetOrCreateCallRequest {
+export function buildAudioRoomGetOrCreateRequest(data?: AudioRoomCreateData) {
   return { data: withAudioRoomScreenShareSettings(data) };
 }

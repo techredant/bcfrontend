@@ -13,8 +13,8 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
-import type { Call } from "@stream-io/video-react-sdk";
-import { useStreamVideoClient } from "@stream-io/video-react-sdk";
+import type { RtcCall } from "@/lib/rtc/rtc-call";
+import { useStreamVideoClient } from "@/lib/rtc";
 import { useStreamStatus } from "@/components/providers/stream-providers";
 import { isStreamCallOnAir } from "@/lib/stream-call-status";
 import { useUserStore } from "@/stores/userStore";
@@ -123,7 +123,7 @@ const categoryStyles: Record<AgendaItem["category"], { chip: string }> = {
   },
 };
 
-function callTitle(call: Call): string {
+function callTitle(call: RtcCall): string {
   const custom = call.state.custom as { title?: string } | undefined;
   return custom?.title?.trim() || "Untitled broadcast";
 }
@@ -175,13 +175,13 @@ export function RightPanel() {
   const searchQuery = useUiStore((s) => s.searchQuery);
   const setSearchQuery = useUiStore((s) => s.setSearchQuery);
   const client = useStreamVideoClient();
-  const { videoReady } = useStreamStatus();
+  const { rtcReady } = useStreamStatus();
 
-  const [liveCalls, setLiveCalls] = useState<Call[]>([]);
-  const [spaceCalls, setSpaceCalls] = useState<Call[]>([]);
+  const [liveCalls, setLiveCalls] = useState<RtcCall[]>([]);
+  const [spaceCalls, setSpaceCalls] = useState<RtcCall[]>([]);
 
   useEffect(() => {
-    if (!client || !videoReady) return;
+    if (!client || !rtcReady) return;
     let cancelled = false;
 
     const load = async () => {
@@ -231,7 +231,7 @@ export function RightPanel() {
       clearTimeout(t);
       clearInterval(interval);
     };
-  }, [client, videoReady]);
+  }, [client, rtcReady]);
 
   const levelLabel = useMemo(() => {
     if (!currentLevel) return null;

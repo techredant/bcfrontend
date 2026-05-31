@@ -1,0 +1,481 @@
+import AgoraRTC, {
+  type IAgoraRTCClient,
+  type ICameraVideoTrack,
+  type IMicrophoneAudioTrack,
+  type IRemoteAudioTrack,
+  type IRemoteVideoTrack,
+  type UID,
+} from "agora-rtc-sdk-ng";
+import {
+  acceptCall,
+  declineCall,
+  emitLiveEvent,
+  endCallApi,
+  endLiveSession,
+  fetchActiveLives,
+  fetchAgoraToken,
+  inviteCall,
+  joinLiveViewer,
+  startLiveSession,
+} from "./agora-api";
+import {
+  RtcConnectionState,
+  type RtcCallState,
+  type RtcChannelKind,
+  type RtcParticipant,
+} from "./types";
+
+type EventHandler = (payload?: unknown) => void;
+
+let sharedClient: IAgoraRTCClient | null = null;
+
+export function getSharedRtcClient() {
+  return sharedClient;
+}
+
+export async function getOrCreateRtcClient(appId: string) {
+  if (sharedClient) return sharedClient;
+  sharedClient = AgoraRTC.createClient({
+    mode: "rtc",
+    codec: "vp8",
+  });
+  void appId;
+  return sharedClient;
+}
+
+export function releaseSharedRtcClient() {
+  sharedClient = null;
+}
+
+export class RtcCall {
+  readonly id: string;
+  readonly kind: RtcChannelKind;
+  currentUserId: string;
+  ringing = false;
+  isCreatedByMe = false;
+
+  state: RtcCallState = {
+    callingState: RtcConnectionState.IDLE,
+    custom: {},
+    remoteParticipants: [],
+    localParticipant: null,
+    backstage: true,
+    endedAt: null,
+    createdBy: null,
+    settings: { video: { enabled: true } },
+  };
+
+  localAudioTrack: IMicrophoneAudioTrack | null = null;
+  localVideoTrack: ICameraVideoTrack | null = null;
+  remoteUsers = new Map<UID, { audio?: IRemoteAudioTrack; video?: IRemoteVideoTrack }>();
+
+  private listeners = new Map<string, Set<EventHandler>>();
+  private client: IAgoraRTCClient | null = null;
+  private micEnabled = true;
+  private cameraEnabled = true;
+
+  camera = {
+    state: { status: "disabled" as "enabled" | "disabled" },
+    enable: async () => {
+      this.cameraEnabled = true;
+      this.camera.state.status = "enabled";
+      if (!this.localVideoTrack) {
+        this.localVideoTrack = await AgoraRTC.createCameraVideoTrack({
+          encoderConfig: { width: 1280, height: 720, frameRate: 30 },
+        });
+      }
+      await this.localVideoTrack.setEnabled(true);
+      if (this.client && this.state.callingState === RtcConnectionState.JOINED) {
+        await this.client.publish([this.localVideoTrack]);
+      }
+      this.emitState();
+    },
+    disable: async () => {
+      this.cameraEnabled = false;
+      this.camera.state.status = "disabled";
+      if (this.localVideoTrack) {
+        await this.localVideoTrack.setEnabled(false);
+        if (this.client) await this.client.unpublish([this.localVideoTrack]).catch(() => {});
+      }
+      this.emitState();
+    },
+  };
+
+  microphone = {
+    state: { status: "disabled" as "enabled" | "disabled" },
+    enable: async () => {
+      this.micEnabled = true;
+      this.microphone.state.status = "enabled";
+      if (this.localAudioTrack) await this.localAudioTrack.setEnabled(true);
+      this.emitState();
+    },
+    disable: async () => {
+      this.micEnabled = false;
+      this.microphone.state.status = "disabled";
+      if (this.localAudioTrack) await this.localAudioTrack.setEnabled(false);
+      this.emitState();
+    },
+  };
+
+  constructor(id: string, kind: RtcChannelKind, userId: string) {
+    this.id = id;
+    this.kind = kind;
+    this.currentUserId = userId;
+  }
+
+  on(event: string, handler: EventHandler) {
+    if (!this.listeners.has(event)) this.listeners.set(event, new Set());
+    this.listeners.get(event)!.add(handler);
+    return () => this.listeners.get(event)?.delete(handler);
+  }
+
+  private emit(event: string, payload?: unknown) {
+    this.listeners.get(event)?.forEach((fn) => fn(payload));
+  }
+
+  private setCallingState(next: RtcConnectionState) {
+    this.state.callingState = next;
+    this.emitState();
+  }
+
+  private emitState() {
+    this.emit("stateChanged");
+  }
+
+  async get(opts?: { ring?: boolean; video?: boolean }) {
+    if (opts?.ring !== undefined) this.ringing = Boolean(opts.ring);
+    if (opts?.video === false) {
+      this.state.settings = { video: { enabled: false } };
+    }
+    this.setCallingState(RtcConnectionState.RINGING);
+    return this;
+  }
+
+  async getOrCreate(opts?: {
+    data?: { custom?: Record<string, unknown>; channel_cid?: string };
+    ring?: boolean;
+    video?: boolean;
+  }) {
+    if (opts?.data?.custom) this.state.custom = opts.data.custom;
+    if (opts?.data?.channel_cid) this.state.custom.channel_cid = opts.data.channel_cid;
+    this.isCreatedByMe = true;
+    this.ringing = Boolean(opts?.ring);
+    this.state.createdBy = { id: this.currentUserId };
+    this.state.settings = { video: { enabled: opts?.video !== false } };
+    this.setCallingState(RtcConnectionState.RINGING);
+
+    if (opts?.ring) {
+      const members = (opts.data as { members?: Array<{ user_id: string }> })?.members;
+      const memberIds = members?.map((m) => m.user_id) || [];
+      await inviteCall({
+        channelName: this.id,
+        callerId: this.currentUserId,
+        memberIds: memberIds.length ? memberIds : [this.currentUserId],
+        callMode: opts?.video === false ? "audio" : "video",
+        channelCid: opts?.data?.channel_cid,
+      });
+    }
+    return this;
+  }
+
+  async join(opts?: { create?: boolean; video?: boolean; role?: string }) {
+    const isVideo = opts?.video !== false;
+    const isLive = this.kind === "live";
+    const isAudience = opts?.role === "audience" || opts?.role === "viewer";
+
+    this.client = await getOrCreateRtcClient("");
+    this.setCallingState(RtcConnectionState.JOINING);
+
+    if (isLive) {
+      this.client.setClientRole(isAudience ? "audience" : "host");
+    }
+
+    const tokenRes = await fetchAgoraToken({
+      channelName: this.id,
+      userId: this.currentUserId,
+      role: isAudience ? "subscriber" : "publisher",
+      context: isLive ? (isAudience ? "liveViewer" : "liveHost") : "call",
+    });
+
+    this.client.on("user-published", async (user, mediaType) => {
+      await this.client!.subscribe(user, mediaType);
+      const entry = this.remoteUsers.get(user.uid) || {};
+      if (mediaType === "video") entry.video = user.videoTrack || undefined;
+      if (mediaType === "audio") entry.audio = user.audioTrack || undefined;
+      this.remoteUsers.set(user.uid, entry);
+      this.syncRemoteParticipants();
+      this.emit("call.accepted", { user: { id: String(user.uid) } });
+    });
+
+    this.client.on("user-unpublished", (user) => {
+      this.remoteUsers.delete(user.uid);
+      this.syncRemoteParticipants();
+    });
+
+    this.client.on("connection-state-change", (curState) => {
+      if (curState === "RECONNECTING") this.setCallingState(RtcConnectionState.RECONNECTING);
+      if (curState === "CONNECTED") this.setCallingState(RtcConnectionState.JOINED);
+    });
+
+    await this.client.join(tokenRes.appId, this.id, tokenRes.token, tokenRes.uid);
+
+    if (isLive && isAudience) {
+      await joinLiveViewer(this.id, this.currentUserId).catch(() => {});
+    }
+
+    if (!isAudience) {
+      this.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+      const tracks: Array<IMicrophoneAudioTrack | ICameraVideoTrack> = [
+        this.localAudioTrack,
+      ];
+      if (isVideo) {
+        this.localVideoTrack = await AgoraRTC.createCameraVideoTrack();
+        tracks.push(this.localVideoTrack);
+        this.camera.state.status = "enabled";
+        this.cameraEnabled = true;
+      } else {
+        this.camera.state.status = "disabled";
+      }
+      this.microphone.state.status = "enabled";
+      await this.client.publish(tracks);
+    }
+
+    this.setCallingState(RtcConnectionState.JOINED);
+    this.state.backstage = false;
+    this.state.localParticipant = {
+      userId: this.currentUserId,
+      uid: tokenRes.uid,
+      hasAudio: true,
+      hasVideo: isVideo && !isAudience,
+    };
+    return this;
+  }
+
+  private syncRemoteParticipants() {
+    this.state.remoteParticipants = Array.from(this.remoteUsers.entries()).map(
+      ([uid, tracks]) =>
+        ({
+          userId: String(uid),
+          uid,
+          hasAudio: Boolean(tracks.audio),
+          hasVideo: Boolean(tracks.video),
+        }) satisfies RtcParticipant,
+    );
+    this.emitState();
+  }
+
+  async goLive(opts?: {
+    variant?: "community" | "market" | "audio";
+    roomTitle?: string;
+    level?: string;
+    custom?: Record<string, unknown>;
+  }) {
+    if (this.kind === "live" || this.kind === "audio_room") {
+      const custom = { ...this.state.custom, ...opts?.custom };
+      await startLiveSession({
+        callId: this.id,
+        hostClerkId: this.currentUserId,
+        variant:
+          opts?.variant ??
+          (this.kind === "audio_room"
+            ? "audio"
+            : custom.streamKind === "market"
+              ? "market"
+              : "community"),
+        roomTitle:
+          opts?.roomTitle ??
+          (typeof custom.title === "string" ? custom.title : undefined),
+        level: opts?.level ?? (typeof custom.level === "string" ? custom.level : undefined),
+        custom,
+      }).catch(() => {});
+      this.state.custom = custom;
+    }
+    this.state.backstage = false;
+    this.emitState();
+  }
+
+  async endCall() {
+    if (this.kind === "live" || this.kind === "audio_room") {
+      await endLiveSession(this.id, this.currentUserId).catch(() => {});
+    }
+    await this.leave();
+  }
+
+  async delete() {}
+
+  async leave(opts?: { reject?: boolean; reason?: string }) {
+    this.setCallingState(RtcConnectionState.LEFT);
+    this.state.endedAt = Date.now();
+
+    if (opts?.reject && this.currentUserId) {
+      const reason = opts.reason === "cancel" ? "cancel" : "decline";
+      await declineCall(this.id, this.currentUserId, reason).catch(() => {});
+    } else {
+      await endCallApi(this.id, this.currentUserId).catch(() => {});
+    }
+
+    this.localAudioTrack?.close();
+    this.localVideoTrack?.close();
+    this.localAudioTrack = null;
+    this.localVideoTrack = null;
+    await this.client?.leave().catch(() => {});
+    this.emitState();
+    return this;
+  }
+
+  async sendCustomEvent(event: { type: string; [key: string]: unknown }) {
+    const typeMap: Record<string, string> = {
+      live_chat: "live:chat",
+      live_reaction: "live:reaction",
+      live_join_ping: "live:join_ping",
+      speak_request: "live:speak_request",
+    };
+    await emitLiveEvent(this.id, typeMap[event.type] || event.type, event);
+  }
+
+  setPreferredIncomingVideoResolution() {}
+  setIncomingVideoEnabled() {}
+  async muteUser() {}
+  async grantPermissions() {}
+  async revokePermissions() {}
+  async removeFromLive() {}
+}
+
+function mapQueryType(type?: string): RtcChannelKind | "live" | "audio_room" | undefined {
+  if (type === "livestream") return "live";
+  if (type === "audio_room") return "audio_room";
+  if (type === "default") return "call";
+  return undefined;
+}
+
+function hydrateCallFromSession(
+  call: RtcCall,
+  session: Record<string, unknown>,
+) {
+  const custom = {
+    ...(typeof session.custom === "object" && session.custom
+      ? (session.custom as Record<string, unknown>)
+      : {}),
+    title:
+      typeof session.roomTitle === "string"
+        ? session.roomTitle
+        : typeof session.title === "string"
+          ? session.title
+          : undefined,
+    level: typeof session.level === "string" ? session.level : undefined,
+    hostUserId:
+      typeof session.hostClerkId === "string" ? session.hostClerkId : undefined,
+    streamKind:
+      typeof session.variant === "string" ? session.variant : undefined,
+  };
+  call.state.custom = custom;
+  call.state.backstage = false;
+  call.state.callingState = RtcConnectionState.JOINED;
+  call.state.createdBy = {
+    id: typeof session.hostClerkId === "string" ? session.hostClerkId : undefined,
+    name: typeof session.hostName === "string" ? session.hostName : undefined,
+  };
+  call.state.remoteParticipants = [];
+  const viewers = Number(session.viewerCount);
+  if (Number.isFinite(viewers) && viewers > 0) {
+    call.state.remoteParticipants = Array.from({ length: viewers }, (_, i) => ({
+      userId: `viewer-${i}`,
+      uid: i + 1,
+    }));
+  }
+  const startedAt = session.startedAt
+    ? new Date(String(session.startedAt)).getTime()
+    : Date.now();
+  call.state.endedAt = null;
+  call.state.participants = call.state.remoteParticipants;
+  (call.state as { createdAt?: number; updatedAt?: number }).createdAt = startedAt;
+  (call.state as { updatedAt?: number }).updatedAt = startedAt;
+}
+
+export class AgoraRtcClient {
+  userId: string;
+  state = { calls: [] as RtcCall[] };
+
+  constructor(userId: string) {
+    this.userId = userId;
+  }
+
+  call(
+    kind: RtcChannelKind | "default" | "livestream" | "audio_room",
+    id: string,
+    _opts?: { reuseInstance?: boolean },
+  ) {
+    const mapped: RtcChannelKind =
+      kind === "default"
+        ? "call"
+        : kind === "livestream"
+          ? "live"
+          : kind === "audio_room"
+            ? "audio_room"
+            : kind;
+    const existing = this.state.calls.find((c) => c.id === id);
+    if (existing) return existing;
+    const call = new RtcCall(id, mapped, this.userId);
+    this.state.calls.push(call);
+    return call;
+  }
+
+  async queryCalls(opts?: {
+    filter_conditions?: { type?: string };
+    sort?: unknown[];
+    limit?: number;
+  }) {
+    const type = opts?.filter_conditions?.type;
+    const mapped = mapQueryType(type);
+    let variant: string | undefined;
+    if (mapped === "live") variant = undefined;
+    else if (mapped === "audio_room") variant = "audio";
+
+    const sessions = await fetchActiveLives(variant);
+    const limit = opts?.limit ?? 50;
+    const calls = sessions.slice(0, limit).map((session) => {
+      const callId = String(session.callId);
+      const kind =
+        mapped === "audio_room"
+          ? "audio_room"
+          : mapped === "live"
+            ? "livestream"
+            : session.variant === "audio"
+              ? "audio_room"
+              : "livestream";
+      const call = this.call(kind as "livestream" | "audio_room", callId, {
+        reuseInstance: true,
+      });
+      hydrateCallFromSession(call, session);
+      return call;
+    });
+    return { calls };
+  }
+
+  on() {
+    return () => {};
+  }
+
+  async disconnectUser() {
+    releaseSharedRtcClient();
+    this.state.calls = [];
+  }
+}
+
+let activeCall: RtcCall | null = null;
+export function setActiveRtcCall(call: RtcCall | null) {
+  activeCall = call;
+}
+export function getActiveRtcCall() {
+  return activeCall;
+}
+export function isUserBusyInRtcCall(exclude?: string) {
+  if (!activeCall) return false;
+  if (exclude && activeCall.id === exclude) return false;
+  const st = activeCall.state.callingState;
+  return st === RtcConnectionState.JOINED || st === RtcConnectionState.JOINING || st === RtcConnectionState.RINGING;
+}
+
+export async function acceptCallSession(channelName: string, userId: string) {
+  await acceptCall(channelName, userId);
+}

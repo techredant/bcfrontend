@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "stream-chat-react/dist/css/index.css";
-@import "@stream-io/video-react-sdk/dist/css/styles.css";
 
 :root {
   --background: #ffffff;
