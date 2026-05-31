@@ -33,7 +33,8 @@ export function useLiveModeration({ isHost, hostUserId, myUserId }: Options) {
   );
 
   const muteParticipant = useCallback(
-    async (userId: string, _displayName: string) => {
+    async (userId: string, displayName: string) => {
+      void displayName;
       if (!call || !canModerate || userId === hostUserId) return;
       await withMuting(userId, async () => {
         await call.muteUser(userId, "audio");
@@ -63,7 +64,8 @@ export function useLiveModeration({ isHost, hostUserId, myUserId }: Options) {
   );
 
   const removeFromLive = useCallback(
-    async (userId: string, _displayName: string) => {
+    async (userId: string, displayName: string) => {
+      void displayName;
       if (!call || !canModerate || userId === hostUserId) return;
       await withMuting(userId, async () => {
         await call.muteUser(userId, "audio");

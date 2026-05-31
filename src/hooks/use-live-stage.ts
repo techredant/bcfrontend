@@ -488,7 +488,6 @@ export function useLiveStage({
     const unsubCustom = call.on("custom", onCustom);
 
     let pollCursor = Date.now() - 15_000;
-    let pollTimer: ReturnType<typeof setInterval> | undefined;
 
     const pollLiveEvents = async () => {
       try {
@@ -525,13 +524,13 @@ export function useLiveStage({
     };
 
     void pollLiveEvents();
-    pollTimer = setInterval(pollLiveEvents, HOSTED_LIVE_POLL_MS);
+    const pollTimer = setInterval(pollLiveEvents, HOSTED_LIVE_POLL_MS);
 
     return () => {
       unsubCustom();
-      if (pollTimer) clearInterval(pollTimer);
+      clearInterval(pollTimer);
     };
-  }, [call?.id, joined, isHost, myUserId, ingestLiveEvent]);
+  }, [call, call?.id, joined, isHost, myUserId, ingestLiveEvent]);
 
   const acceptGuestInvite = useCallback(async () => {
     if (!call || !pendingGuestInvite || !myUserId) return;
@@ -590,7 +589,8 @@ export function useLiveStage({
   );
 
   const denySpeakRequest = useCallback(
-    async (userId: string, _userName: string) => {
+    async (userId: string, userName: string) => {
+      void userName;
       if (!call || !canModerate) return;
       try {
         await denyLiveGuest({
@@ -607,7 +607,8 @@ export function useLiveStage({
   );
 
   const removeGuestFromStage = useCallback(
-    async (userId: string, _userName: string) => {
+    async (userId: string, userName: string) => {
+      void userName;
       if (!call || !canModerate || userId === hostUserId) return;
       markGuestOffStage(userId);
       setHostMutedGuestIds((prev) => {

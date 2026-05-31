@@ -1,6 +1,7 @@
 import type { RtcCall } from "@/lib/rtc/rtc-call";
 
-export function configureCallDefaults(_call: RtcCall): void {
+export function configureCallDefaults(call: RtcCall): void {
+  void call;
   /* Agora: no Stream disconnection timeout */
 }
 

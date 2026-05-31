@@ -414,7 +414,8 @@ export class RtcCall {
     return this;
   }
 
-  async muteUser(userId: string, _type: "audio" | "video" = "audio") {
+  async muteUser(userId: string, type: "audio" | "video" = "audio") {
+    if (type === "video") return false;
     const participant = this.findParticipantByUserId(userId);
     if (!participant) return false;
     const entry = this.remoteUsers.get(participant.uid);
@@ -426,7 +427,8 @@ export class RtcCall {
     return true;
   }
 
-  async unmuteUser(userId: string, _type: "audio" | "video" = "audio") {
+  async unmuteUser(userId: string, type: "audio" | "video" = "audio") {
+    if (type === "video") return false;
     const participant = this.findParticipantByUserId(userId);
     if (!participant) return false;
     const entry = this.remoteUsers.get(participant.uid);
@@ -510,8 +512,15 @@ export class RtcCall {
     return this;
   }
 
-  async grantPermissions(_userId: string, _caps?: string[]) {}
-  async revokePermissions(_userId: string, _caps?: string[]) {}
+  async grantPermissions(userId: string, caps?: string[]) {
+    void userId;
+    void caps;
+  }
+
+  async revokePermissions(userId: string, caps?: string[]) {
+    void userId;
+    void caps;
+  }
   async removeFromLive() {}
 
   setPreferredIncomingVideoResolution() {}
@@ -580,8 +589,9 @@ export class AgoraRtcClient {
   call(
     kind: RtcChannelKind | "default" | "livestream" | "audio_room",
     id: string,
-    _opts?: { reuseInstance?: boolean },
+    opts?: { reuseInstance?: boolean },
   ) {
+    void opts;
     const mapped: RtcChannelKind =
       kind === "default"
         ? "call"
