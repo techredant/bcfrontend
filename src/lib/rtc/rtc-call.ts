@@ -18,6 +18,7 @@ import {
   joinLiveViewer,
   startLiveSession,
 } from "./agora-api";
+import { uidMatchesClerkId } from "@/lib/agora-uid";
 import {
   RtcConnectionState,
   type RtcCallState,
@@ -73,6 +74,41 @@ export class RtcCall {
   private client: IAgoraRTCClient | null = null;
   private micEnabled = true;
   private cameraEnabled = true;
+  private guestPublisher = false;
+  private mutedRemoteUids = new Set<string>();
+  private clerkUidMap = new Map<string, string>();
+
+  registerClerkUid(clerkId: string, uid?: number | string) {
+    if (!clerkId) return;
+    this.clerkUidMap.set(clerkId, String(uid ?? clerkId));
+    if (typeof uid === "number" || typeof uid === "string") {
+      this.clerkUidMap.set(String(uid), clerkId);
+    }
+  }
+
+  private resolveClerkIdForUid(uid: number | string): string {
+    const key = String(uid);
+    const mapped = this.clerkUidMap.get(key);
+    if (mapped && mapped.startsWith("user_")) return mapped;
+    const createdBy = this.state.createdBy?.id;
+    if (createdBy && uidMatchesClerkId(uid, createdBy)) return createdBy;
+    const hostFromCustom = this.state.custom?.hostUserId as string | undefined;
+    if (hostFromCustom && uidMatchesClerkId(uid, hostFromCustom)) return hostFromCustom;
+    const existing = this.state.remoteParticipants.find(
+      (p) => String(p.uid) === key && p.userId.startsWith("user_"),
+    );
+    if (existing) return existing.userId;
+    return mapped || key;
+  }
+
+  private findParticipantByUserId(userId: string) {
+    return this.state.remoteParticipants.find(
+      (p) =>
+        p.userId === userId ||
+        uidMatchesClerkId(p.uid, userId) ||
+        String(p.uid) === userId,
+    );
+  }
 
   camera = {
     state: { status: "disabled" as "enabled" | "disabled" },
@@ -207,6 +243,25 @@ export class RtcCall {
       this.emit("call.accepted", { user: { id: String(user.uid) } });
     });
 
+    this.client.on("volume-indicator", (volumes) => {
+      const next: Array<number | string> = [];
+      for (const item of volumes) {
+        if ((item.level ?? 0) > 8) next.push(item.uid);
+      }
+      const prev = this.state.speakingUids ?? [];
+      if (prev.length === next.length && prev.every((uid, i) => uid === next[i])) {
+        return;
+      }
+      this.state.speakingUids = next;
+      this.emitState();
+    });
+
+    try {
+      this.client.enableAudioVolumeIndicator();
+    } catch {
+      /* ignore */
+    }
+
     this.client.on("user-unpublished", (user) => {
       this.remoteUsers.delete(user.uid);
       this.syncRemoteParticipants();
@@ -248,18 +303,21 @@ export class RtcCall {
       hasAudio: true,
       hasVideo: isVideo && !isAudience,
     };
+    this.registerClerkUid(this.currentUserId, tokenRes.uid);
     return this;
   }
 
   private syncRemoteParticipants() {
     this.state.remoteParticipants = Array.from(this.remoteUsers.entries()).map(
-      ([uid, tracks]) =>
-        ({
-          userId: String(uid),
+      ([uid, tracks]) => {
+        const clerkId = this.resolveClerkIdForUid(uid);
+        return {
+          userId: clerkId,
           uid,
           hasAudio: Boolean(tracks.audio),
           hasVideo: Boolean(tracks.video),
-        }) satisfies RtcParticipant,
+        } satisfies RtcParticipant;
+      },
     );
     this.emitState();
   }
@@ -328,17 +386,136 @@ export class RtcCall {
       live_chat: "live:chat",
       live_reaction: "live:reaction",
       live_join_ping: "live:join_ping",
+      live_leave_ping: "live:leave_ping",
       speak_request: "live:speak_request",
+      speak_invite: "live:guest_invite",
+      speak_denied: "live:speak_denied",
+      live_gift: "live:gift",
+      live_donation: "live:donation",
+      guest_on_stage: "live:guest_on_stage",
+      guest_off_stage: "live:guest_off_stage",
+      guest_muted: "live:guest_muted",
+      guest_unmuted: "live:guest_unmuted",
     };
-    await emitLiveEvent(this.id, typeMap[event.type] || event.type, event);
+    const socketType = typeMap[event.type] || event.type;
+    const enriched = {
+      ...event,
+      senderId: this.currentUserId,
+      senderName:
+        typeof event.senderName === "string" ? event.senderName : undefined,
+    };
+    if (socketType !== "live:guest_invite") {
+      await emitLiveEvent(this.id, socketType, enriched);
+    }
+    this.emit("custom", {
+      custom: enriched,
+      user: { id: this.currentUserId },
+    });
+    return this;
   }
+
+  async muteUser(userId: string, _type: "audio" | "video" = "audio") {
+    const participant = this.findParticipantByUserId(userId);
+    if (!participant) return false;
+    const entry = this.remoteUsers.get(participant.uid);
+    if (entry?.audio) {
+      entry.audio.setVolume(0);
+      this.mutedRemoteUids.add(String(participant.uid));
+    }
+    this.emitState();
+    return true;
+  }
+
+  async unmuteUser(userId: string, _type: "audio" | "video" = "audio") {
+    const participant = this.findParticipantByUserId(userId);
+    if (!participant) return false;
+    const entry = this.remoteUsers.get(participant.uid);
+    if (entry?.audio) {
+      entry.audio.setVolume(100);
+      this.mutedRemoteUids.delete(String(participant.uid));
+    }
+    this.emitState();
+    return true;
+  }
+
+  isUserMuted(userId: string): boolean {
+    const participant = this.findParticipantByUserId(userId);
+    return participant ? this.mutedRemoteUids.has(String(participant.uid)) : false;
+  }
+
+  async muteOthers() {
+    for (const p of this.state.remoteParticipants) {
+      await this.muteUser(p.userId);
+    }
+  }
+
+  async promoteAsLiveGuest(token?: string, uid?: number) {
+    if (!this.client || this.kind !== "live") return this;
+    this.guestPublisher = true;
+
+    if (token) {
+      await this.client.renewToken(token);
+    }
+
+    await this.client.setClientRole("host");
+
+    if (!this.localAudioTrack) {
+      this.localAudioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+    }
+    await this.localAudioTrack.setEnabled(true);
+    await this.client.publish([this.localAudioTrack]);
+
+    this.microphone.state.status = "enabled";
+    this.micEnabled = true;
+    this.camera.state.status = "disabled";
+    this.cameraEnabled = false;
+
+    if (this.state.localParticipant) {
+      this.state.localParticipant.hasAudio = true;
+      this.state.localParticipant.hasVideo = false;
+      if (typeof uid === "number") this.state.localParticipant.uid = uid;
+    } else {
+      this.state.localParticipant = {
+        userId: this.currentUserId,
+        uid: uid ?? 0,
+        hasAudio: true,
+        hasVideo: false,
+      };
+    }
+    if (typeof uid === "number") {
+      this.registerClerkUid(this.currentUserId, uid);
+    }
+    this.emitState();
+    return this;
+  }
+
+  async demoteToLiveViewer() {
+    if (!this.client || this.kind !== "live") return this;
+    this.guestPublisher = false;
+
+    if (this.localAudioTrack) {
+      await this.client.unpublish([this.localAudioTrack]).catch(() => {});
+      await this.localAudioTrack.setEnabled(false);
+    }
+    await this.client.setClientRole("audience");
+
+    this.microphone.state.status = "disabled";
+    this.micEnabled = false;
+
+    if (this.state.localParticipant) {
+      this.state.localParticipant.hasAudio = false;
+      this.state.localParticipant.hasVideo = false;
+    }
+    this.emitState();
+    return this;
+  }
+
+  async grantPermissions(_userId: string, _caps?: string[]) {}
+  async revokePermissions(_userId: string, _caps?: string[]) {}
+  async removeFromLive() {}
 
   setPreferredIncomingVideoResolution() {}
   setIncomingVideoEnabled() {}
-  async muteUser() {}
-  async grantPermissions() {}
-  async revokePermissions() {}
-  async removeFromLive() {}
 }
 
 function mapQueryType(type?: string): RtcChannelKind | "live" | "audio_room" | undefined {

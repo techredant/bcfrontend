@@ -73,6 +73,7 @@ export function useRtcState() {
     remoteParticipants: call?.state.remoteParticipants ?? [],
     localParticipant: call?.state.localParticipant,
     backstage: call?.state.backstage ?? true,
+    speakingUids: call?.state.speakingUids ?? [],
   };
 }
 

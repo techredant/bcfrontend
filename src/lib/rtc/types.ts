@@ -29,6 +29,7 @@ export type RtcCallState = {
   createdBy: { id?: string; name?: string } | null;
   settings?: { video?: { enabled?: boolean } };
   participants?: RtcParticipant[];
+  speakingUids?: Array<number | string>;
 };
 
 export type CallRingPayload = {

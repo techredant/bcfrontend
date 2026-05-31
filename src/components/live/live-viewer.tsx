@@ -10,12 +10,15 @@ import {
   useCallStateHooks,
   useStreamVideoClient,
 } from "@/lib/rtc";
-import { ArrowLeft, Loader2, Radio } from "lucide-react";
+import { uidMatchesClerkId } from "@/lib/agora-uid";
+import { ArrowLeft, Hand, Loader2, Mic, MicOff, Radio, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BroadcastActiveCallControls } from "@/components/call/broadcast-call-controls";
 import { StreamConnectionOverlay } from "@/components/call/stream-connection-overlay";
 import { RtcRemoteAudio, RtcVideoView } from "@/components/call/rtc-video-view";
+import { LiveGuestStrip } from "@/components/live/live-guest-strip";
 import { MarketLiveProductRail } from "@/components/market/market-live-product-rail";
+import { useLiveStage } from "@/hooks/use-live-stage";
 import {
   productFromLiveCustom,
   STREAM_KIND_MARKET,
@@ -24,6 +27,7 @@ import {
 import { notifyLiveStarted } from "@/lib/notify-live-started";
 import { configureCallDefaults } from "@/lib/stream-call-lifecycle";
 import { joinLivestreamAsHost } from "@/lib/call-media";
+import { cn } from "@/lib/utils";
 
 type Variant = "community" | "market";
 
@@ -44,21 +48,41 @@ function LivestreamAutoJoin({ isHost }: { isHost: boolean }) {
   return null;
 }
 
-function LiveVideoStage({ isHost }: { isHost: boolean }) {
+function LiveVideoStage({
+  isHost,
+  hostUserId,
+}: {
+  isHost: boolean;
+  hostUserId?: string;
+}) {
   const call = useCall();
   const { useRemoteParticipants } = useCallStateHooks();
   const remoteParticipants = useRemoteParticipants();
-  const hostParticipant = isHost
-    ? call?.state.localParticipant
-    : remoteParticipants[0];
+
+  const hostParticipant = useMemo(() => {
+    if (isHost) return call?.state.localParticipant;
+    return (
+      remoteParticipants.find(
+        (p) =>
+          hostUserId &&
+          (p.userId === hostUserId || uidMatchesClerkId(p.uid, hostUserId)),
+      ) ?? remoteParticipants[0]
+    );
+  }, [isHost, call?.state.localParticipant, remoteParticipants, hostUserId]);
 
   const uid = hostParticipant?.uid;
   const remoteEntry = uid != null ? call?.remoteUsers.get(uid) : undefined;
   const videoTrack = isHost
     ? call?.localVideoTrack
     : remoteEntry?.video ?? null;
-  const audioTracks =
-    !isHost && remoteEntry?.audio ? [{ audio: remoteEntry.audio }] : [];
+
+  const audioTracks = useMemo(() => {
+    if (!call) return [];
+    return remoteParticipants
+      .map((p) => call.remoteUsers.get(p.uid)?.audio)
+      .filter(Boolean)
+      .map((audio) => ({ audio: audio! }));
+  }, [call, remoteParticipants]);
 
   return (
     <div className="relative h-full min-h-0 w-full bg-black">
@@ -86,15 +110,19 @@ function LiveCallUI({
   isHost: boolean;
 }) {
   const call = useCall();
+  const { user } = useUser();
   const {
     useCallCallingState,
     useIsCallLive,
     useCallEndedAt,
+    useMicrophoneState,
   } = useCallStateHooks();
   const callingState = useCallCallingState();
   const isLive = useIsCallLive();
   const endedAt = useCallEndedAt();
+  const { microphone, optimisticIsMute } = useMicrophoneState();
   const isMarket = variant === "market";
+  const joined = callingState === CallingState.JOINED;
 
   const custom = call?.state?.custom as Record<string, unknown> | undefined;
   const fromCall = productFromLiveCustom(custom);
@@ -103,6 +131,24 @@ function LiveCallUI({
   const hostUserId =
     (typeof custom?.hostUserId === "string" && custom.hostUserId) ||
     call?.state.createdBy?.id;
+
+  const myUserId = user?.id;
+  const myName =
+    user?.fullName?.trim() ||
+    user?.firstName?.trim() ||
+    user?.username ||
+    "You";
+  const myImage = user?.imageUrl;
+
+  const stage = useLiveStage({
+    call,
+    isHost,
+    hostUserId,
+    myUserId,
+    myName,
+    myImage,
+    joined,
+  });
 
   const hangup = async () => {
     if (call?.isCreatedByMe) {
@@ -150,7 +196,31 @@ function LiveCallUI({
     <div className="flex min-h-0 flex-1 flex-col bg-black">
       <div className="relative flex min-h-0 flex-1 flex-col">
         <StreamConnectionOverlay />
-        <LiveVideoStage isHost={isHost} />
+        <LiveVideoStage isHost={isHost} hostUserId={hostUserId} />
+        <LiveGuestStrip
+          guests={stage.miniParticipants}
+          requests={stage.canModerate ? stage.speakRequests : []}
+          activeSpeakerId={stage.activeSpeakerId}
+          myUserId={myUserId}
+          canModerate={stage.canModerate}
+          mutedUserIds={stage.mutedGuestIds}
+          mutingUserIds={stage.mutingIds}
+          onInvite={(userId, userName) => void stage.inviteToSpeak(userId, userName)}
+          onDecline={(userId, userName) =>
+            void stage.denySpeakRequest(userId, userName)
+          }
+          onToggleMute={(userId, userName, muted) =>
+            void stage.toggleGuestMute(userId, userName, muted)
+          }
+          onMuteAll={stage.canModerate ? stage.muteAllGuests : undefined}
+          onRemoveGuest={(userId, userName) =>
+            void stage.removeGuestFromStage(userId, userName)
+          }
+          selfMicMuted={
+            stage.isGuestOnStage && !isHost ? Boolean(optimisticIsMute) : false
+          }
+          profileImages={stage.stageProfileImages}
+        />
         {isMarket && hostUserId ? (
           <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-10 px-4 pb-2">
             <div className="pointer-events-auto">
@@ -162,11 +232,81 @@ function LiveCallUI({
           </div>
         ) : null}
       </div>
+
+      {!isHost && stage.pendingGuestInvite ? (
+        <div className="border-t border-white/10 bg-[#14141a] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-white">
+              Host invited you to join on stage
+            </p>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void stage.declineGuestInvite()}
+              >
+                Decline
+              </Button>
+              <Button size="sm" onClick={() => void stage.acceptGuestInvite()}>
+                Accept
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       <div className="border-t border-white/10 bg-[#0b0b0f] px-6 py-5">
-        <BroadcastActiveCallControls
-          showCamera={isHost}
-          onHangup={hangup}
-        />
+        {!isHost ? (
+          <div className="flex flex-col gap-4">
+            {!stage.isGuestOnStage ? (
+              <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => void stage.requestToSpeak()}
+                  className="inline-flex items-center gap-2 rounded-full bg-white/15 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/25"
+                >
+                  <Hand className="h-4 w-4" />
+                  Request to speak
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void stage.exitStage()}
+                  className="inline-flex items-center gap-2 rounded-full bg-red-500/90 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-600"
+                >
+                  <XCircle className="h-4 w-4" />
+                  Leave stage
+                </button>
+                <button
+                  type="button"
+                  aria-label={optimisticIsMute ? "Unmute mic" : "Mute mic"}
+                  onClick={() => void microphone.toggle()}
+                  className={cn(
+                    "flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white transition-colors hover:bg-white/25",
+                    optimisticIsMute && "border-red-400/70 bg-red-500/80",
+                  )}
+                >
+                  {optimisticIsMute ? (
+                    <MicOff className="h-5 w-5" />
+                  ) : (
+                    <Mic className="h-5 w-5" />
+                  )}
+                </button>
+              </div>
+            )}
+            <BroadcastActiveCallControls
+              showCamera={false}
+              onHangup={hangup}
+            />
+          </div>
+        ) : (
+          <BroadcastActiveCallControls
+            showCamera={isHost}
+            onHangup={hangup}
+          />
+        )}
       </div>
     </div>
   );

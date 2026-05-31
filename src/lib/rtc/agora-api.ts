@@ -93,12 +93,53 @@ export async function leaveLiveViewer(callId: string) {
   return postJson("/api/agora/live/viewer/leave", { callId });
 }
 
+export async function inviteLiveGuest(body: Record<string, unknown>) {
+  return postJson("/api/agora/live/guest/invite", body);
+}
+
+export async function denyLiveGuest(body: Record<string, unknown>) {
+  return postJson("/api/agora/live/guest/deny", body);
+}
+
 export async function emitLiveEvent(
   callId: string,
   type: string,
   payload: Record<string, unknown> = {},
 ) {
   return postJson("/api/agora/live/event", { callId, type, payload });
+}
+
+export type PolledLiveEvent = Record<string, unknown> & {
+  type?: string;
+  eventId?: string;
+  createdAt?: number;
+};
+
+export async function fetchLiveEvents(
+  callId: string,
+  sinceMs: number,
+  userId?: string,
+): Promise<{
+  ok: boolean;
+  events: PolledLiveEvent[];
+  cursor: number;
+  serverTime: number;
+}> {
+  const params = new URLSearchParams();
+  if (sinceMs > 0) params.set("since", String(sinceMs));
+  if (userId) params.set("userId", userId);
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  const res = await fetch(`${BASE}/api/agora/live/${encodeURIComponent(callId)}/events${qs}`);
+  const data = await res.json();
+  if (!res.ok || data?.ok === false) {
+    throw new Error(data?.error || "Failed to fetch live events");
+  }
+  return data as {
+    ok: boolean;
+    events: PolledLiveEvent[];
+    cursor: number;
+    serverTime: number;
+  };
 }
 
 export type { CallRingPayload };
