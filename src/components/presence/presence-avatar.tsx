@@ -1,9 +1,14 @@
 "use client";
 
 import { memo } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUserPresence } from "@/hooks/use-user-presence";
+import { liveWatchPathForCallId } from "@/lib/market-live";
+import { fetchActiveLives } from "@/lib/rtc/agora-api";
+import { useActiveLiveHosts } from "@/providers/active-live-hosts-provider";
 import { cn } from "@/lib/utils";
 
 const LIVE_RED = "#FE2C55";
@@ -74,18 +79,71 @@ export const PresenceLiveLabel = memo(function PresenceLiveLabel({
   userId?: string | null;
   className?: string;
 }) {
+  const router = useRouter();
   const { isLive } = useUserPresence(userId);
+  const { getUserLiveCallId } = useActiveLiveHosts();
+  const liveCallId = getUserLiveCallId(userId);
+
   if (!isLive) return null;
+
+  const labelClass = cn(
+    "text-[11px] font-extrabold tracking-wide transition-opacity hover:opacity-80",
+    className,
+  );
+  const labelStyle = { color: LIVE_RED };
+
+  const stopNav = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
+  if (liveCallId) {
+    return (
+      <Link
+        href={liveWatchPathForCallId(liveCallId)}
+        onClick={stopNav}
+        className={cn(labelClass, "shrink-0")}
+        style={labelStyle}
+        aria-label="Join live stream"
+      >
+        LIVE
+      </Link>
+    );
+  }
+
   return (
-    <span
-      className={cn(
-        "text-[11px] font-extrabold tracking-wide",
-        className,
-      )}
-      style={{ color: LIVE_RED }}
+    <button
+      type="button"
+      className={cn(labelClass, "shrink-0")}
+      style={labelStyle}
+      aria-label="Join live stream"
+      onClick={(e) => {
+        stopNav(e);
+        e.preventDefault();
+        void (async () => {
+          let callId = getUserLiveCallId(userId);
+          if (!callId && userId) {
+            try {
+              const [community, market] = await Promise.all([
+                fetchActiveLives(),
+                fetchActiveLives("market"),
+              ]);
+              const match = [...community, ...market].find(
+                (s) => String(s.hostClerkId ?? "") === String(userId),
+              );
+              callId =
+                typeof match?.callId === "string" ? match.callId : undefined;
+            } catch {
+              /* fall through */
+            }
+          }
+          router.push(
+            callId ? liveWatchPathForCallId(callId) : "/live",
+          );
+        })();
+      }}
     >
       LIVE
-    </span>
+    </button>
   );
 });
 

@@ -75,6 +75,12 @@ export function marketLiveWatchPath(callId: string): string {
   return `/live/${encodeURIComponent(callId)}?market=1`;
 }
 
+/** Viewer URL for any active livestream call id (community or market). */
+export function liveWatchPathForCallId(callId: string): string {
+  if (callId.startsWith("market_")) return marketLiveWatchPath(callId);
+  return `/live/${encodeURIComponent(callId)}`;
+}
+
 export function marketLiveHostPath(
   callId: string,
   product?: MarketLiveProduct,
