@@ -47,6 +47,11 @@ export function MediaGalleryTile({ group, onPress }: Props) {
           {group.items.length}
         </span>
       ) : null}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 px-1.5 pb-1.5">
+        <p className="truncate text-[10px] font-semibold text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.9)]">
+          {group.nickname}
+        </p>
+      </div>
     </div>
   );
 }
