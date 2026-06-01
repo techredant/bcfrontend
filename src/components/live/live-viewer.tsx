@@ -27,6 +27,7 @@ import {
   type MarketLiveProduct,
 } from "@/lib/market-live";
 import { notifyLiveStarted } from "@/lib/notify-live-started";
+import { readLivestreamMeta } from "@/lib/livestream-call";
 import { configureCallDefaults } from "@/lib/stream-call-lifecycle";
 import { joinLivestreamAsHost } from "@/lib/call-media";
 import {
@@ -346,6 +347,8 @@ export function LiveViewer({
   const isMarket = variant === "market";
   const backHref = isMarket ? "/market/live" : "/live";
 
+  const createMeta = useMemo(() => readLivestreamMeta(callId), [callId]);
+
   const streamCall = useMemo(() => {
     if (!client) return null;
     const instance = client.call("livestream", callId);
@@ -366,6 +369,11 @@ export function LiveViewer({
         await streamCall.get().catch(() => {});
         await hydrateLiveCallFromActiveSession(streamCall, callId, apiVariant);
 
+        const defaultCommunityTitle =
+          user?.fullName?.trim() ||
+          user?.firstName?.trim() ||
+          user?.username ||
+          "Host";
         const customData =
           isMarket && hostClerkId
             ? {
@@ -382,7 +390,14 @@ export function LiveViewer({
                     }
                   : {}),
               }
-            : { title: "Live", hostUserId: hostClerkId, level: "home" };
+            : {
+                title: createMeta.title || `${defaultCommunityTitle}'s Live`,
+                hostUserId: hostClerkId,
+                level: createMeta.level || "home",
+                ...(createMeta.category
+                  ? { category: createMeta.category }
+                  : {}),
+              };
 
         const creatorRejoin =
           isCallCreator(streamCall, hostClerkId) &&
@@ -417,7 +432,9 @@ export function LiveViewer({
             void notifyLiveStarted({
               hostClerkId,
               callId,
-              title: marketProduct?.title ?? "Live",
+              title:
+                (typeof customData.title === "string" && customData.title) ||
+                "Live",
             });
           }
         } else {
@@ -444,7 +461,20 @@ export function LiveViewer({
       void streamCall.leave({ disconnectOnly: true }).catch(() => {});
       setCall(null);
     };
-  }, [streamCall, callId, isHost, isMarket, marketProduct, user?.id]);
+  }, [
+    streamCall,
+    callId,
+    isHost,
+    isMarket,
+    marketProduct,
+    user?.id,
+    user?.fullName,
+    user?.firstName,
+    user?.username,
+    createMeta.title,
+    createMeta.level,
+    createMeta.category,
+  ]);
 
   if (error) {
     return (
@@ -481,8 +511,10 @@ export function LiveViewer({
         <Button variant="ghost" size="icon" onClick={() => void handleNavigateAway()}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
-        <h1 className="font-bold">
-          {isMarket ? "Market live" : "Live stream"}
+        <h1 className="truncate font-bold">
+          {isMarket
+            ? marketProduct?.title ?? "Market live"
+            : createMeta.title?.trim() || "Live stream"}
         </h1>
       </div>
       <div className="flex min-h-0 flex-1 flex-col">

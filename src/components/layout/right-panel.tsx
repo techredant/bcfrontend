@@ -370,7 +370,7 @@ export function RightPanel() {
                 <p className="mt-1 text-xs text-muted-foreground">
                   Start a stream for your community
                 </p>
-                <Link href="/live" className="mt-3 inline-block">
+                <Link href="/live?create=1" className="mt-3 inline-block">
                   <Button
                     size="sm"
                     className="rounded-full bg-[#FE2C55] font-bold hover:bg-[#FE2C55]/90"
