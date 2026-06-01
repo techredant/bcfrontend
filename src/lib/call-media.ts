@@ -87,10 +87,13 @@ async function publishTracks(call: RtcCall, isVideoCall: boolean): Promise<void>
 }
 
 export function prewarmIncomingCall(
-  _client: AgoraRtcClient,
-  _callId: string,
-  _isVideoCall?: boolean,
+  client: AgoraRtcClient,
+  callId: string,
+  isVideoCall?: boolean,
 ): void {
+  void client;
+  void callId;
+  void isVideoCall;
   /* Agora: no prewarm needed */
 }
 

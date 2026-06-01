@@ -194,7 +194,7 @@ export function EditProfileDialog({
         if (data?.user) {
           const mergedUser: AppUser = {
             ...data.user,
-            pendingImage: data.user.pendingImage || finalImage || data.user.image,
+            pendingImage: data.user.pendingImage ?? data.user.image,
           };
           setUserDetails(mergedUser);
           setImagePreview(mergedUser.pendingImage ?? mergedUser.image ?? "");

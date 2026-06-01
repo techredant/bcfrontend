@@ -22,7 +22,8 @@ export function isEndedCallExpired(
 
 export async function purgeExpiredEndedCalls(
   calls: RtcCall[],
-  _userId?: string,
+  userId?: string,
 ): Promise<RtcCall[]> {
+  void userId;
   return calls.filter((c) => !isEndedCallExpired(c));
 }
