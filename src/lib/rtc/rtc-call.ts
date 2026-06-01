@@ -37,12 +37,38 @@ let sharedLiveClient: IAgoraRTCClient | null = null;
 type AgoraClientSession = {
   channelId: string | null;
   joinPromise: Promise<void> | null;
+  leavePromise: Promise<void> | null;
 };
 
 const agoraSessions: Record<AgoraClientMode, AgoraClientSession> = {
-  rtc: { channelId: null, joinPromise: null },
-  live: { channelId: null, joinPromise: null },
+  rtc: { channelId: null, joinPromise: null, leavePromise: null },
+  live: { channelId: null, joinPromise: null, leavePromise: null },
 };
+
+function waitForClientDisconnected(
+  client: IAgoraRTCClient,
+  timeoutMs = 8000,
+): Promise<void> {
+  if (client.connectionState === "DISCONNECTED") return Promise.resolve();
+
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      client.off("connection-state-change", onChange);
+      reject(new Error("Agora client disconnect timed out"));
+    }, timeoutMs);
+
+    const onChange = () => {
+      if (client.connectionState === "DISCONNECTED") {
+        clearTimeout(timeout);
+        client.off("connection-state-change", onChange);
+        resolve();
+      }
+    };
+
+    client.on("connection-state-change", onChange);
+    onChange();
+  });
+}
 
 function getAgoraSession(mode: AgoraClientMode) {
   return agoraSessions[mode];
@@ -394,6 +420,10 @@ export class RtcCall {
     this.client = await getOrCreateRtcClient("", agoraMode);
     this.bindClientEvents();
 
+    if (session.joinPromise) {
+      await session.joinPromise.catch(() => {});
+    }
+
     if (
       session.channelId === this.id &&
       isClientBusy(this.client) &&
@@ -402,9 +432,8 @@ export class RtcCall {
       return this;
     }
 
-    if (session.joinPromise && session.channelId === this.id) {
-      await session.joinPromise;
-      return this;
+    if (session.leavePromise) {
+      await session.leavePromise.catch(() => {});
     }
 
     if (
@@ -414,6 +443,7 @@ export class RtcCall {
     ) {
       await this.client.leave().catch(() => {});
       clearAgoraSession(agoraMode);
+      await waitForClientDisconnected(this.client).catch(() => {});
     }
 
     const runJoin = async () => {
@@ -434,7 +464,15 @@ export class RtcCall {
           : "call",
       });
 
-      if (!isClientBusy(this.client!)) {
+      const alreadyInChannel =
+        session.channelId === this.id &&
+        this.client!.connectionState === "CONNECTED";
+
+      if (!alreadyInChannel) {
+        if (this.client!.connectionState !== "DISCONNECTED") {
+          await this.client!.leave().catch(() => {});
+          await waitForClientDisconnected(this.client!).catch(() => {});
+        }
         await this.client!.join(
           tokenRes.appId,
           this.id,
@@ -597,8 +635,24 @@ export class RtcCall {
     this.screenPublished = false;
     const agoraMode: AgoraClientMode =
       this.kind === "live" || this.kind === "audio_room" ? "live" : "rtc";
-    await this.client?.leave().catch(() => {});
-    clearAgoraSession(agoraMode, this.id);
+    const session = getAgoraSession(agoraMode);
+    const client = this.client;
+
+    const runLeave = async () => {
+      await client?.leave().catch(() => {});
+      clearAgoraSession(agoraMode, this.id);
+    };
+
+    const leaveTask = runLeave();
+    session.leavePromise = leaveTask;
+    try {
+      await leaveTask;
+    } finally {
+      if (session.leavePromise === leaveTask) {
+        session.leavePromise = null;
+      }
+    }
+
     this.eventsBoundClient = null;
     this.joinTask = null;
     this.emitState();
@@ -811,6 +865,35 @@ function mapQueryType(type?: string): RtcChannelKind | "live" | "audio_room" | u
   return undefined;
 }
 
+function isAudioSessionRecord(session: Record<string, unknown>): boolean {
+  const callId = String(session.callId ?? "");
+  const variant = typeof session.variant === "string" ? session.variant : "";
+  if (variant === "audio") return true;
+  if (callId.startsWith("audio_")) return true;
+  const custom =
+    typeof session.custom === "object" && session.custom
+      ? (session.custom as Record<string, unknown>)
+      : {};
+  if (custom.callMode === "audio") return true;
+  return false;
+}
+
+async function fetchSessionsForQueryType(
+  mapped: ReturnType<typeof mapQueryType>,
+): Promise<Array<Record<string, unknown>>> {
+  if (mapped === "audio_room") {
+    return fetchActiveLives("audio");
+  }
+  if (mapped === "live") {
+    const [community, market] = await Promise.all([
+      fetchActiveLives("community").catch(() => []),
+      fetchActiveLives("market").catch(() => []),
+    ]);
+    return [...community, ...market].filter((s) => !isAudioSessionRecord(s));
+  }
+  return fetchActiveLives();
+}
+
 function hydrateCallFromSession(
   call: RtcCall,
   session: Record<string, unknown>,
@@ -891,13 +974,17 @@ export class AgoraRtcClient {
   }) {
     const type = opts?.filter_conditions?.type;
     const mapped = mapQueryType(type);
-    let variant: string | undefined;
-    if (mapped === "live") variant = undefined;
-    else if (mapped === "audio_room") variant = "audio";
 
-    const sessions = await fetchActiveLives(variant);
+    const sessions = await fetchSessionsForQueryType(mapped);
     const limit = opts?.limit ?? 50;
-    const calls = sessions.slice(0, limit).map((session) => {
+    const filtered =
+      mapped === "audio_room"
+        ? sessions.filter(isAudioSessionRecord)
+        : mapped === "live"
+          ? sessions.filter((s) => !isAudioSessionRecord(s))
+          : sessions;
+
+    const calls = filtered.slice(0, limit).map((session) => {
       const callId = String(session.callId);
       const kind =
         mapped === "audio_room"

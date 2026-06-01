@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
@@ -9,6 +9,7 @@ import {
   useStreamVideoClient,
 } from "@/lib/rtc";
 import { LIVE_EVENT } from "@/lib/livestream-session";
+import { startLiveSession } from "@/lib/rtc/agora-api";
 import { ArrowLeft, Mic2 } from "lucide-react";
 import { FeedSessionSkeleton } from "@/components/feed/feed-session-skeleton";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,7 @@ export function SpaceRoom({
     NonNullable<typeof client>["call"]
   > | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const joinGenRef = useRef(0);
 
   const myUserId = user?.id;
   const myName =
@@ -45,17 +47,37 @@ export function SpaceRoom({
 
   const createMeta = useMemo(() => readAudioRoomMeta(roomId), [roomId]);
 
-  useEffect(() => {
-    if (!client || !roomId) return;
+  const streamCall = useMemo(() => {
+    if (!client || !roomId) return null;
+    const instance = client.call("audio_room", roomId);
+    configureCallDefaults(instance);
+    return instance;
+  }, [client, roomId]);
 
+  const handleLeave = useCallback(async () => {
+    if (!streamCall) {
+      router.push("/spaces");
+      return;
+    }
+    if (isHost) {
+      await streamCall.endCall().catch(() => {});
+    } else {
+      await streamCall.leave().catch(() => {});
+    }
+    router.push("/spaces");
+  }, [streamCall, isHost, router]);
+
+  useEffect(() => {
+    if (!streamCall || !roomId) return;
+
+    const gen = ++joinGenRef.current;
     let cancelled = false;
-    const streamCall = client.call("audio_room", roomId);
-    configureCallDefaults(streamCall);
 
     void (async () => {
       try {
+        setError(null);
         await withCallJoinLock(roomId, async () => {
-          if (cancelled) return;
+          if (cancelled || joinGenRef.current !== gen) return;
 
           const custom = {
             title: createMeta.title || "Audio room",
@@ -69,7 +91,6 @@ export function SpaceRoom({
             streamCall.state.callingState === RtcConnectionState.JOINED ||
             streamCall.state.callingState === RtcConnectionState.JOINING
           ) {
-            if (!cancelled) setCall(streamCall);
             return;
           }
 
@@ -83,12 +104,15 @@ export function SpaceRoom({
               role: "host",
             });
             await streamCall.microphone.enable();
-            await streamCall.goLive({
+            await streamCall.goLive();
+            await startLiveSession({
+              callId: roomId,
+              hostClerkId: myUserId,
               variant: "audio",
               roomTitle: custom.title as string,
               level: custom.level as string,
               custom,
-            });
+            }).catch(() => {});
             await streamCall.sendCustomEvent({
               type: LIVE_EVENT.GUEST_ON_STAGE,
               senderName: myName,
@@ -100,21 +124,25 @@ export function SpaceRoom({
               role: "audience",
             });
           }
-
-          if (!cancelled) setCall(streamCall);
         });
+
+        if (!cancelled && joinGenRef.current === gen) {
+          setCall(streamCall);
+        }
       } catch (err) {
         console.error("Space join failed:", err);
-        if (!cancelled) setError("Could not join this audio space.");
+        if (!cancelled && joinGenRef.current === gen) {
+          setError("Could not join this audio space.");
+        }
       }
     })();
 
     return () => {
       cancelled = true;
-      void (isHost ? streamCall.endCall() : streamCall.leave()).catch(() => {});
+      void streamCall.leave({ disconnectOnly: true }).catch(() => {});
       setCall(null);
     };
-  }, [client, roomId, isHost, myUserId]);
+  }, [streamCall, roomId, isHost, myUserId, myName, createMeta]);
 
   const hostUserId =
     (call?.state.custom?.hostUserId as string | undefined) ||
@@ -158,7 +186,7 @@ export function SpaceRoom({
             myUserId={myUserId}
             myName={myName}
             myImage={myImage}
-            onLeave={() => router.push("/spaces")}
+            onLeave={() => void handleLeave()}
           />
         </RtcSessionProvider>
       </div>

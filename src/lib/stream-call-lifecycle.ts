@@ -16,13 +16,13 @@ export async function withCallJoinLock(
   task: () => Promise<void>,
 ): Promise<void> {
   const key = normalizeCallLockId(callId);
-  const existing = joinLocks.get(key);
-  if (existing) {
-    await existing.catch(() => {});
-    return;
-  }
+  const previous = joinLocks.get(key);
 
-  const run = task();
+  const run = (async () => {
+    if (previous) await previous.catch(() => {});
+    await task();
+  })();
+
   joinLocks.set(key, run);
   try {
     await run;

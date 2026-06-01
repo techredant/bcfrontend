@@ -17,6 +17,7 @@ import {
 import type { RtcCall } from "@/lib/rtc/rtc-call";
 import { useStreamVideoClient } from "@/lib/rtc";
 import { useStreamStatus } from "@/components/providers/stream-providers";
+import { isAudioRoomCall } from "@/lib/market-live";
 import { isStreamCallOnAir } from "@/lib/stream-call-status";
 import { useUserStore } from "@/stores/userStore";
 import { useUiStore } from "@/stores/uiStore";
@@ -203,10 +204,14 @@ export function RightPanel() {
         ]);
         if (cancelled) return;
         setLiveCalls(
-          (liveRes.calls ?? []).filter(isStreamCallOnAir).slice(0, 3),
+          (liveRes.calls ?? [])
+            .filter((c) => isStreamCallOnAir(c) && !isAudioRoomCall(c))
+            .slice(0, 3),
         );
         setSpaceCalls(
-          (spaceRes.calls ?? []).filter(isStreamCallOnAir).slice(0, 2),
+          (spaceRes.calls ?? [])
+            .filter((c) => isStreamCallOnAir(c) && isAudioRoomCall(c))
+            .slice(0, 2),
         );
       } catch (err) {
         console.error("Right panel live feed:", err);

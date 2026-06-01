@@ -44,8 +44,18 @@ export function isMarketLiveCall(call: RtcCall): boolean {
   return call.id.startsWith("market_");
 }
 
+/** Audio space — not a video livestream (mobile: `variant === "audio"` / `audio_*` ids). */
+export function isAudioRoomCall(
+  call: { id: string; state?: { custom?: Record<string, unknown> } },
+): boolean {
+  const custom = call.state?.custom as Record<string, unknown> | undefined;
+  if (custom?.callMode === "audio") return true;
+  if (custom?.streamKind === "audio") return true;
+  return call.id.startsWith("audio_");
+}
+
 export function isCommunityLiveCall(call: RtcCall): boolean {
-  return !isMarketLiveCall(call);
+  return !isMarketLiveCall(call) && !isAudioRoomCall(call);
 }
 
 export function marketLiveCallId(
