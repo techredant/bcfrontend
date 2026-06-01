@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 /** Matches mobile PostCard civic engagement bar (`PostCard.tsx`). */
 export const POST_LIKE_COLOR = "#E0245E";
-export const POST_ACTION_ICON_SIZE = 17;
+export const POST_ACTION_ICON_SIZE = 20;
 
 type IconProps = {
   className?: string;
@@ -31,7 +31,7 @@ export function PostCommentIcon({
 /** MaterialCommunityIcons `comment-quote-outline` → Lucide message-square-quote. */
 export function PostReciteIcon({
   className,
-  size = 18,
+  size = POST_ACTION_ICON_SIZE,
   active,
   activeColor,
 }: IconProps) {

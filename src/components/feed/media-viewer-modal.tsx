@@ -406,7 +406,7 @@ export function MediaViewerModal({
                       className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostCommentIcon size={20} className="text-white" />
+                        <PostCommentIcon size={22} className="text-white" />
                       </span>
                       <span className="text-xs font-bold">{activePost.commentCount ?? 0}</span>
                     </button>
@@ -416,7 +416,7 @@ export function MediaViewerModal({
                       className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostReciteIcon size={20} className="text-white" />
+                        <PostReciteIcon size={22} className="text-white" />
                       </span>
                       <span className="text-xs font-bold">{quoteCount}</span>
                     </button>
@@ -426,7 +426,7 @@ export function MediaViewerModal({
                       className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostRecastIcon size={20} className="text-white" />
+                        <PostRecastIcon size={22} className="text-white" />
                       </span>
                       <span className="text-xs font-bold">{recastCount}</span>
                     </button>
@@ -440,7 +440,7 @@ export function MediaViewerModal({
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
                         <PostLikeIcon
-                          size={20}
+                          size={22}
                           active={activeLiked}
                           className={!activeLiked ? "text-white" : undefined}
                         />
@@ -449,7 +449,7 @@ export function MediaViewerModal({
                     </button>
                     <div className="flex flex-col items-center gap-1 rounded-full text-white/70 drop-shadow">
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostViewIcon size={20} className="text-white" />
+                        <PostViewIcon size={22} className="text-white" />
                       </span>
                       <span className="text-xs font-bold">{activePost.views ?? 0}</span>
                     </div>
