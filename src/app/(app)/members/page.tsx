@@ -3,7 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
-import { apiGet } from "@/lib/api";
+import {
+  fetchMembersBundle,
+  getMembersBundleCached,
+} from "@/lib/members-bundle";
 import { API_PUBLIC_URL } from "@/constants/api";
 import { formatNickHandle } from "@/lib/utils";
 import { useUserStore } from "@/stores/userStore";
@@ -26,21 +29,23 @@ export default function MembersPage() {
 
   const load = useCallback(async () => {
     if (!myId) return;
-    setLoading(true);
+
+    const cached = getMembersBundleCached(myId);
+    if (cached) {
+      setMembers(cached.members);
+      setFollowing(cached.following);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
     try {
-      const token = await getToken();
-      const [usersRes, stateRes] = await Promise.all([
-        apiGet<{ users?: AppUser[] }>(`/api/users?clerkId=${myId}`, token),
-        apiGet<{ following?: string[] }>(
-          `/api/users/${myId}/follow-state`,
-          token,
-        ),
-      ]);
-      setMembers(usersRes.users ?? []);
-      setFollowing(stateRes.following ?? []);
+      const bundle = await fetchMembersBundle(myId, getToken);
+      setMembers(bundle.members);
+      setFollowing(bundle.following);
     } catch (err) {
       console.error(err);
-      setMembers([]);
+      if (!cached) setMembers([]);
     } finally {
       setLoading(false);
     }

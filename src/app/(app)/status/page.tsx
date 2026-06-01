@@ -7,6 +7,7 @@ import { Plus } from "lucide-react";
 import { apiGet } from "@/lib/api";
 import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { MyStatusRow } from "@/components/status/my-status-row";
 import {
   getLatestStatus,
@@ -18,6 +19,7 @@ import {
 } from "@/lib/status-user";
 import { statusViewerPath } from "@/lib/stream-story";
 import { WA_GREEN } from "@/constants/status-theme";
+import { seedStatusCache } from "@/lib/status-cache";
 
 function StatusListRow({
   group,
@@ -37,7 +39,8 @@ function StatusListRow({
     <li>
       <Link
         href={href}
-        className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40"
+        onClick={() => seedStatusCache(group.userId, group.statuses)}
+        className="flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-accent/40"
       >
         <PresenceAvatar
           userId={group.userId}
@@ -74,7 +77,11 @@ export default function StatusPage() {
     try {
       const token = await getToken();
       const data = await apiGet<StatusDocument[]>("/api/status", token);
-      setRaw(Array.isArray(data) ? data : []);
+      const list = Array.isArray(data) ? data : [];
+      setRaw(list);
+      groupStatuses(list).forEach((group) =>
+        seedStatusCache(group.userId, group.statuses),
+      );
     } catch (err) {
       console.error(err);
       setRaw([]);
@@ -106,7 +113,7 @@ export default function StatusPage() {
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
-        <div className="flex items-center justify-between px-4 py-3">
+        <div className="flex items-center justify-between px-3 py-2.5">
           <div>
             <h1 className="text-xl font-bold">Status</h1>
             <p className="text-sm text-muted-foreground">
@@ -127,7 +134,17 @@ export default function StatusPage() {
       <MyStatusRow group={myGroup} />
 
       {loading ? (
-        <p className="p-8 text-center text-muted-foreground">Loading status…</p>
+        <ul className="divide-y divide-border px-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <li key={i} className="flex items-center gap-2.5 py-2.5">
+              <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-36 rounded-full" />
+                <Skeleton className="h-3 w-24 rounded-full" />
+              </div>
+            </li>
+          ))}
+        </ul>
       ) : !hasAny ? (
         <div className="px-4 py-8 text-center">
           <p className="text-muted-foreground">No status updates yet.</p>
@@ -144,7 +161,7 @@ export default function StatusPage() {
         <div>
           {recent.length > 0 && (
             <section>
-              <h2 className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <h2 className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Recent updates
               </h2>
               <ul className="divide-y divide-border">
@@ -161,7 +178,7 @@ export default function StatusPage() {
           )}
           {viewed.length > 0 && (
             <section>
-              <h2 className="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <h2 className="px-3 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                 Viewed updates
               </h2>
               <ul className="divide-y divide-border">

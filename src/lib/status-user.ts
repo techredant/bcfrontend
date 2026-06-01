@@ -42,7 +42,7 @@ export function displayNameFromView(v: Partial<StatusViewRow>): string {
 
 export function statusAvatarUri(
   latest: StatusDocument | null,
-  group?: Pick<StatusGroup, "firstName" | "lastName" | "companyName" | "image">,
+  group?: Pick<StatusGroup, "firstName" | "companyName" | "image">,
 ): string {
   const image = (latest?.image || group?.image || "").trim();
   if (image) return image;
@@ -51,6 +51,51 @@ export function statusAvatarUri(
   const seed =
     label === "Member" ? "?" : encodeURIComponent(label.replace(/^@/, ""));
   return `https://ui-avatars.com/api/?name=${seed}&background=3797F0&color=fff`;
+}
+
+export type StatusProfileLookup = {
+  selfUserId?: string | null;
+  selfImage?: string | null;
+  posts?: Array<{
+    userId?: string;
+    user?: { clerkId?: string; image?: string };
+  }>;
+};
+
+/** Match PostCard: prefer live feed user.image over status snapshot. */
+export function pickProfileImageFromPosts(
+  userId: string,
+  posts?: StatusProfileLookup["posts"],
+): string | undefined {
+  if (!userId || !posts?.length) return undefined;
+
+  for (const post of posts) {
+    const authorId = post.user?.clerkId ?? post.userId;
+    if (!authorId || String(authorId) !== String(userId)) continue;
+    const img = (post.user?.image ?? "").trim();
+    if (img) return img;
+  }
+
+  return undefined;
+}
+
+export function resolveStatusProfileImage(
+  userId: string | undefined,
+  snapshot?: Pick<StatusGroup, "firstName" | "companyName" | "image"> | null,
+  lookup?: StatusProfileLookup,
+): string {
+  if (userId && lookup?.selfUserId && String(userId) === String(lookup.selfUserId)) {
+    const self = (lookup.selfImage ?? "").trim();
+    if (self) return self;
+  }
+
+  const fromPosts =
+    userId && lookup?.posts
+      ? pickProfileImageFromPosts(userId, lookup.posts)
+      : undefined;
+  if (fromPosts) return fromPosts;
+
+  return statusAvatarUri(null, snapshot ?? undefined);
 }
 
 export type StatusGroup = {
@@ -63,6 +108,15 @@ export type StatusGroup = {
   statuses: StatusDocument[];
 };
 
+/** Oldest → newest for story playback (WhatsApp order). */
+export function sortStatusesForViewer(statuses: StatusDocument[]) {
+  return [...statuses].sort(
+    (a, b) =>
+      new Date(a.createdAt ?? 0).getTime() -
+      new Date(b.createdAt ?? 0).getTime(),
+  );
+}
+
 export function getLatestStatus(
   statuses: StatusDocument[] | undefined,
 ): StatusDocument | null {
@@ -74,23 +128,15 @@ export function getLatestStatus(
   )[0];
 }
 
+/** Display name for status UI — first name only, else company. */
 export function statusDisplayName(
   latest: StatusDocument | null,
-  group?: Pick<
-    StatusGroup,
-    "firstName" | "lastName" | "companyName" | "nickName"
-  >,
+  group?: Pick<StatusGroup, "firstName" | "companyName">,
 ): string {
   const first = (latest?.firstName || group?.firstName || "").trim();
-  const last = (latest?.lastName || group?.lastName || "").trim();
   const company = (latest?.companyName || group?.companyName || "").trim();
-  const nick = (latest?.nickName || group?.nickName || "").trim();
-
-  if (first && last) return `${first} ${last}`;
   if (first) return first;
   if (company) return company;
-  if (nick) return nick.startsWith("@") ? nick : `@${nick.replace(/^@+/, "")}`;
-
   return "Member";
 }
 

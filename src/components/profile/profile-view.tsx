@@ -4,7 +4,16 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { Pencil } from "lucide-react";
-import { apiGet } from "@/lib/api";
+import {
+  fetchMembersBundle,
+  getMembersBundleCached,
+} from "@/lib/members-bundle";
+import {
+  fetchProfilePosts,
+  fetchProfileUser,
+  getProfileCached,
+  getProfilePostsCached,
+} from "@/lib/profile-cache";
 import { API_PUBLIC_URL } from "@/constants/api";
 import { formatNickHandle } from "@/lib/utils";
 import {
@@ -54,41 +63,76 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const [editOpen, setEditOpen] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
-    try {
-      const token = await getToken();
-      const userData = await apiGet<AppUser>(`/api/users/${clerkId}`, token);
-      setUser(userData);
-      if (isOwnProfile) {
-        setUserDetails(userData);
-      }
+    const requesterId = meId ?? clerkId;
 
-      const requesterId = meId ?? clerkId;
-      const [usersRes, myState] = await Promise.all([
-        apiGet<{ users?: AppUser[] }>(`/api/users?clerkId=${requesterId}`, token),
-        meId
-          ? apiGet<{ following?: string[] }>(
-              `/api/users/${meId}/follow-state`,
-              token,
-            )
-          : Promise.resolve({ following: [] }),
+    if (isOwnProfile && storeUser?.clerkId === clerkId) {
+      setUser(storeUser);
+      setLoading(false);
+    } else {
+      const cachedUser = getProfileCached(clerkId);
+      if (cachedUser) {
+        setUser(cachedUser);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+    }
+
+    const cachedPosts = getProfilePostsCached(clerkId);
+    if (cachedPosts) setPosts(cachedPosts);
+
+    if (requesterId) {
+      const cachedMembers = getMembersBundleCached(requesterId);
+      if (cachedMembers) {
+        setMembers(cachedMembers.members);
+        setMyFollowing(cachedMembers.following);
+        if (meId && !isOwnProfile) {
+          setIsFollowing(cachedMembers.following.includes(clerkId));
+        }
+      }
+    }
+
+    try {
+      const userPromise =
+        isOwnProfile && storeUser?.clerkId === clerkId
+          ? Promise.resolve(storeUser)
+          : fetchProfileUser(clerkId, getToken);
+
+      const postsPromise = fetchProfilePosts(clerkId, getToken);
+      const membersPromise = requesterId
+        ? fetchMembersBundle(requesterId, getToken)
+        : Promise.resolve({ members: [], following: [] as string[] });
+
+      const [userData, feed, bundle] = await Promise.all([
+        userPromise,
+        postsPromise,
+        membersPromise,
       ]);
 
-      setMembers(usersRes.users ?? []);
-      setMyFollowing(myState.following ?? []);
+      setUser(userData);
+      if (isOwnProfile) setUserDetails(userData);
+      setPosts(feed);
+      setMembers(bundle.members);
+      setMyFollowing(bundle.following);
       if (meId && !isOwnProfile) {
-        setIsFollowing((myState.following ?? []).includes(clerkId));
+        setIsFollowing(bundle.following.includes(clerkId));
       }
-
-      const feed = await apiGet<Post[]>(`/api/posts/${clerkId}`, token);
-      setPosts(Array.isArray(feed) ? feed : []);
     } catch (err) {
       console.error(err);
-      setMembers([]);
+      if (!getProfileCached(clerkId) && !(isOwnProfile && storeUser)) {
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
-  }, [clerkId, getToken, meId, isOwnProfile, setUserDetails]);
+  }, [
+    clerkId,
+    getToken,
+    meId,
+    isOwnProfile,
+    setUserDetails,
+    storeUser,
+  ]);
 
   useEffect(() => {
     void load();
@@ -255,6 +299,7 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
         {isOwnProfile ? (
           <ProfileUpdateCountdown
             user={displayUser}
+            isBusiness={!isPersonal}
             onExpired={() => {
               void refreshUser();
               void load();

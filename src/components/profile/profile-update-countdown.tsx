@@ -5,16 +5,20 @@ import { Clock } from "lucide-react";
 import {
   formatProfileCountdown,
   isProfileUpdatePending,
-  PROFILE_UPDATE_DELAY_LABEL,
   type ProfileUserFields,
 } from "@/lib/profile-update";
 
 type Props = {
   user: ProfileUserFields | null | undefined;
+  isBusiness?: boolean;
   onExpired?: () => void;
 };
 
-export function ProfileUpdateCountdown({ user, onExpired }: Props) {
+export function ProfileUpdateCountdown({
+  user,
+  isBusiness = false,
+  onExpired,
+}: Props) {
   const [countdown, setCountdown] = useState<string | null>(() =>
     formatProfileCountdown(user),
   );
@@ -42,17 +46,18 @@ export function ProfileUpdateCountdown({ user, onExpired }: Props) {
     <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-center">
       <div className="flex items-center justify-center gap-1.5 text-sm font-semibold">
         <Clock className="h-4 w-4 text-primary" />
-        Update scheduled
+        {isBusiness ? "Company name update scheduled" : "Profile update scheduled"}
       </div>
       <p className="mt-1 text-xs text-muted-foreground">
-        Your new profile will be visible in
+        {isBusiness
+          ? "Your new company name will be visible in"
+          : "Your new name and location will be visible in"}
       </p>
       <p className="mt-1 font-mono text-xl font-extrabold tabular-nums text-primary">
         {countdown}
       </p>
       <p className="mt-2 text-[11px] text-muted-foreground">
-        You can submit another change after this update goes live (
-        {PROFILE_UPDATE_DELAY_LABEL} delay).
+        Profile photos update immediately.
       </p>
     </div>
   );

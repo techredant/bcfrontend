@@ -3,6 +3,7 @@
 import { useCallback, useEffect } from "react";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { apiGet } from "@/lib/api";
+import { CACHE_TTL, setCached, shouldRefetchOnFocus } from "@/lib/stale-fetch";
 import { useUserStore } from "@/stores/userStore";
 import type { AppUser, Level } from "@/types/user";
 
@@ -33,6 +34,7 @@ export function useAppUser() {
     try {
       const token = await getToken();
       const data = await apiGet<AppUser>(`/api/users/${user.id}`, token);
+      setCached(`app-user:${user.id}`, data);
       setUserDetails(data);
       if (!currentLevel) {
         setCurrentLevel(deriveInitialLevel(data));
@@ -59,7 +61,11 @@ export function useAppUser() {
 
   useEffect(() => {
     const onFocus = () => {
-      if (user?.id) void refreshUser();
+      if (!user?.id) return;
+      const key = `app-user:${user.id}`;
+      if (shouldRefetchOnFocus(key, CACHE_TTL.user)) {
+        void refreshUser();
+      }
     };
     window.addEventListener("focus", onFocus);
     return () => window.removeEventListener("focus", onFocus);

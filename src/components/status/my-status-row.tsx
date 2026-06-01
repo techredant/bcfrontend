@@ -10,6 +10,7 @@ import {
   type StatusGroup,
 } from "@/lib/status-user";
 import { statusViewerPath } from "@/lib/stream-story";
+import { seedStatusCache } from "@/lib/status-cache";
 import { STATUS_RING_SIZE, WA_GREEN } from "@/constants/status-theme";
 
 type Props = {
@@ -40,7 +41,7 @@ export function MyStatusRow({ group }: Props) {
   const createHref = "/status/create";
 
   return (
-    <div className="flex items-center gap-3.5 px-4 py-3.5">
+    <div className="flex items-center gap-2.5 px-3 py-2.5">
       <div
         className="relative shrink-0"
         style={{ width: STATUS_RING_SIZE, height: STATUS_RING_SIZE }}
@@ -49,6 +50,9 @@ export function MyStatusRow({ group }: Props) {
           href={hasStatus ? viewHref : createHref}
           className="block h-full w-full"
           aria-label={hasStatus ? "View my status" : "Add status"}
+          onClick={() => {
+            if (hasStatus && user?.id) seedStatusCache(user.id, statuses);
+          }}
         >
           {hasStatus && latest ? (
             <div

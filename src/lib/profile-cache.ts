@@ -1,0 +1,43 @@
+import { apiGet } from "@/lib/api";
+import { CACHE_TTL, fetchWithCache, getCached } from "@/lib/stale-fetch";
+import type { AppUser } from "@/types/user";
+import type { Post } from "@/types/post";
+
+export function getProfileCached(clerkId: string): AppUser | undefined {
+  return getCached<AppUser>(`profile:${clerkId}`, CACHE_TTL.profile);
+}
+
+export function getProfilePostsCached(clerkId: string): Post[] | undefined {
+  return getCached<Post[]>(`profile-posts:${clerkId}`, CACHE_TTL.profilePosts);
+}
+
+export async function fetchProfileUser(
+  clerkId: string,
+  getToken: () => Promise<string | null>,
+  options?: { force?: boolean },
+): Promise<AppUser> {
+  return fetchWithCache(
+    `profile:${clerkId}`,
+    async () => {
+      const token = await getToken();
+      return apiGet<AppUser>(`/api/users/${clerkId}`, token);
+    },
+    { ttl: CACHE_TTL.profile, force: options?.force },
+  );
+}
+
+export async function fetchProfilePosts(
+  clerkId: string,
+  getToken: () => Promise<string | null>,
+  options?: { force?: boolean },
+): Promise<Post[]> {
+  return fetchWithCache(
+    `profile-posts:${clerkId}`,
+    async () => {
+      const token = await getToken();
+      const feed = await apiGet<Post[]>(`/api/posts/${clerkId}`, token);
+      return Array.isArray(feed) ? feed : [];
+    },
+    { ttl: CACHE_TTL.profilePosts, force: options?.force },
+  );
+}

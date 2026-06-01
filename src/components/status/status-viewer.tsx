@@ -10,19 +10,13 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { useChatContext } from "stream-chat-react";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Eye,
-  Loader2,
-  Send,
-  X,
-} from "lucide-react";
+import { CheckCircle2, Eye, Loader2, Send, X } from "lucide-react";
 import { apiGet, apiPut } from "@/lib/api";
 import { sendStoryReplyToChat } from "@/lib/stream-story";
 import {
   displayNameFromView,
-  statusAvatarUri,
+  resolveStatusProfileImage,
+  sortStatusesForViewer,
   statusDisplayName,
   type StatusDocument,
   type StatusViewRow,
@@ -30,8 +24,10 @@ import {
 import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUserStore } from "@/stores/userStore";
+import { useFeedStore } from "@/stores/feedStore";
 import type { AppUser } from "@/types/user";
 import { cn } from "@/lib/utils";
+import { readStatusCache, writeStatusCache } from "@/lib/status-cache";
 
 function isVideoUrl(url: string): boolean {
   return /\.(mp4|webm|mov)(\?|$)/i.test(url);
@@ -44,6 +40,7 @@ export function StatusViewer() {
   const { user: clerkUser } = useUser();
   const { client } = useChatContext();
   const userDetails = useUserStore((s) => s.userDetails);
+  const feedPosts = useFeedStore((s) => s.posts);
 
   const userId = searchParams.get("user") ?? "";
   const userListStr = searchParams.get("userList");
@@ -60,13 +57,16 @@ export function StatusViewer() {
 
   const viewerId = clerkUser?.id ?? null;
 
-  const [statuses, setStatuses] = useState<StatusDocument[]>([]);
-  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
+  const [statuses, setStatuses] = useState<StatusDocument[]>(
+    () => readStatusCache(userId) ?? [],
+  );
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(() => {
+    const cached = userId ? readStatusCache(userId) : undefined;
+    return cached?.length ? userId : null;
+  });
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [mediaLoading, setMediaLoading] = useState(true);
-  const [duration, setDuration] = useState(5000);
-  const [progress, setProgress] = useState(0);
+  const [playbackPaused, setPlaybackPaused] = useState(false);
+  const [mediaLoading, setMediaLoading] = useState(false);
   const [viewsOpen, setViewsOpen] = useState(false);
   const [replyText, setReplyText] = useState("");
   const [posterReplyText, setPosterReplyText] = useState("");
@@ -75,13 +75,9 @@ export function StatusViewer() {
   const [dmTarget, setDmTarget] = useState<StatusViewRow | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const progressStartRef = useRef(0);
-  const progressAtPauseRef = useRef(0);
-  const rafRef = useRef<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const storiesReady =
-    !!userId && loadedUserId === userId && statuses.length > 0;
+  const storiesReady = !!userId && statuses.length > 0;
   const current = storiesReady ? statuses[currentIndex] : undefined;
   const slideKey = current?._id ? String(current._id) : null;
   const mediaUrl = current?.media?.[0];
@@ -99,7 +95,7 @@ export function StatusViewer() {
     !isStoryOwner &&
     String(viewerId) !== String(userId);
 
-  const overlayBlocksProgress = viewsOpen || replyFocused;
+  const overlayBlocksPlayback = viewsOpen || replyFocused || playbackPaused;
 
   const viewCount = current?.views?.length ?? 0;
 
@@ -125,26 +121,24 @@ export function StatusViewer() {
     };
   }, [viewerId, clerkUser, userDetails]);
 
-  const resetSlideProgress = useCallback(() => {
-    progressAtPauseRef.current = 0;
-    progressStartRef.current = 0;
-    setProgress(0);
-    setDuration(5000);
-    setPaused(false);
-  }, []);
-
   useEffect(() => {
     if (!userId) return;
-    setStatuses([]);
-    setLoadedUserId(null);
+    const cached = readStatusCache(userId);
     setCurrentIndex(0);
-    setMediaLoading(true);
+    setMediaLoading(false);
+    setPlaybackPaused(false);
     setViewsOpen(false);
     setReplyFocused(false);
     setReplyText("");
     setPosterReplyText("");
-    resetSlideProgress();
-  }, [userId, resetSlideProgress]);
+    if (cached?.length) {
+      setStatuses(cached);
+      setLoadedUserId(userId);
+    } else {
+      setStatuses([]);
+      setLoadedUserId(null);
+    }
+  }, [userId]);
 
   useEffect(() => {
     if (!userId) return;
@@ -161,11 +155,8 @@ export function StatusViewer() {
         );
         if (controller.signal.aborted) return;
 
-        const sorted = [...data].sort(
-          (a, b) =>
-            new Date(b.createdAt ?? 0).getTime() -
-            new Date(a.createdAt ?? 0).getTime(),
-        );
+        const sorted = sortStatusesForViewer(data);
+        writeStatusCache(userId, sorted);
         setStatuses(sorted);
         setLoadedUserId(userId);
       } catch {
@@ -183,19 +174,35 @@ export function StatusViewer() {
     const me = String(viewerId);
     if (authorId === me) return;
 
+    const alreadyViewed = (current.views ?? []).some(
+      (v) => String(v.userId) === me,
+    );
+    if (!alreadyViewed) {
+      const payload = recordViewPayload();
+      setStatuses((prev) =>
+        prev.map((s) =>
+          s._id === current._id
+            ? {
+                ...s,
+                views: [
+                  ...(s.views ?? []),
+                  { ...payload, viewedAt: new Date().toISOString() },
+                ],
+              }
+            : s,
+        ),
+      );
+    }
+
     const controller = new AbortController();
 
     (async () => {
       try {
         const token = await getToken();
-        const updated = await apiPut<StatusDocument>(
+        await apiPut<StatusDocument>(
           `/api/status/${current._id}/view`,
           recordViewPayload(),
           token,
-        );
-        if (controller.signal.aborted) return;
-        setStatuses((prev) =>
-          prev.map((s) => (s._id === updated._id ? updated : s)),
         );
       } catch {
         /* ignore */
@@ -215,24 +222,18 @@ export function StatusViewer() {
 
   useEffect(() => {
     if (!slideKey) return;
-    resetSlideProgress();
-    setMediaLoading(hasMedia);
-  }, [slideKey, hasMedia, resetSlideProgress]);
-
-  useEffect(() => {
-    if (!hasMedia) return;
-    const fallback = setTimeout(() => setMediaLoading(false), 8000);
-    return () => clearTimeout(fallback);
-  }, [slideKey, hasMedia]);
-
-  useEffect(() => {
-    if (!slideKey || isVideo || !hasMedia) return;
-    const quickReady = setTimeout(() => {
-      setMediaLoading(false);
-      setDuration(5000);
-    }, 150);
-    return () => clearTimeout(quickReady);
+    setMediaLoading(isVideo && hasMedia);
   }, [slideKey, isVideo, hasMedia]);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !isVideo) return;
+    if (overlayBlocksPlayback) {
+      el.pause();
+      return;
+    }
+    void el.play().catch(() => {});
+  }, [overlayBlocksPlayback, slideKey, isVideo]);
 
   const handleNext = useCallback(() => {
     if (currentIndex < statuses.length - 1) {
@@ -253,64 +254,37 @@ export function StatusViewer() {
     router.replace("/status");
   }, [currentIndex, statuses.length, allUserIds, userIndexNum, router]);
 
+  const goToPrevUser = useCallback(() => {
+    if (allUserIds.length > 0 && userIndexNum > 0) {
+      const prevIndex = userIndexNum - 1;
+      const prevUserId = allUserIds[prevIndex];
+      const encodedList = encodeURIComponent(JSON.stringify(allUserIds));
+      router.replace(
+        `/status/view?user=${encodeURIComponent(prevUserId)}&userList=${encodedList}&userIndex=${prevIndex}`,
+      );
+    }
+  }, [allUserIds, userIndexNum, router]);
+
   const handlePrev = useCallback(() => {
     if (currentIndex > 0) {
       setCurrentIndex((prev) => prev - 1);
-    }
-  }, [currentIndex]);
-
-  useEffect(() => {
-    if (
-      !storiesReady ||
-      paused ||
-      mediaLoading ||
-      overlayBlocksProgress ||
-      !duration
-    ) {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
       return;
     }
+    goToPrevUser();
+  }, [currentIndex, goToPrevUser]);
 
-    const from = progressAtPauseRef.current;
-    progressStartRef.current = performance.now() - from * duration;
+  const swipeStartX = useRef<number | null>(null);
 
-    const tick = (now: number) => {
-      const elapsed = now - progressStartRef.current;
-      const value = Math.min(elapsed / duration, 1);
-      setProgress(value);
-
-      if (value >= 1) {
-        progressAtPauseRef.current = 0;
-        handleNext();
-        return;
-      }
-
-      rafRef.current = requestAnimationFrame(tick);
-    };
-
-    rafRef.current = requestAnimationFrame(tick);
-
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [
-    storiesReady,
-    paused,
-    mediaLoading,
-    overlayBlocksProgress,
-    duration,
-    slideKey,
-    handleNext,
-  ]);
-
-  const pauseProgress = () => {
-    progressAtPauseRef.current = progress;
-    setPaused(true);
+  const onSwipeTouchStart = (clientX: number) => {
+    swipeStartX.current = clientX;
   };
 
-  const resumeProgress = () => {
-    if (overlayBlocksProgress) return;
-    setPaused(false);
+  const onSwipeTouchEnd = (clientX: number) => {
+    if (swipeStartX.current == null) return;
+    const dx = clientX - swipeStartX.current;
+    swipeStartX.current = null;
+    if (dx < -48) handleNext();
+    else if (dx > 48) handlePrev();
   };
 
   const sendStoryReply = async (
@@ -400,48 +374,37 @@ export function StatusViewer() {
     return null;
   }
 
-  if (!storiesReady || !current) {
+  const awaitingFirstFetch = !storiesReady && loadedUserId !== userId;
+
+  if (awaitingFirstFetch) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black">
-        <Loader2 className="h-8 w-8 animate-spin text-white" />
+        <Loader2 className="h-6 w-6 animate-spin text-white/90" />
       </div>
     );
   }
 
+  if (!current) {
+    return null;
+  }
+
   const posterName = statusDisplayName(current);
-  const posterImage = statusAvatarUri(current);
+  const posterImage = resolveStatusProfileImage(userId, current, {
+    selfUserId: viewerId,
+    selfImage: userDetails?.image ?? clerkUser?.imageUrl ?? null,
+    posts: feedPosts,
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-black text-white">
-      <div className="absolute left-0 right-0 top-0 z-20 flex gap-1 px-2 pt-3">
-        {statuses.map((_, i) => (
-          <div
-            key={i}
-            className="h-0.5 flex-1 overflow-hidden rounded-full bg-white/30"
-          >
-            <div
-              className="h-full bg-white transition-[width] duration-75 ease-linear"
-              style={{
-                width:
-                  i === currentIndex
-                    ? `${progress * 100}%`
-                    : i < currentIndex
-                      ? "100%"
-                      : "0%",
-              }}
-            />
-          </div>
-        ))}
-      </div>
-
-      <div className="absolute left-2 right-14 top-12 z-20 flex items-center gap-2.5">
+      <div className="absolute left-2 right-14 top-3 z-20 flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => router.replace("/status")}
           className="flex h-10 w-10 items-center justify-center"
           aria-label="Back"
         >
-          <ArrowLeft className="h-6 w-6" />
+          <X className="h-6 w-6" />
         </button>
         <PresenceAvatar userId={current.userId} size={36} image={posterImage}>
           <Avatar className="h-9 w-9 border border-white/30">
@@ -467,8 +430,7 @@ export function StatusViewer() {
           type="button"
           onClick={() => {
             setViewsOpen(true);
-            setPaused(true);
-            progressAtPauseRef.current = progress;
+            setPlaybackPaused(true);
           }}
           className="absolute bottom-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-3.5 py-2"
         >
@@ -477,30 +439,27 @@ export function StatusViewer() {
         </button>
       )}
 
-      <div className="relative flex flex-1 items-center justify-center">
+      <div
+        className="relative flex flex-1 touch-pan-y items-center justify-center"
+        onTouchStart={(e) => onSwipeTouchStart(e.touches[0]?.clientX ?? 0)}
+        onTouchEnd={(e) =>
+          onSwipeTouchEnd(e.changedTouches[0]?.clientX ?? 0)
+        }
+        onPointerDown={(e) => onSwipeTouchStart(e.clientX)}
+        onPointerUp={(e) => onSwipeTouchEnd(e.clientX)}
+      >
         {hasMedia && mediaUrl ? (
           isVideo ? (
             <video
               ref={videoRef}
               key={slideKey}
               src={mediaUrl}
-              className={cn(
-                "max-h-[85vh] w-full object-contain",
-                mediaLoading && "opacity-0",
-              )}
+              className="max-h-[85vh] w-full object-contain"
               autoPlay
+              loop
               playsInline
-              onLoadedMetadata={(e) => {
-                setMediaLoading(false);
-                const ms = Math.min(
-                  Math.max(e.currentTarget.duration * 1000, 3000),
-                  60000,
-                );
-                setDuration(ms);
-                progressAtPauseRef.current = 0;
-                setProgress(0);
-              }}
               onLoadStart={() => setMediaLoading(true)}
+              onLoadedData={() => setMediaLoading(false)}
             />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
@@ -508,24 +467,15 @@ export function StatusViewer() {
               key={slideKey}
               src={mediaUrl}
               alt=""
-              className={cn(
-                "max-h-[85vh] w-full object-contain",
-                mediaLoading && "opacity-0",
-              )}
-              onLoad={() => {
-                setMediaLoading(false);
-                setDuration(5000);
-                progressAtPauseRef.current = 0;
-                setProgress(0);
-              }}
-              onLoadStart={() => setMediaLoading(true)}
+              className="max-h-[85vh] w-full object-contain"
+              onLoad={() => setMediaLoading(false)}
             />
           )
         ) : null}
 
-        {mediaLoading && hasMedia && (
-          <Loader2 className="absolute h-10 w-10 animate-spin text-white" />
-        )}
+        {mediaLoading && isVideo && hasMedia ? (
+          <Loader2 className="absolute h-6 w-6 animate-spin text-white/80" />
+        ) : null}
 
         {current.caption && (
           <div
@@ -558,31 +508,6 @@ export function StatusViewer() {
         )}
       </div>
 
-      <div className="absolute inset-0 z-10 flex">
-        <button
-          type="button"
-          className="h-full w-1/3"
-          aria-label="Previous"
-          onClick={handlePrev}
-          onMouseDown={pauseProgress}
-          onMouseUp={resumeProgress}
-          onMouseLeave={resumeProgress}
-          onTouchStart={pauseProgress}
-          onTouchEnd={resumeProgress}
-        />
-        <button
-          type="button"
-          className="h-full flex-1"
-          aria-label="Next"
-          onClick={handleNext}
-          onMouseDown={pauseProgress}
-          onMouseUp={resumeProgress}
-          onMouseLeave={resumeProgress}
-          onTouchStart={pauseProgress}
-          onTouchEnd={resumeProgress}
-        />
-      </div>
-
       {canMessagePoster && (
         <div className="absolute bottom-0 left-0 right-0 z-30 flex items-end gap-2 bg-gradient-to-t from-black/80 to-transparent px-3 pb-4 pt-8">
           {error && (
@@ -598,12 +523,11 @@ export function StatusViewer() {
             maxLength={2000}
             onFocus={() => {
               setReplyFocused(true);
-              setPaused(true);
-              progressAtPauseRef.current = progress;
+              setPlaybackPaused(true);
             }}
             onBlur={() => {
               setReplyFocused(false);
-              setPaused(false);
+              setPlaybackPaused(false);
             }}
             className="max-h-24 min-h-10 flex-1 resize-none rounded-full border-0 bg-white/12 px-3.5 py-2.5 text-sm text-white placeholder:text-white/50 focus:outline-none focus:ring-0"
           />
@@ -633,7 +557,7 @@ export function StatusViewer() {
               setViewsOpen(false);
               setDmTarget(null);
               setReplyText("");
-              setPaused(false);
+              setPlaybackPaused(false);
             }}
           />
           <div className="max-h-[70vh] rounded-t-2xl bg-background text-foreground shadow-xl">
@@ -648,7 +572,7 @@ export function StatusViewer() {
                   setViewsOpen(false);
                   setDmTarget(null);
                   setReplyText("");
-                  setPaused(false);
+                  setPlaybackPaused(false);
                 }}
                 aria-label="Close"
               >

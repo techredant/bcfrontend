@@ -15,4 +15,4 @@ export const TEXT_BACKGROUNDS = [
   "#1a1a2e",
 ] as const;
 
-export const STATUS_RING_SIZE = 68;
+export const STATUS_RING_SIZE = 60;

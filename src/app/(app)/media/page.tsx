@@ -19,7 +19,6 @@ import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
 
 const PAGE_SIZE = 50;
-const MAX_AUTO_PAGES = 20;
 
 type MediaTab = "videos" | "audio" | "images";
 
@@ -43,34 +42,35 @@ export default function MediaPage() {
   const [commentPost, setCommentPost] = useState<Post | null>(null);
 
   const load = useCallback(async () => {
-    setLoading(true);
+    const feedMedia = sortMediaPostsNewestFirst(
+      useFeedStore.getState().posts.filter((p) => (p.media?.length ?? 0) > 0),
+    );
+    if (feedMedia.length > 0) {
+      setPosts(feedMedia);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
     try {
       const token = await getToken();
-      const allPosts: Post[] = [];
-      let page = 1;
-      let keepLoading = true;
-
-      while (keepLoading && page <= MAX_AUTO_PAGES) {
-        const params = new URLSearchParams({
-          page: String(page),
-          limit: String(PAGE_SIZE),
-        });
-        if (currentLevel?.type) params.set("levelType", currentLevel.type);
-        if (currentLevel?.value) params.set("levelValue", currentLevel.value);
-        const data = await apiGet<Post[]>(
-          `/api/posts/media?${params.toString()}`,
-          token,
-        );
-        const list = Array.isArray(data) ? data : [];
-        allPosts.push(...list);
-        keepLoading = list.length >= PAGE_SIZE;
-        page += 1;
-      }
-
-      setPosts(sortMediaPostsNewestFirst(allPosts));
+      const params = new URLSearchParams({
+        page: "1",
+        limit: String(PAGE_SIZE),
+      });
+      if (currentLevel?.type) params.set("levelType", currentLevel.type);
+      if (currentLevel?.value) params.set("levelValue", currentLevel.value);
+      const data = await apiGet<Post[]>(
+        `/api/posts/media?${params.toString()}`,
+        token,
+      );
+      const list = Array.isArray(data) ? data : [];
+      setPosts((prev) =>
+        sortMediaPostsNewestFirst(mergeMediaPosts(list, feedMedia.length ? feedMedia : prev)),
+      );
     } catch (err) {
       console.error(err);
-      setPosts([]);
+      if (feedMedia.length === 0) setPosts([]);
     } finally {
       setLoading(false);
     }

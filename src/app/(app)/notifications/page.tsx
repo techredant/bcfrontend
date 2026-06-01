@@ -4,9 +4,10 @@ import { useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { NotificationItem } from "@/components/notifications/notification-item";
+import { NotificationListSkeleton } from "@/components/notifications/notification-list-skeleton";
 import { Button } from "@/components/ui/button";
 import { useNotificationsPage } from "@/hooks/useNotifications";
-import { useActiveMarketLives } from "@/hooks/use-active-market-lives";
+import { useActiveLiveHosts } from "@/providers/active-live-hosts-provider";
 import { filterActiveLivestreamNotifications } from "@/lib/livestream-notifications";
 import {
   NOTIFICATION_SECTIONS,
@@ -32,7 +33,7 @@ export default function NotificationsPage() {
     markAllRead,
     removeNotification,
   } = useNotificationsPage();
-  const { activeLiveCallIds } = useActiveMarketLives();
+  const { activeLiveCallIds } = useActiveLiveHosts();
 
   const visibleNotifications = useMemo(
     () => filterActiveLivestreamNotifications(notifications, activeLiveCallIds),
@@ -106,10 +107,8 @@ export default function NotificationsPage() {
         </div>
       </header>
 
-      {refreshing && visibleNotifications.length === 0 ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-        </div>
+      {(loading || refreshing) && visibleNotifications.length === 0 ? (
+        <NotificationListSkeleton />
       ) : visibleNotifications.length === 0 ? (
         <div className="px-4 py-16 text-center text-muted-foreground">
           <p className="font-semibold text-foreground">No notifications yet</p>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
-import { apiGet } from "@/lib/api";
+import { fetchMembersBundle, getMembersBundleCached } from "@/lib/members-bundle";
 import { useUserStore } from "@/stores/userStore";
 import type { AppUser } from "@/types/user";
 
@@ -19,42 +19,48 @@ export function useChatContacts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const applyBundle = useCallback((bundle: Awaited<ReturnType<typeof fetchMembersBundle>>) => {
+    const byId = new Map(bundle.members.map((u) => [u.clerkId, u]));
+    const followingIds = (bundle.following ?? []).filter((id) => id !== myId);
+    const followerIds = (bundle.followers ?? []).filter((id) => id !== myId);
+    setFollowing(
+      followingIds
+        .map((id) => byId.get(id))
+        .filter((u): u is AppUser => Boolean(u)),
+    );
+    setFollowers(
+      followerIds
+        .map((id) => byId.get(id))
+        .filter((u): u is AppUser => Boolean(u)),
+    );
+  }, [myId]);
+
   const load = useCallback(async () => {
     if (!myId) return;
-    setLoading(true);
     setError(null);
+
+    const cached = getMembersBundleCached(myId);
+    if (cached) {
+      applyBundle(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
     try {
-      const token = await getToken();
-      const [state, usersRes] = await Promise.all([
-        apiGet<FollowState>(`/api/users/${myId}/follow-state`, token),
-        apiGet<{ users?: AppUser[] }>(`/api/users?clerkId=${myId}`, token),
-      ]);
-
-      const users = usersRes.users ?? [];
-      const byId = new Map(users.map((u) => [u.clerkId, u]));
-
-      const followingIds = (state.following ?? []).filter((id) => id !== myId);
-      const followerIds = (state.followers ?? []).filter((id) => id !== myId);
-
-      setFollowing(
-        followingIds
-          .map((id) => byId.get(id))
-          .filter((u): u is AppUser => Boolean(u)),
-      );
-      setFollowers(
-        followerIds
-          .map((id) => byId.get(id))
-          .filter((u): u is AppUser => Boolean(u)),
-      );
+      const bundle = await fetchMembersBundle(myId, getToken);
+      applyBundle(bundle);
     } catch (err) {
       console.error(err);
       setError("Could not load contacts");
-      setFollowing([]);
-      setFollowers([]);
+      if (!cached) {
+        setFollowing([]);
+        setFollowers([]);
+      }
     } finally {
       setLoading(false);
     }
-  }, [getToken, myId]);
+  }, [getToken, myId, applyBundle]);
 
   useEffect(() => {
     void load();

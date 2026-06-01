@@ -23,6 +23,9 @@ export type AppUser = {
   pendingFirstName?: string;
   pendingLastName?: string;
   pendingCompanyName?: string;
+  pendingCounty?: string;
+  pendingConstituency?: string;
+  pendingWard?: string;
   pendingImage?: string;
   provider?: string;
 };

@@ -3,12 +3,23 @@
 import { createContext, useContext, useEffect } from "react";
 import { useActiveMarketLives } from "@/hooks/use-active-market-lives";
 import { presenceStore } from "@/lib/presence-store";
+import type { MarketplaceProduct } from "@/types/marketplace";
 
 type ActiveLiveHostsContextValue = {
   isUserLive: (userId?: string | null) => boolean;
   isUserInAudio: (userId?: string | null) => boolean;
   getUserLiveCallId: (userId?: string | null) => string | undefined;
   getUserAudioCallId: (userId?: string | null) => string | undefined;
+  isProductLive: (
+    product: Pick<MarketplaceProduct, "_id" | "userId"> & {
+      seller?: { clerkId?: string } | null;
+    },
+  ) => boolean;
+  getLiveCallId: (
+    product: Pick<MarketplaceProduct, "_id" | "userId"> & {
+      seller?: { clerkId?: string } | null;
+    },
+  ) => string | undefined;
   activeLiveCallIds: Set<string>;
   activeAudioCallIds: Set<string>;
   refresh: () => void;
@@ -28,12 +39,14 @@ export function ActiveLiveHostsProvider({
     isUserInAudio,
     getUserLiveCallId,
     getUserAudioCallId,
+    isProductLive,
+    getLiveCallId,
     activeLiveCallIds,
     activeAudioCallIds,
     liveHostIds,
     audioHostIds,
     refresh,
-  } = useActiveMarketLives();
+  } = useActiveMarketLives(true);
 
   useEffect(() => {
     presenceStore.setLiveUsers(liveHostIds);
@@ -50,6 +63,8 @@ export function ActiveLiveHostsProvider({
         isUserInAudio,
         getUserLiveCallId,
         getUserAudioCallId,
+        isProductLive,
+        getLiveCallId,
         activeLiveCallIds,
         activeAudioCallIds,
         refresh,
@@ -68,6 +83,8 @@ export function useActiveLiveHosts() {
       isUserInAudio: () => false,
       getUserLiveCallId: () => undefined,
       getUserAudioCallId: () => undefined,
+      isProductLive: () => false,
+      getLiveCallId: () => undefined,
       activeLiveCallIds: new Set<string>(),
       activeAudioCallIds: new Set<string>(),
       refresh: () => {},

@@ -1,12 +1,18 @@
 import { create } from "zustand";
 import type { Post } from "@/types/post";
 
+export function feedLevelKey(levelType: string, levelValue: string) {
+  return `${levelType}::${levelValue}`;
+}
+
 type FeedState = {
   posts: Post[];
   loadingPosts: boolean;
   loadingMore: boolean;
   hasMorePosts: boolean;
   page: number;
+  activeLevelKey: string | null;
+  levelCache: Record<string, Post[]>;
   setPosts: (posts: Post[]) => void;
   appendPosts: (posts: Post[]) => void;
   prependPost: (post: Post) => void;
@@ -17,15 +23,20 @@ type FeedState = {
   setLoadingMore: (v: boolean) => void;
   setHasMorePosts: (v: boolean) => void;
   setPage: (page: number) => void;
+  setActiveLevelKey: (key: string | null) => void;
+  hydrateFromLevelCache: (key: string) => boolean;
+  saveLevelCache: (key: string, posts: Post[]) => void;
   resetFeed: () => void;
 };
 
-export const useFeedStore = create<FeedState>((set) => ({
+export const useFeedStore = create<FeedState>((set, get) => ({
   posts: [],
   loadingPosts: false,
   loadingMore: false,
   hasMorePosts: true,
   page: 1,
+  activeLevelKey: null,
+  levelCache: {},
   setPosts: (posts) => set({ posts }),
   appendPosts: (incoming) =>
     set((s) => {
@@ -54,6 +65,24 @@ export const useFeedStore = create<FeedState>((set) => ({
   setLoadingMore: (loadingMore) => set({ loadingMore }),
   setHasMorePosts: (hasMorePosts) => set({ hasMorePosts }),
   setPage: (page) => set({ page }),
+  setActiveLevelKey: (activeLevelKey) => set({ activeLevelKey }),
+  hydrateFromLevelCache: (key) => {
+    const cached = get().levelCache[key];
+    if (!cached?.length) return false;
+    set({
+      posts: cached,
+      activeLevelKey: key,
+      page: 2,
+      hasMorePosts: true,
+      loadingPosts: false,
+    });
+    return true;
+  },
+  saveLevelCache: (key, posts) =>
+    set((s) => ({
+      levelCache: { ...s.levelCache, [key]: posts },
+      activeLevelKey: key,
+    })),
   resetFeed: () =>
     set({
       posts: [],
@@ -61,5 +90,6 @@ export const useFeedStore = create<FeedState>((set) => ({
       hasMorePosts: true,
       loadingPosts: false,
       loadingMore: false,
+      activeLevelKey: null,
     }),
 }));

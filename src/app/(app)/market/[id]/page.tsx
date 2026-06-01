@@ -16,12 +16,13 @@ import {
   Zap,
 } from "lucide-react";
 import { LivePulseBadge } from "@/components/market/live-pulse-badge";
-import { useActiveMarketLives } from "@/hooks/use-active-market-lives";
+import { useActiveLiveHosts } from "@/providers/active-live-hosts-provider";
 import {
   marketLiveHubPath,
   marketLiveWatchPath,
   productToMarketLive,
 } from "@/lib/market-live";
+import { ProductDetailSkeleton } from "@/components/market/product-detail-skeleton";
 import { BoostListingDialog } from "@/components/market/boost-listing-dialog";
 import { EditProductDialog } from "@/components/market/edit-product-dialog";
 import { MarketMessageSellerButton } from "@/components/market/market-message-seller-button";
@@ -60,7 +61,7 @@ export default function ProductDetailPage({
   const [favorited, setFavorited] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [boostOpen, setBoostOpen] = useState(false);
-  const { isProductLive, getLiveCallId } = useActiveMarketLives(!!product);
+  const { isProductLive, getLiveCallId } = useActiveLiveHosts();
 
   const loadProduct = useCallback(async () => {
     if (!id) return;
@@ -102,11 +103,7 @@ export default function ProductDetailPage({
   };
 
   if (loading) {
-    return (
-      <div className="flex min-h-[40vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
+    return <ProductDetailSkeleton />;
   }
 
   if (!product) return null;

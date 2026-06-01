@@ -1,14 +1,13 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { apiGet } from "@/lib/api";
-import { useFeedStore } from "@/stores/feedStore";
+import { feedLevelKey, useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
 
 const PAGE_SIZE = 50;
-const MAX_AUTO_PAGES = 20;
 
 export function useFeed() {
   const { getToken } = useAuth();
@@ -25,48 +24,48 @@ export function useFeed() {
     setLoadingMore,
     setHasMorePosts,
     setPage,
-    resetFeed,
+    hydrateFromLevelCache,
+    saveLevelCache,
   } = useFeedStore();
 
+  const levelKey = currentLevel
+    ? feedLevelKey(currentLevel.type, currentLevel.value)
+    : null;
+  const lastFetchedLevelRef = useRef<string | null>(null);
+
   const fetchPage = useCallback(
-    async (pageNum: number, replace = false) => {
-      if (!currentLevel) return;
+    async (
+      pageNum: number,
+      replace = false,
+      options?: { silent?: boolean },
+    ) => {
+      if (!currentLevel || !levelKey) return;
       const token = await getToken();
       const isFirst = pageNum === 1;
-      if (isFirst) setLoadingPosts(true);
-      else setLoadingMore(true);
+      const silent = options?.silent === true;
+
+      if (isFirst && !silent) setLoadingPosts(true);
+      else if (!isFirst) setLoadingMore(true);
 
       try {
-        if (replace && isFirst) {
-          const allPosts: Post[] = [];
-          let nextPage = 1;
-          let keepLoading = true;
-
-          while (keepLoading && nextPage <= MAX_AUTO_PAGES) {
-            const data = await apiGet<Post[]>(
-              `/api/posts?levelType=${currentLevel.type}&levelValue=${encodeURIComponent(currentLevel.value)}&page=${nextPage}&limit=${PAGE_SIZE}`,
-              token,
-            );
-            const list = Array.isArray(data) ? data : [];
-            allPosts.push(...list);
-            keepLoading = list.length >= PAGE_SIZE;
-            nextPage += 1;
-          }
-
-          setPosts(allPosts);
-          setHasMorePosts(keepLoading);
-          setPage(nextPage);
-          return;
-        }
-
         const data = await apiGet<Post[]>(
           `/api/posts?levelType=${currentLevel.type}&levelValue=${encodeURIComponent(currentLevel.value)}&page=${pageNum}&limit=${PAGE_SIZE}`,
           token,
         );
         const list = Array.isArray(data) ? data : [];
-        appendPosts(list);
+
+        if (replace || isFirst) {
+          setPosts(list);
+          saveLevelCache(levelKey, list);
+        } else {
+          appendPosts(list);
+          const merged = useFeedStore.getState().posts;
+          saveLevelCache(levelKey, merged);
+        }
+
         setHasMorePosts(list.length >= PAGE_SIZE);
         setPage(pageNum + 1);
+        lastFetchedLevelRef.current = levelKey;
       } catch (err) {
         console.error("Feed fetch error:", err);
       } finally {
@@ -76,6 +75,7 @@ export function useFeed() {
     },
     [
       currentLevel,
+      levelKey,
       getToken,
       setPosts,
       appendPosts,
@@ -83,25 +83,35 @@ export function useFeed() {
       setLoadingMore,
       setHasMorePosts,
       setPage,
+      saveLevelCache,
     ],
   );
 
   const refreshFeed = useCallback(() => {
-    resetFeed();
     return fetchPage(1, true);
-  }, [resetFeed, fetchPage]);
+  }, [fetchPage]);
 
   const loadMore = useCallback(() => {
     if (loadingMore || !hasMorePosts) return;
-    return fetchPage(page + 1);
+    return fetchPage(page, false);
   }, [loadingMore, hasMorePosts, page, fetchPage]);
 
   useEffect(() => {
-    if (currentLevel) {
-      resetFeed();
-      void fetchPage(1, true);
+    if (!currentLevel || !levelKey) return;
+
+    const state = useFeedStore.getState();
+    const hydrated = hydrateFromLevelCache(levelKey);
+    const sameLevelWithPosts =
+      state.activeLevelKey === levelKey && state.posts.length > 0;
+
+    if (hydrated || sameLevelWithPosts) {
+      void fetchPage(1, true, { silent: true });
+      return;
     }
-  }, [currentLevel, fetchPage, resetFeed]);
+
+    setPosts([]);
+    void fetchPage(1, true);
+  }, [currentLevel?.type, currentLevel?.value, levelKey, fetchPage, hydrateFromLevelCache, setPosts]);
 
   return {
     posts,

@@ -5,7 +5,7 @@ import { useAuth } from "@clerk/nextjs";
 import { useFeed } from "@/hooks/useFeed";
 import { PostCard } from "@/components/feed/post-card";
 import { SponsoredAdCard } from "@/components/ads/sponsored-ad-card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { FeedPostSkeletonList } from "@/components/feed/feed-post-skeleton";
 import { cn } from "@/lib/utils";
 import { fetchAdsForFeed } from "@/lib/ads-api";
 import { mergeFeedWithAds } from "@/lib/merge-feed-ads";
@@ -30,8 +30,15 @@ export function FeedList({ variant = "default" }: FeedListProps) {
   useFeedPresenceSync(posts);
 
   useEffect(() => {
+    if (posts.length === 0) {
+      setFeedItems([]);
+      return;
+    }
+
+    setFeedItems(posts as FeedItem[]);
+
     let cancelled = false;
-    (async () => {
+    void (async () => {
       try {
         const { ads, feedAdInterval } = await fetchAdsForFeed({
           viewerClerkId: userId ?? undefined,
@@ -44,9 +51,10 @@ export function FeedList({ variant = "default" }: FeedListProps) {
           );
         }
       } catch {
-        if (!cancelled) setFeedItems(posts as FeedItem[]);
+        /* keep posts-only list */
       }
     })();
+
     return () => {
       cancelled = true;
     };
@@ -67,23 +75,7 @@ export function FeedList({ variant = "default" }: FeedListProps) {
   }, [loadMore, hasMorePosts]);
 
   if (loadingPosts && posts.length === 0) {
-    return (
-      <div className={cn("px-2", isHome && "space-y-1")}>
-        {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="flex gap-2.5 rounded-xl px-3 py-2.5"
-          >
-            <Skeleton className="h-11 w-11 shrink-0 rounded-full" />
-            <div className="flex-1 space-y-2.5 pt-1">
-              <Skeleton className="h-3.5 w-28 rounded-full" />
-              <Skeleton className="h-4 w-full rounded-lg" />
-              <Skeleton className="h-4 w-[85%] rounded-lg" />
-            </div>
-          </div>
-        ))}
-      </div>
-    );
+    return <FeedPostSkeletonList className={cn(isHome && "space-y-1")} />;
   }
 
   if (!loadingPosts && posts.length === 0) {

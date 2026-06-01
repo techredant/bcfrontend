@@ -3,6 +3,7 @@
 import { useFeed } from "@/hooks/useFeed";
 import { PostCard } from "@/components/feed/post-card";
 import { LevelSwitcher } from "@/components/feed/level-switcher";
+import { FeedPostSkeletonList } from "@/components/feed/feed-post-skeleton";
 
 export default function ExplorePage() {
   const { posts, loadingPosts } = useFeed();
@@ -14,7 +15,7 @@ export default function ExplorePage() {
       </header>
       <LevelSwitcher />
       {loadingPosts && posts.length === 0 ? (
-        <p className="p-8 text-center text-muted-foreground">Loading trends…</p>
+        <FeedPostSkeletonList />
       ) : (
         posts.map((post) => (
           <PostCard key={post._id} post={post} allPosts={posts} />

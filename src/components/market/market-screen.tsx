@@ -11,7 +11,8 @@ import {
   TrendingUp,
   Zap,
 } from "lucide-react";
-import { useActiveMarketLives } from "@/hooks/use-active-market-lives";
+import { useActiveLiveHosts } from "@/providers/active-live-hosts-provider";
+import { CACHE_TTL, fetchWithCache } from "@/lib/stale-fetch";
 import { marketLiveWatchPath } from "@/lib/market-live";
 import { ProductCard } from "@/components/market/product-card";
 import { MarketSkeleton } from "@/components/market/market-skeleton";
@@ -36,7 +37,8 @@ export function MarketScreen() {
   const [promoted, setPromoted] = useState<MarketplaceProduct[]>([]);
   const [trending, setTrending] = useState<MarketplaceProduct[]>([]);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
-  const { isProductLive, getLiveCallId } = useActiveMarketLives();
+  const skipFilterReloadRef = useRef(true);
+  const { isProductLive, getLiveCallId } = useActiveLiveHosts();
 
   const activeFilters: ProductFilters = {
     ...filters,
@@ -57,9 +59,16 @@ export function MarketScreen() {
 
   const loadHighlights = useCallback(async () => {
     try {
-      const [p, t] = await Promise.all([fetchPromoted(), fetchTrending()]);
-      setPromoted(p);
-      setTrending(t);
+      const data = await fetchWithCache(
+        "market:highlights",
+        async () => {
+          const [p, t] = await Promise.all([fetchPromoted(), fetchTrending()]);
+          return { promoted: p, trending: t };
+        },
+        { ttl: CACHE_TTL.marketHighlights },
+      );
+      setPromoted(data.promoted);
+      setTrending(data.trending);
     } catch {
       /* optional sections */
     }
@@ -72,6 +81,10 @@ export function MarketScreen() {
   }, []);
 
   useEffect(() => {
+    if (skipFilterReloadRef.current) {
+      skipFilterReloadRef.current = false;
+      return;
+    }
     const t = setTimeout(() => {
       void initialLoad();
     }, 400);
