@@ -174,7 +174,11 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
     ? `${displayUser.firstName ?? ""} ${displayUser.lastName ?? ""}`.trim() ||
       "Member"
     : displayUser.companyName || "Member";
-  const avatarSrc = accountImage(displayUser, null);
+  const avatarSrc = accountImage(
+    displayUser,
+    null,
+    isOwnProfile ? (meId ?? clerkId) : undefined,
+  );
   const profileUpdatePending =
     isOwnProfile && isProfileUpdatePending(displayUser);
   const followers = displayUser.followers ?? [];

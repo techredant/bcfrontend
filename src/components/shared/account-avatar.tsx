@@ -1,6 +1,7 @@
 "use client";
 
 import { memo } from "react";
+import { useAuth } from "@clerk/nextjs";
 import { cn } from "@/lib/utils";
 import { accountImage, accountDisplayName } from "@/lib/account-display";
 import { useUserStore } from "@/stores/userStore";
@@ -18,13 +19,14 @@ const sizeClass = {
 };
 
 function AccountAvatarInner({ className, size = "sm" }: AccountAvatarProps) {
+  const { userId } = useAuth();
   const userDetails = useUserStore((s) => s.userDetails);
-  const src = accountImage(userDetails, null);
+  const src = accountImage(userDetails, null, userId);
   const name = accountDisplayName(userDetails, null);
 
   return (
     <Avatar className={cn(sizeClass[size], className)}>
-      {src ? <AvatarImage src={src} alt={name} /> : null}
+      {src ? <AvatarImage key={src} src={src} alt={name} /> : null}
       <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
     </Avatar>
   );

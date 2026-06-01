@@ -112,7 +112,7 @@ function PresenceAvatarInner({
       className={cn("h-full w-full", className)}
       style={{ width: size, height: size }}
     >
-      {image ? <AvatarImage src={image} alt="" /> : null}
+      {image ? <AvatarImage key={image} src={image} alt="" /> : null}
       <AvatarFallback>{fallback[0]?.toUpperCase() ?? "?"}</AvatarFallback>
     </Avatar>
   );

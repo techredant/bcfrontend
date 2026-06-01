@@ -1,3 +1,4 @@
+import { isProfileUpdatePending } from "@/lib/profile-update";
 import { formatNickHandle } from "@/lib/utils";
 import type { AppUser } from "@/types/user";
 
@@ -26,8 +27,26 @@ export function getLiveProfileFields(user: AppUser | null | undefined) {
 export function accountImage(
   userDetails: AppUser | null | undefined,
   clerkUser?: ClerkUserLike,
+  viewerClerkId?: string | null,
 ): string | undefined {
-  return userDetails?.image ?? clerkUser?.imageUrl ?? undefined;
+  if (userDetails) {
+    const isOwnProfile =
+      Boolean(viewerClerkId) &&
+      Boolean(userDetails.clerkId) &&
+      viewerClerkId === userDetails.clerkId;
+
+    if (
+      isOwnProfile &&
+      userDetails.pendingImage &&
+      (isProfileUpdatePending(userDetails) || !userDetails.image)
+    ) {
+      return userDetails.pendingImage;
+    }
+
+    return userDetails.image ?? clerkUser?.imageUrl ?? undefined;
+  }
+
+  return clerkUser?.imageUrl ?? undefined;
 }
 
 export function accountDisplayName(

@@ -40,6 +40,7 @@ export function EditProfileDialog({
   const { user } = useUser();
   const { getToken } = useAuth();
   const setUserDetails = useUserStore((s) => s.setUserDetails);
+  const updateUserDetails = useUserStore((s) => s.updateUserDetails);
 
   const [loading, setLoading] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -151,8 +152,33 @@ export function EditProfileDialog({
 
       const savedUser = res.data?.user;
       if (savedUser) {
-        setUserDetails(savedUser);
-        onUpdated?.(savedUser);
+        const mergedUser: AppUser = {
+          ...savedUser,
+          pendingImage: savedUser.pendingImage || finalImage || savedUser.image,
+          pendingFirstName:
+            savedUser.pendingFirstName ??
+            (isPersonal ? firstName.trim() : undefined),
+          pendingLastName:
+            savedUser.pendingLastName ??
+            (isPersonal ? lastName.trim() : undefined),
+          pendingCompanyName:
+            savedUser.pendingCompanyName ??
+            (!isPersonal ? companyName.trim() : undefined),
+        };
+        setUserDetails(mergedUser);
+        setImagePreview(mergedUser.pendingImage ?? mergedUser.image ?? "");
+        setImageFile(null);
+        onUpdated?.(mergedUser);
+      } else {
+        updateUserDetails({
+          pendingImage: finalImage,
+          pendingFirstName: isPersonal ? firstName.trim() : undefined,
+          pendingLastName: isPersonal ? lastName.trim() : undefined,
+          pendingCompanyName: !isPersonal ? companyName.trim() : undefined,
+          profileUpdateAt: new Date(Date.now() + 60_000).toISOString(),
+        });
+        setImagePreview(finalImage);
+        setImageFile(null);
       }
 
       toast.success("Update scheduled", {
@@ -166,8 +192,13 @@ export function EditProfileDialog({
           message?: string;
         };
         if (data?.user) {
-          setUserDetails(data.user);
-          onUpdated?.(data.user);
+          const mergedUser: AppUser = {
+            ...data.user,
+            pendingImage: data.user.pendingImage || finalImage || data.user.image,
+          };
+          setUserDetails(mergedUser);
+          setImagePreview(mergedUser.pendingImage ?? mergedUser.image ?? "");
+          onUpdated?.(mergedUser);
         }
         toast.error("Could not update", {
           description:

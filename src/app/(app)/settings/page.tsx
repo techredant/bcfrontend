@@ -30,6 +30,9 @@ export default function SettingsPage() {
           open={editOpen}
           onOpenChange={setEditOpen}
           userDetails={userDetails}
+          onUpdated={() => {
+            void refreshUser();
+          }}
         />
       ) : null}
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
