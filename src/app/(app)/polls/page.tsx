@@ -9,6 +9,7 @@ import { apiGet, apiPost } from "@/lib/api";
 import { useUserStore } from "@/stores/userStore";
 import {
   PresenceAvatar,
+  PresenceAudioLabel,
   PresenceLiveLabel,
 } from "@/components/presence/presence-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -122,6 +123,7 @@ function PollCard({
           <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
             <span className="font-bold">{name}</span>
             <PresenceLiveLabel userId={poll.creatorId} />
+            <PresenceAudioLabel userId={poll.creatorId} />
             {poll.creator?.isVerified && <VerifiedBadge size={14} />}
             {poll.creator?.nickName ? (
               <span className="text-sm text-muted-foreground">

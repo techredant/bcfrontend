@@ -1,117 +1,36 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RtcCall } from "@/lib/rtc/rtc-call";
-import { useStreamVideoClient } from "@/lib/rtc";
 import { useAuth } from "@clerk/nextjs";
 import {
-  isMarketLiveCall,
-  parseMarketCallId,
-} from "@/lib/market-live";
-import { isStreamCallOnAir, isStreamCallActive } from "@/lib/stream-call-status";
+  buildActiveSessionMaps,
+  type ActiveSession,
+} from "@/lib/active-sessions";
+import { fetchActiveLives } from "@/lib/rtc/agora-api";
 import type { MarketplaceProduct } from "@/types/marketplace";
 
 const POLL_MS = 25_000;
 const MIN_FETCH_MS = 12_000;
 
-function readCustom(call: RtcCall): Record<string, unknown> | undefined {
-  const fromState = call.state?.custom as Record<string, unknown> | undefined;
-  if (fromState && Object.keys(fromState).length > 0) return fromState;
-  const raw = call.state as { settings?: { custom?: Record<string, unknown> } };
-  return raw?.settings?.custom;
-}
-
-function hostIdFromCall(call: RtcCall): string | undefined {
-  const custom = readCustom(call);
-  const parsed = parseMarketCallId(call.id);
-  return (
-    (typeof custom?.hostUserId === "string" && custom.hostUserId) ||
-    call.state?.createdBy?.id ||
-    parsed.hostId ||
-    undefined
-  );
-}
-
-function registerCall(
-  call: RtcCall,
-  liveHostIds: Set<string>,
-  callIdByHostId: Map<string, string>,
-  liveProductIds: Set<string>,
-  liveSellerIds: Set<string>,
-  callIdByProductId: Map<string, string>,
-  callIdBySellerId: Map<string, string>,
-) {
-  if (!isStreamCallOnAir(call)) return;
-
-  const hostId = hostIdFromCall(call);
-  if (hostId) {
-    const key = String(hostId);
-    liveHostIds.add(key);
-    if (!callIdByHostId.has(key)) {
-      callIdByHostId.set(key, call.id);
-    }
-  }
-
-  if (!isMarketLiveCall(call)) return;
-
-  const custom = readCustom(call);
-  const parsed = parseMarketCallId(call.id);
-
-  const sellerId = hostId;
-  const productId =
-    (typeof custom?.productId === "string" && custom.productId) ||
-    parsed.productId;
-
-  if (productId) {
-    liveProductIds.add(String(productId));
-    callIdByProductId.set(String(productId), call.id);
-  }
-  if (sellerId) {
-    liveSellerIds.add(String(sellerId));
-    if (!callIdBySellerId.has(String(sellerId))) {
-      callIdBySellerId.set(String(sellerId), call.id);
-    }
-  }
-}
-
-async function buildLiveMaps(calls: RtcCall[]) {
-  const liveHostIds = new Set<string>();
-  const callIdByHostId = new Map<string, string>();
-  const liveProductIds = new Set<string>();
-  const liveSellerIds = new Set<string>();
-  const callIdByProductId = new Map<string, string>();
-  const callIdBySellerId = new Map<string, string>();
-  const activeLiveCallIds = new Set<string>();
-
-  const candidates = (calls ?? []).filter((c) => isStreamCallActive(c));
-
-  for (const call of candidates) {
-    if (!isStreamCallActive(call)) continue;
-    activeLiveCallIds.add(call.id);
-    registerCall(
-      call,
-      liveHostIds,
-      callIdByHostId,
-      liveProductIds,
-      liveSellerIds,
-      callIdByProductId,
-      callIdBySellerId,
-    );
-  }
-
-  return {
-    liveHostIds,
-    callIdByHostId,
-    liveProductIds,
-    liveSellerIds,
-    callIdByProductId,
-    callIdBySellerId,
-    activeLiveCallIds,
-  };
+function parseSessions(raw: Array<Record<string, unknown>>): ActiveSession[] {
+  return raw
+    .map((s) => ({
+      callId: String(s.callId ?? ""),
+      hostClerkId:
+        typeof s.hostClerkId === "string" ? s.hostClerkId : undefined,
+      hostName: typeof s.hostName === "string" ? s.hostName : undefined,
+      variant: typeof s.variant === "string" ? s.variant : undefined,
+      status: typeof s.status === "string" ? s.status : undefined,
+      roomTitle: typeof s.roomTitle === "string" ? s.roomTitle : undefined,
+      custom:
+        typeof s.custom === "object" && s.custom
+          ? (s.custom as Record<string, unknown>)
+          : undefined,
+    }))
+    .filter((s) => s.callId.length > 0);
 }
 
 export function useActiveMarketLives(enabled = true) {
-  const client = useStreamVideoClient();
   const { userId } = useAuth();
   const [liveProductIds, setLiveProductIds] = useState<Set<string>>(
     () => new Set(),
@@ -120,9 +39,13 @@ export function useActiveMarketLives(enabled = true) {
     () => new Set(),
   );
   const [liveHostIds, setLiveHostIds] = useState<Set<string>>(() => new Set());
+  const [audioHostIds, setAudioHostIds] = useState<Set<string>>(() => new Set());
   const [callIdByHostId, setCallIdByHostId] = useState<Map<string, string>>(
     () => new Map(),
   );
+  const [callIdByAudioHostId, setCallIdByAudioHostId] = useState<
+    Map<string, string>
+  >(() => new Map());
   const [callIdByProductId, setCallIdByProductId] = useState<
     Map<string, string>
   >(() => new Map());
@@ -132,6 +55,9 @@ export function useActiveMarketLives(enabled = true) {
   const [activeLiveCallIds, setActiveLiveCallIds] = useState<Set<string>>(
     () => new Set(),
   );
+  const [activeAudioCallIds, setActiveAudioCallIds] = useState<Set<string>>(
+    () => new Set(),
+  );
   const [liveRevision, setLiveRevision] = useState(0);
 
   const lastFetchRef = useRef(0);
@@ -139,27 +65,36 @@ export function useActiveMarketLives(enabled = true) {
 
   const fetchLives = useCallback(
     async (force = false) => {
-      if (!enabled || !client || !userId || inflightRef.current) return;
+      if (!enabled || !userId || inflightRef.current) return;
 
       const now = Date.now();
       if (!force && now - lastFetchRef.current < MIN_FETCH_MS) return;
 
       inflightRef.current = true;
       try {
-        const res = await client.queryCalls({
-          filter_conditions: { type: "livestream" },
-          sort: [{ field: "created_at", direction: -1 }],
-          limit: 40,
-        });
+        const [communityRaw, marketRaw, audioRaw] = await Promise.all([
+          fetchActiveLives("community").catch(() => []),
+          fetchActiveLives("market").catch(() => []),
+          fetchActiveLives("audio").catch(() => []),
+        ]);
 
-        const maps = await buildLiveMaps(res.calls ?? []);
+        const sessions = [
+          ...parseSessions(communityRaw),
+          ...parseSessions(marketRaw),
+          ...parseSessions(audioRaw),
+        ];
+
+        const maps = buildActiveSessionMaps(sessions);
         setLiveHostIds(maps.liveHostIds);
-        setCallIdByHostId(maps.callIdByHostId);
+        setAudioHostIds(maps.audioHostIds);
+        setCallIdByHostId(maps.callIdByLiveHostId);
+        setCallIdByAudioHostId(maps.callIdByAudioHostId);
         setLiveProductIds(maps.liveProductIds);
         setLiveSellerIds(maps.liveSellerIds);
         setCallIdByProductId(maps.callIdByProductId);
         setCallIdBySellerId(maps.callIdBySellerId);
         setActiveLiveCallIds(maps.activeLiveCallIds);
+        setActiveAudioCallIds(maps.activeAudioCallIds);
         setLiveRevision((n) => n + 1);
         lastFetchRef.current = Date.now();
       } catch {
@@ -168,7 +103,7 @@ export function useActiveMarketLives(enabled = true) {
         inflightRef.current = false;
       }
     },
-    [client, enabled, userId],
+    [enabled, userId],
   );
 
   useEffect(() => {
@@ -214,6 +149,14 @@ export function useActiveMarketLives(enabled = true) {
     [liveHostIds],
   );
 
+  const isUserInAudio = useCallback(
+    (targetUserId?: string | null) => {
+      if (!targetUserId) return false;
+      return audioHostIds.has(String(targetUserId));
+    },
+    [audioHostIds],
+  );
+
   const getUserLiveCallId = useCallback(
     (targetUserId?: string | null) => {
       if (!targetUserId) return undefined;
@@ -222,15 +165,27 @@ export function useActiveMarketLives(enabled = true) {
     [callIdByHostId],
   );
 
+  const getUserAudioCallId = useCallback(
+    (targetUserId?: string | null) => {
+      if (!targetUserId) return undefined;
+      return callIdByAudioHostId.get(String(targetUserId));
+    },
+    [callIdByAudioHostId],
+  );
+
   const refresh = useCallback(() => fetchLives(true), [fetchLives]);
 
   return {
     isProductLive,
     getLiveCallId,
     isUserLive,
+    isUserInAudio,
     getUserLiveCallId,
+    getUserAudioCallId,
     liveHostIds,
+    audioHostIds,
     activeLiveCallIds,
+    activeAudioCallIds,
     refresh,
     liveRevision,
   };

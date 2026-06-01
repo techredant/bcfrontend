@@ -9,6 +9,7 @@ import { API_PUBLIC_URL } from "@/constants/api";
 import { formatNickHandle } from "@/lib/utils";
 import {
   PresenceAvatar,
+  PresenceAudioLabel,
   PresenceLiveLabel,
 } from "@/components/presence/presence-avatar";
 import { Button } from "@/components/ui/button";
@@ -261,8 +262,10 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
           />
         ) : null}
         <div className="mt-3">
-          <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-x-1 gap-y-0.5">
             <h1 className="text-xl font-bold">{name}</h1>
+            <PresenceLiveLabel userId={clerkId} />
+            <PresenceAudioLabel userId={clerkId} />
             {displayUser.isVerified && <VerifiedBadge />}
           </div>
           {displayUser.nickName && (

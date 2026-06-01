@@ -14,6 +14,7 @@ import { formatPostLevel, getPoliticalColors } from "@/constants/political-theme
 import { useUserStore } from "@/stores/userStore";
 import {
   PresenceAvatar,
+  PresenceAudioLabel,
   PresenceLiveLabel,
 } from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
@@ -308,6 +309,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
               {authorName(post)}
             </Link>
             <PresenceLiveLabel userId={profileId} className="shrink-0" />
+            <PresenceAudioLabel userId={profileId} className="shrink-0" />
             {post.user?.isVerified && <VerifiedBadge size={15} />}
             {post.user?.nickName && (
               <span className="truncate text-[15px] text-muted-foreground">

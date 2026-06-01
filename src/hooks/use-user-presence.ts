@@ -9,6 +9,7 @@ import {
 const OFFLINE_SNAPSHOT: UserPresenceSnapshot = {
   isOnline: false,
   isLive: false,
+  isInAudio: false,
 };
 
 export function useUserPresence(

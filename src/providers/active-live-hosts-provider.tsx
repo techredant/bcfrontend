@@ -6,8 +6,11 @@ import { presenceStore } from "@/lib/presence-store";
 
 type ActiveLiveHostsContextValue = {
   isUserLive: (userId?: string | null) => boolean;
+  isUserInAudio: (userId?: string | null) => boolean;
   getUserLiveCallId: (userId?: string | null) => string | undefined;
+  getUserAudioCallId: (userId?: string | null) => string | undefined;
   activeLiveCallIds: Set<string>;
+  activeAudioCallIds: Set<string>;
   refresh: () => void;
 };
 
@@ -22,9 +25,13 @@ export function ActiveLiveHostsProvider({
 }) {
   const {
     isUserLive,
+    isUserInAudio,
     getUserLiveCallId,
+    getUserAudioCallId,
     activeLiveCallIds,
+    activeAudioCallIds,
     liveHostIds,
+    audioHostIds,
     refresh,
   } = useActiveMarketLives();
 
@@ -32,9 +39,21 @@ export function ActiveLiveHostsProvider({
     presenceStore.setLiveUsers(liveHostIds);
   }, [liveHostIds]);
 
+  useEffect(() => {
+    presenceStore.setAudioUsers(audioHostIds);
+  }, [audioHostIds]);
+
   return (
     <ActiveLiveHostsContext.Provider
-      value={{ isUserLive, getUserLiveCallId, activeLiveCallIds, refresh }}
+      value={{
+        isUserLive,
+        isUserInAudio,
+        getUserLiveCallId,
+        getUserAudioCallId,
+        activeLiveCallIds,
+        activeAudioCallIds,
+        refresh,
+      }}
     >
       {children}
     </ActiveLiveHostsContext.Provider>
@@ -46,8 +65,11 @@ export function useActiveLiveHosts() {
   if (!ctx) {
     return {
       isUserLive: () => false,
+      isUserInAudio: () => false,
       getUserLiveCallId: () => undefined,
+      getUserAudioCallId: () => undefined,
       activeLiveCallIds: new Set<string>(),
+      activeAudioCallIds: new Set<string>(),
       refresh: () => {},
     };
   }

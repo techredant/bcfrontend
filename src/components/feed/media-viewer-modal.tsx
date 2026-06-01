@@ -18,6 +18,7 @@ import { ReciteModal } from "@/components/feed/recite-modal";
 import { useSharePost } from "@/hooks/use-share-post";
 import {
   PresenceAvatar,
+  PresenceAudioLabel,
   PresenceLiveLabel,
 } from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
@@ -404,6 +405,7 @@ export function MediaViewerModal({
                             {activeAuthorName}
                           </Link>
                           <PresenceLiveLabel userId={activeProfileId} />
+                          <PresenceAudioLabel userId={activeProfileId} />
                           {activeAuthor?.isVerified && <VerifiedBadge size={14} />}
                         </div>
                         <div className="flex flex-wrap items-center gap-1 text-xs text-white/70">
