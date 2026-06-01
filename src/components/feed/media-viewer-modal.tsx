@@ -13,8 +13,9 @@ import {
   PostViewIcon,
 } from "@/components/feed/post-action-icons";
 import { useAuth } from "@clerk/nextjs";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { ReciteModal } from "@/components/feed/recite-modal";
+import { useSharePost } from "@/hooks/use-share-post";
 import {
   PresenceAvatar,
   PresenceLiveLabel,
@@ -26,7 +27,7 @@ import {
   isVideoMedia,
   resolveMediaUrls,
 } from "@/lib/media-utils";
-import { cn, formatNickHandle, stripNickPrefix } from "@/lib/utils";
+import { cn, formatNickHandle } from "@/lib/utils";
 import { formatPostLevel } from "@/constants/political-theme";
 import { getPostBody } from "@/components/feed/post-body";
 import { useFeedStore } from "@/stores/feedStore";
@@ -56,7 +57,14 @@ export function MediaViewerModal({
   const userDetails = useUserStore((s) => s.userDetails);
   const clerkId = userDetails?.clerkId ?? userId;
   const updateFeedPost = useFeedStore((s) => s.updatePost);
+  const { handleRecite, handleRecast, incrementViews } = useSharePost();
   const [postOverrides, setPostOverrides] = useState<Record<string, Post>>({});
+  const [reciteOpen, setReciteOpen] = useState(false);
+  const [reciteLoading, setReciteLoading] = useState(false);
+  const [recastLoading, setRecastLoading] = useState(false);
+  const [engagedPosts, setEngagedPosts] = useState<
+    Record<string, { recited?: boolean; reposted?: boolean }>
+  >({});
   const basePostsWithMedia = useMemo(
     () => (posts ?? []).filter((post) => (post.media?.length ?? 0) > 0),
     [posts],
@@ -157,24 +165,56 @@ export function MediaViewerModal({
     }
   };
 
-  const handleRecastActivePost = async () => {
-    if (!activePost || !clerkId) return;
-    try {
+  const activeEngagement = activePost
+    ? engagedPosts[activePost._id]
+    : undefined;
+  const activeRecited = Boolean(activeEngagement?.recited);
+  const activeReposted = Boolean(activeEngagement?.reposted);
+
+  const openReciteForActivePost = () => {
+    if (!activePost) return;
+    setReciteOpen(true);
+    void (async () => {
       const token = await getToken();
-      const nickname =
-        stripNickPrefix(userDetails?.nickName) ||
-        userDetails?.firstName ||
-        "Member";
-      const updated = await apiPost<Post>(
-        `/api/posts/${activePost._id}/recast`,
-        { userId: clerkId, nickname },
-        token,
-      );
-      applyPostUpdate(updated);
-    } catch (err) {
-      console.error(err);
-      toast.error("Could not recast");
+      await incrementViews(activePost._id, token);
+    })();
+  };
+
+  const onReciteSubmit = async (text: string) => {
+    if (!activePost) return false;
+    setReciteLoading(true);
+    const ok = await handleRecite(activePost, text);
+    if (ok) {
+      setEngagedPosts((prev) => ({
+        ...prev,
+        [activePost._id]: { ...prev[activePost._id], recited: true },
+      }));
+      const bumped = {
+        ...activePost,
+        quoteCount: (activePost.quoteCount ?? 0) + 1,
+        reciteCount: (activePost.reciteCount ?? 0) + 1,
+      };
+      applyPostUpdate(bumped);
     }
+    setReciteLoading(false);
+    return ok;
+  };
+
+  const onRecastActivePost = async () => {
+    if (!activePost || activeReposted || recastLoading) return;
+    setRecastLoading(true);
+    const ok = await handleRecast(activePost, "");
+    if (ok) {
+      setEngagedPosts((prev) => ({
+        ...prev,
+        [activePost._id]: { ...prev[activePost._id], reposted: true },
+      }));
+      applyPostUpdate({
+        ...activePost,
+        recastCount: (activePost.recastCount ?? 0) + 1,
+      });
+    }
+    setRecastLoading(false);
   };
 
   const goPrev = () => {
@@ -251,6 +291,7 @@ export function MediaViewerModal({
   if (!current) return null;
 
   return (
+    <>
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-70 bg-black/90 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
@@ -412,21 +453,36 @@ export function MediaViewerModal({
                     </button>
                     <button
                       type="button"
-                      onClick={() => toast.message("Recite is available in the mobile app")}
-                      className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
+                      onClick={openReciteForActivePost}
+                      className={cn(
+                        "flex flex-col items-center gap-1 rounded-full drop-shadow hover:scale-105",
+                        activeRecited ? "text-primary" : "text-white",
+                      )}
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostReciteIcon size={22} className="text-white" />
+                        <PostReciteIcon
+                          size={22}
+                          active={activeRecited}
+                          className={!activeRecited ? "text-white" : undefined}
+                        />
                       </span>
                       <span className="text-xs font-bold">{quoteCount}</span>
                     </button>
                     <button
                       type="button"
-                      onClick={() => void handleRecastActivePost()}
-                      className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
+                      disabled={activeReposted || recastLoading}
+                      onClick={() => void onRecastActivePost()}
+                      className={cn(
+                        "flex flex-col items-center gap-1 rounded-full drop-shadow hover:scale-105 disabled:opacity-50",
+                        activeReposted ? "text-primary" : "text-white",
+                      )}
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostRecastIcon size={22} className="text-white" />
+                        <PostRecastIcon
+                          size={22}
+                          active={activeReposted}
+                          className={!activeReposted ? "text-white" : undefined}
+                        />
                       </span>
                       <span className="text-xs font-bold">{recastCount}</span>
                     </button>
@@ -495,5 +551,16 @@ export function MediaViewerModal({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+
+    {activePost ? (
+      <ReciteModal
+        open={reciteOpen}
+        onOpenChange={setReciteOpen}
+        post={activePost}
+        loading={reciteLoading}
+        onSubmit={onReciteSubmit}
+      />
+    ) : null}
+    </>
   );
 }

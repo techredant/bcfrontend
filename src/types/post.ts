@@ -10,19 +10,31 @@ export type PostAuthor = {
 
 export type Post = {
   _id: string;
+  type?: string;
   text?: string;
   caption?: string;
+  quote?: string | null;
   media?: string[];
+  reciteMedia?: string[];
   levelType?: string;
   levelValue?: string;
+  userId?: string;
   user?: PostAuthor;
   likes?: string[];
   recasts?: string[];
   recites?: string[];
   recastCount?: number;
+  reciteCount?: number;
   quoteCount?: number;
   views?: number;
   commentCount?: number;
+  originalPostId?: string;
+  reciteUserId?: string;
+  reciteFirstName?: string;
+  reciteLastName?: string;
+  reciteNickName?: string;
+  reciteCompanyName?: string;
+  reciteImage?: string;
   createdAt?: string;
   updatedAt?: string;
   isRecast?: boolean;

@@ -10,6 +10,7 @@ type FeedState = {
   setPosts: (posts: Post[]) => void;
   appendPosts: (posts: Post[]) => void;
   prependPost: (post: Post) => void;
+  replacePost: (tempId: string, post: Post) => void;
   updatePost: (post: Post) => void;
   removePost: (postId: string) => void;
   setLoadingPosts: (v: boolean) => void;
@@ -38,6 +39,10 @@ export const useFeedStore = create<FeedState>((set) => ({
   prependPost: (post) =>
     set((s) => ({
       posts: [post, ...s.posts.filter((p) => p._id !== post._id)],
+    })),
+  replacePost: (tempId, post) =>
+    set((s) => ({
+      posts: s.posts.map((p) => (p._id === tempId ? post : p)),
     })),
   updatePost: (updated) =>
     set((s) => ({

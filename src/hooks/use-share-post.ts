@@ -1,0 +1,218 @@
+"use client";
+
+import { useCallback } from "react";
+import { useAuth } from "@clerk/nextjs";
+import { toast } from "sonner";
+import { apiPost } from "@/lib/api";
+import { buildOptimisticSharePost, isTempPostId } from "@/lib/build-share-post";
+import { useFeedStore } from "@/stores/feedStore";
+import { useUserStore } from "@/stores/userStore";
+import type { Post } from "@/types/post";
+
+function bumpSourceEngagement(
+  source: Post,
+  field: "recastCount" | "quoteCount" | "reciteCount",
+): Post {
+  const current =
+    field === "recastCount"
+      ? typeof source.recastCount === "number"
+        ? source.recastCount
+        : 0
+      : field === "quoteCount"
+        ? typeof source.quoteCount === "number"
+          ? source.quoteCount
+          : 0
+        : typeof source.reciteCount === "number"
+          ? source.reciteCount
+          : 0;
+
+  return {
+    ...source,
+    [field]: current + 1,
+    ...(field === "reciteCount" ? { quoteCount: (source.quoteCount ?? 0) + 1 } : {}),
+  };
+}
+
+export function useSharePost() {
+  const { getToken, userId } = useAuth();
+  const userDetails = useUserStore((s) => s.userDetails);
+  const clerkId = userDetails?.clerkId ?? userId;
+  const prependPost = useFeedStore((s) => s.prependPost);
+  const replacePost = useFeedStore((s) => s.replacePost);
+  const removePost = useFeedStore((s) => s.removePost);
+  const updatePost = useFeedStore((s) => s.updatePost);
+
+  const incrementRecasts = useCallback(
+    async (postId: string, token: string | null) => {
+      if (isTempPostId(postId)) return null;
+      try {
+        return await apiPost<Post>(`/api/posts/${postId}/recastCount`, {}, token);
+      } catch (err) {
+        console.error(err);
+        return null;
+      }
+    },
+    [],
+  );
+
+  const incrementRecite = useCallback(
+    async (postId: string, token: string | null) => {
+      if (isTempPostId(postId)) return null;
+      try {
+        return await apiPost<Post>(`/api/posts/${postId}/reciteCount`, {}, token);
+      } catch (err) {
+        console.error(err);
+        return null;
+      }
+    },
+    [],
+  );
+
+  const incrementViews = useCallback(
+    async (postId: string, token: string | null) => {
+      if (isTempPostId(postId)) return;
+      try {
+        await apiPost(`/api/posts/${postId}/view`, {}, token);
+      } catch (err) {
+        console.error(err);
+      }
+    },
+    [],
+  );
+
+  const handleRecite = useCallback(
+    async (sourcePost: Post, text: string): Promise<boolean> => {
+      if (!clerkId || !userDetails) {
+        toast.error("Sign in to recite");
+        return false;
+      }
+
+      const trimmed = text.trim();
+      if (!trimmed) return false;
+
+      const tempId = `temp-recite-${Date.now()}`;
+      const optimistic = buildOptimisticSharePost({
+        type: "recite",
+        tempId,
+        userDetails,
+        sourcePost,
+        quote: trimmed,
+      });
+
+      prependPost(optimistic);
+
+      const payload = {
+        userId: clerkId,
+        reciteUserId: sourcePost.user?.clerkId ?? sourcePost.userId,
+        reciteImage: sourcePost.user?.image,
+        reciteFirstName: sourcePost.user?.firstName ?? sourcePost.user?.companyName,
+        reciteLastName: sourcePost.user?.lastName,
+        reciteNickName: sourcePost.user?.nickName ?? "Anonymous",
+        caption: sourcePost.caption,
+        reciteMedia: sourcePost.media,
+        levelType: sourcePost.levelType,
+        levelValue: sourcePost.levelValue,
+        quote: trimmed,
+        originalPostId: sourcePost._id,
+        type: "recite",
+      };
+
+      try {
+        const token = await getToken();
+        const created = await apiPost<Post>("/api/posts", payload, token);
+        replacePost(tempId, created);
+        updatePost(bumpSourceEngagement(sourcePost, "reciteCount"));
+        await incrementViews(sourcePost._id, token);
+        const refreshed = await incrementRecite(sourcePost._id, token);
+        if (refreshed) updatePost(refreshed);
+        toast.success("Recite published");
+        return true;
+      } catch (err) {
+        console.error(err);
+        removePost(tempId);
+        toast.error("Could not publish recite");
+        return false;
+      }
+    },
+    [
+      clerkId,
+      userDetails,
+      prependPost,
+      replacePost,
+      removePost,
+      updatePost,
+      getToken,
+      incrementViews,
+      incrementRecite,
+    ],
+  );
+
+  const handleRecast = useCallback(
+    async (sourcePost: Post, text = ""): Promise<boolean> => {
+      if (!clerkId || !userDetails) {
+        toast.error("Sign in to recast");
+        return false;
+      }
+
+      const tempId = `temp-recast-${Date.now()}`;
+      const optimistic = buildOptimisticSharePost({
+        type: "recast",
+        tempId,
+        userDetails,
+        sourcePost,
+        quote: text || null,
+      });
+
+      prependPost(optimistic);
+
+      const payload = {
+        userId: clerkId,
+        originalPostId: sourcePost._id,
+        caption: sourcePost.caption || "",
+        quote: text || null,
+        levelType: sourcePost.levelType,
+        levelValue: sourcePost.levelValue,
+        type: "recast",
+        reciteUserId: sourcePost.user?.clerkId ?? "",
+        reciteFirstName: sourcePost.user?.firstName ?? sourcePost.user?.companyName,
+        reciteLastName: sourcePost.user?.lastName ?? "",
+        reciteNickName: sourcePost.user?.nickName ?? "",
+        reciteImage: sourcePost.user?.image ?? "",
+      };
+
+      try {
+        const token = await getToken();
+        const created = await apiPost<Post>("/api/posts", payload, token);
+        replacePost(tempId, created);
+        updatePost(bumpSourceEngagement(sourcePost, "recastCount"));
+        await incrementRecasts(sourcePost._id, token);
+        await incrementViews(sourcePost._id, token);
+        toast.success("Recasted to your feed");
+        return true;
+      } catch (err) {
+        console.error(err);
+        removePost(tempId);
+        toast.error("Could not recast");
+        return false;
+      }
+    },
+    [
+      clerkId,
+      userDetails,
+      prependPost,
+      replacePost,
+      removePost,
+      updatePost,
+      getToken,
+      incrementRecasts,
+      incrementViews,
+    ],
+  );
+
+  return {
+    clerkId,
+    handleRecite,
+    handleRecast,
+    incrementViews,
+  };
+}

@@ -8,9 +8,8 @@ import {
 import { useAuth } from "@clerk/nextjs";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 import { apiPost } from "@/lib/api";
-import { cn, formatNickHandle, stripNickPrefix } from "@/lib/utils";
+import { cn, formatNickHandle } from "@/lib/utils";
 import { formatPostLevel, getPoliticalColors } from "@/constants/political-theme";
 import { useUserStore } from "@/stores/userStore";
 import {
@@ -19,6 +18,12 @@ import {
 } from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { getPostBody } from "@/components/feed/post-body";
+import { ReciteModal } from "@/components/feed/recite-modal";
+import {
+  SharedPostEmbed,
+  ShareAttribution,
+} from "@/components/feed/shared-post-content";
+import { useSharePost } from "@/hooks/use-share-post";
 import { LikeBubbles } from "@/components/feed/like-bubbles";
 import { CommentModal } from "@/components/feed/comment-modal";
 import { MediaViewerModal } from "@/components/feed/media-viewer-modal";
@@ -163,13 +168,21 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
   const userDetails = useUserStore((s) => s.userDetails);
   const clerkId = userDetails?.clerkId ?? userId;
   const updatePost = useFeedStore((s) => s.updatePost);
+  const { handleRecite, handleRecast, incrementViews } = useSharePost();
   const [likeBurst, setLikeBurst] = useState(0);
   const [localLikes, setLocalLikes] = useState<string[]>(post.likes ?? []);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [commentPost, setCommentPost] = useState<Post>(post);
   const [mediaOpen, setMediaOpen] = useState(false);
   const [mediaIndex, setMediaIndex] = useState(0);
+  const [reciteOpen, setReciteOpen] = useState(false);
+  const [reciteLoading, setReciteLoading] = useState(false);
+  const [recited, setRecited] = useState(false);
+  const [reposted, setReposted] = useState(false);
+  const [recastLoading, setRecastLoading] = useState(false);
   const isHome = variant === "home";
+  const postType = post.type as string | undefined;
+  const isRecitePost = postType === "recite";
   const body = getPostBody(post);
   const civic = getPoliticalColors(resolvedTheme === "dark");
   const isOwner = Boolean(clerkId && post.user?.clerkId === clerkId);
@@ -229,23 +242,28 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
     }
   };
 
-  const handleRecast = async () => {
-    if (!clerkId) return;
-    try {
+  const openReciteModal = () => {
+    setReciteOpen(true);
+    void (async () => {
       const token = await getToken();
-      const nickname =
-        stripNickPrefix(userDetails?.nickName) ||
-        userDetails?.firstName ||
-        "Member";
-      const updated = await apiPost<Post>(
-        `/api/posts/${post._id}/recast`,
-        { userId: clerkId, nickname },
-        token,
-      );
-      updatePost(updated);
-    } catch (err) {
-      console.error(err);
-    }
+      await incrementViews(post._id, token);
+    })();
+  };
+
+  const onReciteSubmit = async (text: string) => {
+    setReciteLoading(true);
+    const ok = await handleRecite(post, text);
+    if (ok) setRecited(true);
+    setReciteLoading(false);
+    return ok;
+  };
+
+  const onRecast = async () => {
+    if (reposted || recastLoading) return;
+    setRecastLoading(true);
+    const ok = await handleRecast(post, "");
+    if (ok) setReposted(true);
+    setRecastLoading(false);
   };
 
   const profileId = post.user?.clerkId;
@@ -326,7 +344,19 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
           <CollapsiblePostBody body={body} accentColor={civic.chipText} />
         ) : null}
 
-        {post.media && post.media.length > 0 && (
+        {isRecitePost ? (
+          <SharedPostEmbed
+            post={post}
+            onMediaClick={(i) => {
+              setMediaIndex(i);
+              setMediaOpen(true);
+            }}
+          />
+        ) : null}
+
+        <ShareAttribution post={post} />
+
+        {!isRecitePost && post.media && post.media.length > 0 && (
           <div
             className={cn(
               "mt-1 w-full overflow-hidden rounded-xl bg-muted/30",
@@ -364,20 +394,30 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                 </div>
               </ActionItem>
 
-              <ActionItem
-                onClick={() =>
-                  toast.message("Recite — use mobile app for full quote flow")
-                }
-              >
-                <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <PostReciteIcon />
+              <ActionItem onClick={openReciteModal} active={recited}>
+                <div
+                  className={cn(
+                    "flex flex-row items-center gap-1",
+                    recited ? "text-primary" : "text-muted-foreground",
+                  )}
+                >
+                  <PostReciteIcon active={recited} activeColor={civic.chipText} />
                   <ActionCount count={quoteCount} />
                 </div>
               </ActionItem>
 
-              <ActionItem onClick={() => void handleRecast()}>
-                <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <PostRecastIcon />
+              <ActionItem
+                onClick={() => void onRecast()}
+                disabled={reposted || recastLoading}
+                active={reposted}
+              >
+                <div
+                  className={cn(
+                    "flex flex-row items-center gap-1",
+                    reposted ? "text-primary" : "text-muted-foreground",
+                  )}
+                >
+                  <PostRecastIcon active={reposted} activeColor={civic.chipText} />
                   <ActionCount count={recastCount} />
                 </div>
               </ActionItem>
@@ -412,6 +452,14 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
           </div>
         </div>
       </motion.article>
+
+      <ReciteModal
+        open={reciteOpen}
+        onOpenChange={setReciteOpen}
+        post={post}
+        loading={reciteLoading}
+        onSubmit={onReciteSubmit}
+      />
 
       <CommentModal
         post={commentPost}
