@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@clerk/nextjs";
 import {
   Search,
   Radio,
@@ -26,6 +27,7 @@ import {
   panelCardHover,
   panelItemHover,
 } from "@/components/layout/panel-card-styles";
+import { liveCallHref } from "@/lib/live-host";
 import { cn } from "@/lib/utils";
 
 const itemLift = panelItemHover;
@@ -171,6 +173,7 @@ function SectionLabel({
 }
 
 export function RightPanel() {
+  const { userId } = useAuth();
   const currentLevel = useUserStore((s) => s.currentLevel);
   const searchQuery = useUiStore((s) => s.searchQuery);
   const setSearchQuery = useUiStore((s) => s.setSearchQuery);
@@ -340,7 +343,7 @@ export function RightPanel() {
               liveCalls.map((call) => (
                 <Link
                   key={call.id}
-                  href={`/live/${call.id}`}
+                  href={liveCallHref(call.id, call, userId)}
                   className={cn(
                     "group flex items-center gap-3 rounded-xl bg-linear-to-r from-[#FE2C55]/10 to-card/80 p-3 transition-all",
                     itemLift,

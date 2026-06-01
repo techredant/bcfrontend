@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { Radio, Plus } from "lucide-react";
 import type { RtcCall } from "@/lib/rtc/rtc-call";
@@ -9,14 +10,15 @@ import { useStreamVideoClient } from "@/lib/rtc";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { isCommunityLiveCall } from "@/lib/market-live";
+import { liveCallHref } from "@/lib/live-host";
 import {
   callListTitle,
   getStreamCallDisplayStatus,
   sortCallsForDisplay,
 } from "@/lib/stream-call-status";
-import { joinLivestreamAsHost } from "@/lib/call-media";
-
 export function LiveDashboard() {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
   const client = useStreamVideoClient();
   const { userId } = useAuth();
   const [calls, setCalls] = useState<RtcCall[]>([]);
@@ -59,14 +61,12 @@ export function LiveDashboard() {
 
   const onAirCount = onAirCalls.length;
 
-  const startLive = async () => {
-    if (!client || !userId) return;
-    const call = client.call("livestream", `live-${userId}-${Date.now()}`);
-    await call.getOrCreate({
-      data: { custom: { title: "Live", hostUserId: userId } },
+  const startLive = () => {
+    if (!userId) return;
+    const callId = `live-${userId}-${Date.now()}`;
+    startTransition(() => {
+      router.push(`/live/${callId}?host=true`);
     });
-    await joinLivestreamAsHost(call, { variant: "community" });
-    window.location.href = `/live/${call.id}?host=true`;
   };
 
   return (
@@ -115,7 +115,7 @@ export function LiveDashboard() {
               return (
                 <Link
                   key={call.id}
-                  href={`/live/${call.id}`}
+                  href={liveCallHref(call.id, call, userId)}
                   className="flex items-center gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:bg-accent/40"
                 >
                   <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-500/20">

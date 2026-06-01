@@ -3,6 +3,7 @@
 import { startTransition, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { isFeedSessionPath } from "@/lib/feed-session-routes";
 
 const CLEAR_DELAY_MS = 180;
 const FAILSAFE_TIMEOUT_MS = 8000;
@@ -43,6 +44,7 @@ function shouldTrackAnchor(anchor: HTMLAnchorElement, event: MouseEvent) {
   const url = new URL(rawHref, window.location.href);
   if (!isInternalNavigation(url)) return false;
   if (isSameLocation(url)) return false;
+  if (isFeedSessionPath(url.pathname)) return false;
   return true;
 }
 
@@ -117,7 +119,11 @@ export function NavigationLoadingProvider({
     const maybeStartLoading = (url?: string | URL | null) => {
       if (!url) return;
       const nextUrl = new URL(String(url), window.location.href);
-      if (isInternalNavigation(nextUrl) && !isSameLocation(nextUrl)) {
+      if (
+        isInternalNavigation(nextUrl) &&
+        !isSameLocation(nextUrl) &&
+        !isFeedSessionPath(nextUrl.pathname)
+      ) {
         startLoading();
       }
     };

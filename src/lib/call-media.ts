@@ -134,15 +134,21 @@ export async function joinLivestreamAsHost(
   call: RtcCall,
   options?: { rejoin?: boolean; variant?: "community" | "market" | "audio" },
 ): Promise<void> {
-  if (call.state.callingState === RtcConnectionState.LEFT) return;
+  const rejoin = Boolean(options?.rejoin);
+
+  if (call.state.callingState === RtcConnectionState.LEFT && !rejoin) return;
 
   await withCallJoinLock(call.id, async () => {
-    if (call.state.callingState === RtcConnectionState.LEFT) return;
+    if (call.state.callingState === RtcConnectionState.LEFT && !rejoin) return;
+
+    if (rejoin) {
+      call.state.endedAt = null;
+    }
 
     if (call.state.callingState !== RtcConnectionState.JOINED) {
       await call.join({
         video: true,
-        create: !options?.rejoin,
+        create: !rejoin,
         role: "host",
       });
     }

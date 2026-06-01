@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useUser } from "@clerk/nextjs";
 import {
   CallingState,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/rtc";
 import { uidMatchesClerkId } from "@/lib/agora-uid";
 import { ArrowLeft, Hand, Loader2, Mic, MicOff, Radio, XCircle } from "lucide-react";
+import { FeedSessionSkeleton } from "@/components/feed/feed-session-skeleton";
 import { Button } from "@/components/ui/button";
 import { BroadcastActiveCallControls } from "@/components/call/broadcast-call-controls";
 import { StreamConnectionOverlay } from "@/components/call/stream-connection-overlay";
@@ -27,6 +29,16 @@ import {
 import { notifyLiveStarted } from "@/lib/notify-live-started";
 import { configureCallDefaults } from "@/lib/stream-call-lifecycle";
 import { joinLivestreamAsHost } from "@/lib/call-media";
+import {
+  hydrateLiveCallFromActiveSession,
+  isCallCreator,
+  isLiveRejoin,
+  resolveLiveHostRole,
+} from "@/lib/live-host";
+import {
+  leaveLiveViewer,
+  startLiveSession,
+} from "@/lib/rtc/agora-api";
 import { cn } from "@/lib/utils";
 
 type Variant = "community" | "market";
@@ -151,8 +163,8 @@ function LiveCallUI({
   });
 
   const hangup = async () => {
-    if (call?.isCreatedByMe) {
-      await call.endCall();
+    if (isCallCreator(call, myUserId)) {
+      await call?.endCall();
     } else {
       await call?.leave();
     }
@@ -323,6 +335,7 @@ export function LiveViewer({
   variant?: Variant;
   marketProduct?: MarketLiveProduct | null;
 }) {
+  const router = useRouter();
   const client = useStreamVideoClient();
   const { user } = useUser();
   const [call, setCall] = useState<ReturnType<
@@ -341,47 +354,78 @@ export function LiveViewer({
   }, [client, callId]);
 
   useEffect(() => {
-    if (!streamCall) return;
+    if (!streamCall || !user?.id) return;
 
     let cancelled = false;
     notifySentRef.current = false;
+    const hostClerkId = user.id;
+    const apiVariant = isMarket ? "market" : "community";
 
     void (async () => {
       try {
-        if (isHost) {
-          await streamCall.getOrCreate({
-            data: {
-              custom: isMarket && user?.id
-                ? {
-                    title: marketProduct?.title ?? "Market Live",
-                    streamKind: STREAM_KIND_MARKET,
-                    hostUserId: user.id,
-                    marketLive: true,
-                    ...(marketProduct
-                      ? {
-                          productId: marketProduct.productId,
-                          productTitle: marketProduct.title,
-                          productPrice: marketProduct.price,
-                          productImage: marketProduct.image,
-                        }
-                      : {}),
-                  }
-                : undefined,
-            },
-          });
+        await streamCall.get().catch(() => {});
+        await hydrateLiveCallFromActiveSession(streamCall, callId, apiVariant);
+
+        const customData =
+          isMarket && hostClerkId
+            ? {
+                title: marketProduct?.title ?? "Market Live",
+                streamKind: STREAM_KIND_MARKET,
+                hostUserId: hostClerkId,
+                marketLive: true,
+                ...(marketProduct
+                  ? {
+                      productId: marketProduct.productId,
+                      productTitle: marketProduct.title,
+                      productPrice: marketProduct.price,
+                      productImage: marketProduct.image,
+                    }
+                  : {}),
+              }
+            : { title: "Live", hostUserId: hostClerkId, level: "home" };
+
+        const creatorRejoin =
+          isCallCreator(streamCall, hostClerkId) &&
+          streamCall.state.endedAt == null;
+        const joinAsHost = isHost || creatorRejoin;
+        const rejoin = isLiveRejoin(streamCall, hostClerkId);
+
+        if (joinAsHost) {
+          if (!rejoin) {
+            await streamCall.getOrCreate({
+              data: { custom: customData },
+            });
+          }
+
           await joinLivestreamAsHost(streamCall, {
-            variant: isMarket ? "market" : "community",
+            rejoin,
+            variant: apiVariant,
           });
-          if (user?.id && !notifySentRef.current) {
+
+          await startLiveSession({
+            callId,
+            hostClerkId,
+            variant: apiVariant,
+            roomTitle:
+              (typeof customData.title === "string" && customData.title) ||
+              "Live",
+            custom: customData,
+          }).catch(() => {});
+
+          if (!notifySentRef.current && !creatorRejoin) {
             notifySentRef.current = true;
             void notifyLiveStarted({
-              hostClerkId: user.id,
+              hostClerkId,
               callId,
-              title: marketProduct?.title ?? "Market Live",
+              title: marketProduct?.title ?? "Live",
             });
           }
         } else {
-          await streamCall.join({ create: false, role: "audience", video: false });
+          await streamCall.join({
+            create: false,
+            role: "audience",
+            video: false,
+          });
         }
 
         if (!cancelled) setCall(streamCall);
@@ -393,22 +437,18 @@ export function LiveViewer({
 
     return () => {
       cancelled = true;
-      void streamCall.leave().catch(() => {});
+      const creator = isCallCreator(streamCall, hostClerkId);
+      if (!creator) {
+        void leaveLiveViewer(callId).catch(() => {});
+      }
+      void streamCall.leave({ disconnectOnly: true }).catch(() => {});
       setCall(null);
     };
   }, [streamCall, callId, isHost, isMarket, marketProduct, user?.id]);
 
-  if (!client) {
-    return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
   if (error) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 p-8">
+      <div className="flex min-h-[min(100vh,720px)] flex-col items-center justify-center gap-4 p-8">
         <p className="text-muted-foreground">{error}</p>
         <Link href={backHref}>
           <Button variant="outline">Back</Button>
@@ -417,34 +457,42 @@ export function LiveViewer({
     );
   }
 
-  if (!call) {
+  const effectiveIsHost = resolveLiveHostRole(isHost, call, user?.id);
+
+  if (!client || !call) {
     return (
-      <div className="flex h-full items-center justify-center bg-black text-white">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
+      <FeedSessionSkeleton
+        variant="live"
+        title={isMarket ? "Market live" : "Live stream"}
+      />
     );
   }
 
+  const handleNavigateAway = async () => {
+    if (isCallCreator(call, user?.id)) {
+      await call.leave({ disconnectOnly: true }).catch(() => {});
+    }
+    router.push(backHref);
+  };
+
   return (
-    <div className="flex h-[calc(100vh-0px)] flex-col">
+    <div className="flex min-h-[min(100vh,800px)] flex-col">
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <Link href={backHref}>
-          <Button variant="ghost" size="icon">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-        </Link>
+        <Button variant="ghost" size="icon" onClick={() => void handleNavigateAway()}>
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
         <h1 className="font-bold">
           {isMarket ? "Market live" : "Live stream"}
         </h1>
       </div>
       <div className="flex min-h-0 flex-1 flex-col">
         <RtcSessionProvider call={call}>
-          <LivestreamAutoJoin isHost={isHost} />
+          <LivestreamAutoJoin isHost={effectiveIsHost} />
           <LiveCallUI
             variant={variant}
             marketProduct={marketProduct}
-            isHost={isHost}
-            onLeave={() => window.location.assign(backHref)}
+            isHost={effectiveIsHost}
+            onLeave={() => void handleNavigateAway()}
           />
         </RtcSessionProvider>
       </div>

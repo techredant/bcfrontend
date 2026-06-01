@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
@@ -18,7 +19,7 @@ import type { RtcCall } from "@/lib/rtc/rtc-call";
 import { useStreamVideoClient } from "@/lib/rtc";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { buildAudioRoomGetOrCreateRequest, writeAudioRoomMeta } from "@/lib/audio-room-call";
+import { writeAudioRoomMeta } from "@/lib/audio-room-call";
 import { purgeExpiredEndedCalls } from "@/lib/livestream-calls";
 import {
   callListTitle,
@@ -33,6 +34,8 @@ const CATEGORIES = ["All", "National", "County", "Debates", "Trending"] as const
 type Category = (typeof CATEGORIES)[number];
 
 export function AudioRooms() {
+  const router = useRouter();
+  const [, startTransition] = useTransition();
   const client = useStreamVideoClient();
   const { userId } = useAuth();
   const currentLevel = useUserStore((s) => s.currentLevel);
@@ -127,21 +130,11 @@ export function AudioRooms() {
 
       writeAudioRoomMeta(id, { title, category, level });
 
-      const call = client.call("audio_room", id);
-      await call.getOrCreate(
-        buildAudioRoomGetOrCreateRequest({
-          custom: {
-            title,
-            category,
-            level,
-            callMode: "audio",
-          },
-        }),
-      );
-
       setModalOpen(false);
       setRoomTitle("");
-      window.location.href = `/spaces/${call.id}?host=true`;
+      startTransition(() => {
+        router.push(`/spaces/${id}?host=true`);
+      });
     } catch (err) {
       console.error("Create audio room:", err);
     } finally {
