@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -11,9 +10,12 @@ import {
 } from "react";
 import type { Socket } from "socket.io-client";
 import { io } from "socket.io-client";
+import { useAudioRoomStageContext } from "@/hooks/use-audio-room-stage";
+import { API_PUBLIC_URL } from "@/constants/api";
 import { AgoraRtcClient } from "./rtc-call";
 import { fetchAgoraAppId } from "./agora-api";
 import { bindCallSignaling } from "./agora-signaling";
+import { OwnCapability } from "./index";
 import type { CallRingPayload } from "./types";
 
 type ContextValue = {
@@ -80,11 +82,58 @@ export function useRtcState() {
 export function useCallStateHooks() {
   const call = useRtcSession();
   const state = useRtcState();
+  const audioStage = useAudioRoomStageContext();
+
   return {
     useCallCallingState: () => state.callingState,
     useLocalParticipant: () => state.localParticipant,
     useRemoteParticipants: () => state.remoteParticipants,
-    useHasPermissions: () => true,
+    useParticipants: () => {
+      const local = state.localParticipant;
+      const remote = state.remoteParticipants;
+      return [
+        ...(local
+          ? [
+              {
+                ...local,
+                sessionId: "local",
+                isLocalParticipant: true,
+                isSpeaking: state.speakingUids.some(
+                  (uid) => String(uid) === String(local.uid),
+                ),
+              },
+            ]
+          : []),
+        ...remote.map((p) => ({
+          ...p,
+          sessionId: String(p.uid),
+          isLocalParticipant: false,
+          isSpeaking: state.speakingUids.some(
+            (uid) => String(uid) === String(p.uid),
+          ),
+        })),
+      ];
+    },
+    useCallCustomData: () => call?.state.custom ?? {},
+    useHasPermissions: (cap?: string) => {
+      if (!call) return false;
+      if (call.isCreatedByMe) return true;
+      const caps = call.state.ownCapabilities ?? [];
+      if (cap && caps.includes(cap)) return true;
+      if (
+        cap === OwnCapability.SEND_AUDIO &&
+        audioStage?.speakerUserIds.has(call.currentUserId)
+      ) {
+        return true;
+      }
+      if (
+        cap === OwnCapability.UPDATE_CALL_PERMISSIONS ||
+        cap === OwnCapability.MUTE_USERS
+      ) {
+        return false;
+      }
+      return !cap;
+    },
     useMicrophoneState: () => ({
       microphone: {
         enable: () => call?.microphone.enable(),
@@ -99,6 +148,21 @@ export function useCallStateHooks() {
         },
       },
       optimisticIsMute: call?.microphone.state.status !== "enabled",
+    }),
+    useScreenShareState: () => ({
+      screenShare: {
+        enable: () => call?.screenShare.enable(),
+        disable: () => call?.screenShare.disable(),
+        toggle: async () => {
+          if (!call) return;
+          if (call.screenShare.enabled) {
+            await call.screenShare.disable();
+          } else {
+            await call.screenShare.enable();
+          }
+        },
+      },
+      isEnabled: Boolean(call?.screenShare.enabled),
     }),
     useCameraState: () => ({
       camera: {
@@ -168,7 +232,7 @@ export function AgoraRtcProvider({
 
   useEffect(() => {
     if (!userId) return;
-    const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:3000";
+    const base = API_PUBLIC_URL;
     const sock = io(base, { transports: ["polling", "websocket"] });
     setSocket(sock);
     const join = () => sock.emit("join", userId);

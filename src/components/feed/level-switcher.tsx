@@ -77,7 +77,7 @@ export function LevelSwitcher({ variant = "tabs" }: { variant?: "tabs" | "pills"
             aria-selected={active}
             onClick={() => setCurrentLevel(level)}
             className={cn(
-              "relative shrink-0 px-4 py-3 text-sm font-semibold transition-colors",
+              "relative shrink-0 px-4 py-2 text-sm font-semibold transition-colors",
               active
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground/80",

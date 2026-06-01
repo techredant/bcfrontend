@@ -3,11 +3,6 @@
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import {
-  Heart,
-  MessageCircle,
-  Repeat2,
-  Eye,
-  Quote,
   MapPin,
 } from "lucide-react";
 import { useAuth } from "@clerk/nextjs";
@@ -29,6 +24,13 @@ import { CommentModal } from "@/components/feed/comment-modal";
 import { MediaViewerModal } from "@/components/feed/media-viewer-modal";
 import { PostMediaTile } from "@/components/feed/post-media-tile";
 import { PostOptionsMenu } from "@/components/feed/post-options-menu";
+import {
+  PostCommentIcon,
+  PostLikeIcon,
+  PostRecastIcon,
+  PostReciteIcon,
+  PostViewIcon,
+} from "@/components/feed/post-action-icons";
 import { resolveMediaUrl } from "@/lib/media-utils";
 import type { Post } from "@/types/post";
 import { useFeedStore } from "@/stores/feedStore";
@@ -64,7 +66,7 @@ function ActionItem({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex shrink-0 items-center justify-center rounded-full px-2 py-1.5 transition-colors hover:bg-muted/40 disabled:opacity-50",
+        "flex shrink-0 items-center justify-center rounded-full px-1.5 py-0.5 transition-colors hover:bg-muted/40 disabled:opacity-50",
         active && "text-[#E0245E]",
       )}
     >
@@ -131,11 +133,11 @@ function CollapsiblePostBody({
   }, [measureClamp]);
 
   return (
-    <div className="mt-2 px-4">
+    <div className="mt-0.5 px-4">
       <p
         ref={textRef}
         className={cn(
-          "whitespace-pre-wrap text-[15px] leading-[1.45]",
+          "whitespace-pre-wrap text-[15px] leading-snug",
           !expanded && "line-clamp-4",
         )}
       >
@@ -145,7 +147,7 @@ function CollapsiblePostBody({
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="mt-1 text-sm font-semibold hover:opacity-80"
+          className="mt-0.5 text-sm font-semibold hover:opacity-80"
           style={{ color: accentColor }}
         >
           {expanded ? "Show less" : "Show more"}
@@ -262,19 +264,18 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.18 }}
         className={cn(
-          "relative isolate py-3 transition-colors",
-          isHome ? "hover:bg-muted/30" : "hover:bg-accent/20",
+          "relative isolate transition-colors",
+          isHome ? "py-1.5 hover:bg-muted/30" : "py-2 hover:bg-accent/20",
         )}
-        style={isHome ? { backgroundColor: civic.cardBg } : undefined}
       >
-        <div className="flex items-center gap-2 px-4">
+        <div className="flex items-center gap-1.5 px-4">
           <Link
             href={profileId ? `/profile/${profileId}` : "#"}
             className="shrink-0"
           >
             <PresenceAvatar
               userId={profileId}
-              size={isHome ? 44 : 40}
+              size={40}
               image={post.user?.image}
               fallback={authorName(post)}
               verified={post.user?.isVerified}
@@ -328,8 +329,8 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
         {post.media && post.media.length > 0 && (
           <div
             className={cn(
-              "mt-2 w-full overflow-hidden rounded-2xl bg-muted/30",
-              post.media.length > 1 && "grid grid-cols-2 gap-1 p-1",
+              "mt-1 w-full overflow-hidden rounded-xl bg-muted/30",
+              post.media.length > 1 && "grid grid-cols-2 gap-0.5 p-0.5",
             )}
           >
             {post.media.slice(0, 4).map((url, i) => {
@@ -349,19 +350,16 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
           </div>
         )}
 
-        <div className="mx-4 mt-2 flex justify-center">
-          <div
-            className="flex w-[80%] max-w-full items-center justify-between rounded-full px-4 py-1.5"
-            style={{ backgroundColor: civic.actionBar }}
-          >
-              <ActionItem
+        <div className="mt-1 flex justify-center px-4">
+          <div className="flex items-center gap-5 sm:gap-6">
+          <ActionItem
                 onClick={() => {
                   setCommentPost(post);
                   setCommentsOpen(true);
                 }}
               >
                 <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <MessageCircle className="h-[22px] w-[22px]" strokeWidth={2} />
+                  <PostCommentIcon />
                   <ActionCount count={post.commentCount} />
                 </div>
               </ActionItem>
@@ -372,17 +370,14 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                 }
               >
                 <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <Quote className="h-[22px] w-[22px]" strokeWidth={2} />
+                  <PostReciteIcon />
                   <ActionCount count={quoteCount} />
                 </div>
               </ActionItem>
 
               <ActionItem onClick={() => void handleRecast()}>
-                <div
-                  className="flex flex-row items-center gap-1"
-                  style={{ color: "var(--muted-foreground)" }}
-                >
-                  <Repeat2 className="h-[22px] w-[22px]" strokeWidth={2} />
+                <div className="flex flex-row items-center gap-1 text-muted-foreground">
+                  <PostRecastIcon />
                   <ActionCount count={recastCount} />
                 </div>
               </ActionItem>
@@ -398,13 +393,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                       transition={{ duration: 0.35, ease: "easeOut" }}
                       className="relative flex flex-row items-center gap-1"
                     >
-                      <Heart
-                        className={cn(
-                          "h-[22px] w-[22px]",
-                          liked && "fill-[#E0245E] text-[#E0245E]",
-                        )}
-                        strokeWidth={2}
-                      />
+                      <PostLikeIcon active={liked} />
                       <ActionCount
                         count={likeCount}
                         className={liked ? "text-[#E0245E]" : undefined}
@@ -416,7 +405,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
 
               <ActionItem disabled>
                 <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <Eye className="h-[22px] w-[22px]" strokeWidth={2} />
+                  <PostViewIcon />
                   <ActionCount count={post.views} />
                 </div>
               </ActionItem>

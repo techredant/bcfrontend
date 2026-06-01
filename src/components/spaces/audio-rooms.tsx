@@ -18,7 +18,7 @@ import type { RtcCall } from "@/lib/rtc/rtc-call";
 import { useStreamVideoClient } from "@/lib/rtc";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { buildAudioRoomGetOrCreateRequest } from "@/lib/audio-room-call";
+import { buildAudioRoomGetOrCreateRequest, writeAudioRoomMeta } from "@/lib/audio-room-call";
 import { purgeExpiredEndedCalls } from "@/lib/livestream-calls";
 import {
   callListTitle,
@@ -117,12 +117,15 @@ export function AudioRooms() {
 
     try {
       setCreatingRoom(true);
-      const id = `audio_${Date.now()}_${userId}`;
+      const id = `audio_${currentLevel?.value || "home"}_${userId}_${Date.now()}`;
       const title =
         roomTitle.trim() ||
         `${userDetails?.nickName ?? userDetails?.firstName ?? "Host"}'s Room`;
       const category =
         selectedCategory === "All" ? "National" : selectedCategory;
+      const level = currentLevel?.value || "home";
+
+      writeAudioRoomMeta(id, { title, category, level });
 
       const call = client.call("audio_room", id);
       await call.getOrCreate(
@@ -130,7 +133,7 @@ export function AudioRooms() {
           custom: {
             title,
             category,
-            level: currentLevel?.value || "home",
+            level,
             callMode: "audio",
           },
         }),

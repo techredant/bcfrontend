@@ -10,6 +10,29 @@ type AudioRoomCreateData = {
   settings_override?: Record<string, unknown>;
 };
 
+export type AudioRoomCreateMeta = {
+  title?: string;
+  category?: string;
+  level?: string;
+};
+
+const META_KEY = (roomId: string) => `audio-room-meta:${roomId}`;
+
+export function readAudioRoomMeta(roomId: string): AudioRoomCreateMeta {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = sessionStorage.getItem(META_KEY(roomId));
+    return raw ? (JSON.parse(raw) as AudioRoomCreateMeta) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function writeAudioRoomMeta(roomId: string, meta: AudioRoomCreateMeta) {
+  if (typeof window === "undefined") return;
+  sessionStorage.setItem(META_KEY(roomId), JSON.stringify(meta));
+}
+
 export function withAudioRoomScreenShareSettings(
   data?: AudioRoomCreateData,
 ): AudioRoomCreateData {

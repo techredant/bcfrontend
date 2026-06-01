@@ -702,6 +702,7 @@ export function useLiveStage({
 
   return {
     speakRequests,
+    acceptedGuestIds,
     canModerate,
     miniParticipants,
     stageProfileImages,

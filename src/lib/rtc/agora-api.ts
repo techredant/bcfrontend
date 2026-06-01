@@ -1,7 +1,7 @@
+import { API_PUBLIC_URL } from "@/constants/api";
 import type { CallRingPayload, RtcCallMode } from "./types";
 
-const BASE =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:3000";
+const BASE = API_PUBLIC_URL;
 
 async function postJson<T>(path: string, body: Record<string, unknown>): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
@@ -17,7 +17,17 @@ async function postJson<T>(path: string, body: Record<string, unknown>): Promise
 }
 
 export async function fetchAgoraAppId(): Promise<string> {
-  const res = await fetch(`${BASE}/api/agora/app-id`);
+  const envAppId = process.env.NEXT_PUBLIC_AGORA_APP_ID?.trim();
+  if (envAppId) return envAppId;
+
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}/api/agora/app-id`);
+  } catch {
+    throw new Error(
+      `Could not reach API at ${BASE}. Set NEXT_PUBLIC_API_URL or NEXT_PUBLIC_AGORA_APP_ID in web/.env`,
+    );
+  }
   const data = await res.json();
   if (!res.ok || !data?.appId) throw new Error(data?.error || "Agora app id unavailable");
   return data.appId as string;

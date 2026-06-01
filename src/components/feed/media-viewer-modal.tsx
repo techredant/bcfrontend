@@ -4,17 +4,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
+import { ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
 import {
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-  Heart,
-  MapPin,
-  MessageCircle,
-  Quote,
-  Repeat2,
-  X,
-} from "lucide-react";
+  PostCommentIcon,
+  PostLikeIcon,
+  PostRecastIcon,
+  PostReciteIcon,
+  PostViewIcon,
+} from "@/components/feed/post-action-icons";
 import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -397,7 +394,7 @@ export function MediaViewerModal({
                       className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <MessageCircle className="h-5 w-5" />
+                        <PostCommentIcon size={20} className="text-white" />
                       </span>
                       <span className="text-xs font-bold">{activePost.commentCount ?? 0}</span>
                     </button>
@@ -407,7 +404,7 @@ export function MediaViewerModal({
                       className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <Quote className="h-5 w-5" />
+                        <PostReciteIcon size={20} className="text-white" />
                       </span>
                       <span className="text-xs font-bold">{quoteCount}</span>
                     </button>
@@ -417,7 +414,7 @@ export function MediaViewerModal({
                       className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <Repeat2 className="h-5 w-5" />
+                        <PostRecastIcon size={20} className="text-white" />
                       </span>
                       <span className="text-xs font-bold">{recastCount}</span>
                     </button>
@@ -430,13 +427,17 @@ export function MediaViewerModal({
                       )}
                     >
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <Heart className={cn("h-5 w-5", activeLiked && "fill-[#E0245E]")} />
+                        <PostLikeIcon
+                          size={20}
+                          active={activeLiked}
+                          className={!activeLiked ? "text-white" : undefined}
+                        />
                       </span>
                       <span className="text-xs font-bold">{activeLikes.length}</span>
                     </button>
                     <div className="flex flex-col items-center gap-1 rounded-full text-white/70 drop-shadow">
                       <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <Eye className="h-5 w-5" />
+                        <PostViewIcon size={20} className="text-white" />
                       </span>
                       <span className="text-xs font-bold">{activePost.views ?? 0}</span>
                     </div>

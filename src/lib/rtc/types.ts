@@ -30,6 +30,7 @@ export type RtcCallState = {
   settings?: { video?: { enabled?: boolean } };
   participants?: RtcParticipant[];
   speakingUids?: Array<number | string>;
+  ownCapabilities?: string[];
 };
 
 export type CallRingPayload = {

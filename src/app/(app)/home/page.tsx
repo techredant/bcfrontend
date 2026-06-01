@@ -1,8 +1,8 @@
 "use client";
 
 import { FeedList } from "@/components/feed/feed-list";
+import { FeedFloatingActions } from "@/components/feed/feed-floating-actions";
 import { HomeComposeStrip } from "@/components/feed/home-compose-strip";
-import { LevelSwitcher } from "@/components/feed/level-switcher";
 import { AppearancePicker } from "@/components/layout/appearance-picker";
 import { useUserStore } from "@/stores/userStore";
 
@@ -21,8 +21,8 @@ export default function HomePage() {
     : "Community feed";
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-border/40 bg-background/95 backdrop-blur-xl">
+    <div className="relative min-h-screen pb-28">
+      <header className="border-b border-border/40 bg-background">
         <div className="flex items-start justify-between gap-3 px-4 pt-3 pb-2">
           <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold tracking-tight">{feedTitle}</h1>
@@ -34,14 +34,15 @@ export default function HomePage() {
           </div>
           <AppearancePicker compact className="shrink-0 pt-1" />
         </div>
-        <LevelSwitcher variant="tabs" />
       </header>
 
       <HomeComposeStrip />
 
-      <div className="mx-4 mb-2 h-px bg-gradient-to-r from-transparent via-border/50 to-transparent" />
+      <div className="mx-4 mb-1 h-px bg-gradient-to-r from-transparent via-border/50 to-transparent" />
 
       <FeedList variant="home" />
+
+      <FeedFloatingActions />
     </div>
   );
 }

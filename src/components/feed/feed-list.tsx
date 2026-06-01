@@ -72,7 +72,7 @@ export function FeedList({ variant = "default" }: FeedListProps) {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="flex gap-3 rounded-2xl px-3 py-4"
+            className="flex gap-2.5 rounded-xl px-3 py-2.5"
           >
             <Skeleton className="h-11 w-11 shrink-0 rounded-full" />
             <div className="flex-1 space-y-2.5 pt-1">
