@@ -13,6 +13,28 @@ export function isVideoMedia(uri: string): boolean {
   );
 }
 
+export function isAudioMedia(uri: string): boolean {
+  if (!uri) return false;
+  const path = uri.split("?")[0].toLowerCase();
+  return (
+    path.endsWith(".mp3") ||
+    path.endsWith(".wav") ||
+    path.endsWith(".m4a") ||
+    path.endsWith(".aac") ||
+    path.endsWith(".ogg") ||
+    path.endsWith(".flac") ||
+    path.includes("/audio/")
+  );
+}
+
+export type MediaKind = "image" | "video" | "audio";
+
+export function getMediaKind(uri: string): MediaKind {
+  if (isVideoMedia(uri)) return "video";
+  if (isAudioMedia(uri)) return "audio";
+  return "image";
+}
+
 export function resolveMediaUrl(uri: string | undefined | null): string | null {
   if (!uri || typeof uri !== "string") return null;
   const trimmed = uri.trim();

@@ -42,15 +42,15 @@ export default function OnboardingLayout({
   }, [destination, isLoaded, isSignedIn, pathname, router]);
 
   if (!isLoaded) {
-    return <StartupSplash subtitle="Loading onboarding..." />;
+    return <StartupSplash />;
   }
 
   if (!isSignedIn) {
-    return <StartupSplash subtitle="Redirecting to sign in..." />;
+    return <StartupSplash />;
   }
 
   if (destination === "/home") {
-    return <StartupSplash subtitle="Opening Broadcast..." />;
+    return <StartupSplash />;
   }
 
   return (

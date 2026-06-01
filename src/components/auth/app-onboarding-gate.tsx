@@ -24,15 +24,15 @@ export function AppOnboardingGate({ children }: { children: React.ReactNode }) {
   }, [destination, isLoaded, router]);
 
   if (!isLoaded) {
-    return <StartupSplash subtitle="Preparing your feed..." />;
+    return <StartupSplash />;
   }
 
   if (!isSignedIn) {
-    return <StartupSplash subtitle="Redirecting to sign in..." />;
+    return <StartupSplash />;
   }
 
   if (destination !== "/home") {
-    return <StartupSplash subtitle="Finishing setup..." />;
+    return <StartupSplash />;
   }
 
   return <>{children}</>;

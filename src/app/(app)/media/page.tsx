@@ -1,23 +1,41 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { apiGet } from "@/lib/api";
 import { MediaViewerModal } from "@/components/feed/media-viewer-modal";
 import { CommentModal } from "@/components/feed/comment-modal";
-import { PostMediaTile } from "@/components/feed/post-media-tile";
-import { resolveMediaUrl } from "@/lib/media-utils";
+import { MediaGalleryTile } from "@/components/media/media-gallery-tile";
+import {
+  countMediaItemsInGroups,
+  groupMediaItemsByPost,
+  mergeMediaPosts,
+  sortMediaPostsNewestFirst,
+  type MediaGalleryGroup,
+} from "@/lib/media-gallery";
+import type { MediaKind } from "@/lib/media-utils";
+import { useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
 
 const PAGE_SIZE = 50;
 const MAX_AUTO_PAGES = 20;
 
+type MediaTab = "videos" | "audio" | "images";
+
+const TABS: { key: MediaTab; label: string; kind: MediaKind }[] = [
+  { key: "videos", label: "Videos", kind: "video" },
+  { key: "audio", label: "Audio", kind: "audio" },
+  { key: "images", label: "Images", kind: "image" },
+];
+
 export default function MediaPage() {
   const { getToken } = useAuth();
   const currentLevel = useUserStore((s) => s.currentLevel);
+  const feedPosts = useFeedStore((s) => s.posts);
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<MediaTab>("videos");
   const [viewerOpen, setViewerOpen] = useState(false);
   const [viewerMedia, setViewerMedia] = useState<string[]>([]);
   const [viewerIndex, setViewerIndex] = useState(0);
@@ -49,7 +67,7 @@ export default function MediaPage() {
         page += 1;
       }
 
-      setPosts(allPosts);
+      setPosts(sortMediaPostsNewestFirst(allPosts));
     } catch (err) {
       console.error(err);
       setPosts([]);
@@ -62,61 +80,113 @@ export default function MediaPage() {
     void load();
   }, [load]);
 
-  const postsWithMedia = posts.filter((p) => (p.media?.length ?? 0) > 0);
+  const feedMediaPosts = useMemo(
+    () =>
+      sortMediaPostsNewestFirst(
+        feedPosts.filter((post) => (post.media?.length ?? 0) > 0),
+      ),
+    [feedPosts],
+  );
 
-  const openPostMedia = (post: Post, startIndex = 0) => {
-    const media = post.media ?? [];
+  const allMediaPosts = useMemo(
+    () => mergeMediaPosts(posts, feedMediaPosts),
+    [posts, feedMediaPosts],
+  );
+
+  const tabGroups = useMemo(
+    () => ({
+      videos: groupMediaItemsByPost(allMediaPosts, "video"),
+      audio: groupMediaItemsByPost(allMediaPosts, "audio"),
+      images: groupMediaItemsByPost(allMediaPosts, "image"),
+    }),
+    [allMediaPosts],
+  );
+
+  const activeGroups: MediaGalleryGroup[] = tabGroups[activeTab];
+
+  const postsWithMedia = useMemo(
+    () => allMediaPosts.filter((p) => (p.media?.length ?? 0) > 0),
+    [allMediaPosts],
+  );
+
+  const postById = useMemo(() => {
+    const map = new Map<string, Post>();
+    for (const post of postsWithMedia) {
+      map.set(post._id, post);
+    }
+    return map;
+  }, [postsWithMedia]);
+
+  const openPostMedia = (postId: string, startIndex = 0) => {
+    const post = postById.get(postId);
+    const media = post?.media ?? [];
     if (media.length === 0) return;
     setViewerMedia(media);
     setViewerIndex(startIndex);
-    setViewerPostId(post._id);
+    setViewerPostId(postId);
     setViewerOpen(true);
   };
+
+  const emptyLabel =
+    activeTab === "videos"
+      ? "No videos yet"
+      : activeTab === "audio"
+        ? "No audio yet"
+        : "No images yet";
+
+  const showInitialLoader = loading && allMediaPosts.length === 0;
 
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
-        <h1 className="px-4 py-3 text-xl font-bold">Media</h1>
-        <p className="px-4 pb-3 text-sm text-muted-foreground">
-          Photos and videos from your feed level — grouped by post
-        </p>
-      </header>
-      {loading ? (
-        <p className="p-8 text-center text-muted-foreground">Loading media…</p>
-      ) : postsWithMedia.length === 0 ? (
-        <p className="p-8 text-center text-muted-foreground">
-          No media posts in this level yet.
-        </p>
-      ) : (
-        <div className="grid grid-cols-3 gap-0.5 p-0.5 sm:grid-cols-4">
-          {postsWithMedia.map((post) => {
-            const first = post.media?.[0];
-            if (!first) return null;
-            const src = resolveMediaUrl(first) ?? first;
-            const count = post.media?.length ?? 0;
-
+        <h1 className="px-4 py-3 text-center text-xl font-bold">Media</h1>
+        <nav className="flex border-t border-border">
+          {TABS.map((tab) => {
+            const selected = activeTab === tab.key;
+            const count = countMediaItemsInGroups(tabGroups[tab.key]);
             return (
-              <div
-                key={post._id}
-                className="relative aspect-square overflow-hidden rounded-[10px] bg-muted"
+              <button
+                key={tab.key}
+                type="button"
+                onClick={() => setActiveTab(tab.key)}
+                className={`flex flex-1 flex-col items-center gap-0.5 border-b-2 px-3 py-3 transition-colors ${
+                  selected
+                    ? "border-primary text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                }`}
               >
-                <PostMediaTile
-                  src={src}
-                  grid
-                  className="absolute inset-0 h-full w-full"
-                  onClick={() => openPostMedia(post, 0)}
-                />
-                {count > 1 && (
-                  <span
-                    className="pointer-events-none absolute right-1.5 top-1.5 rounded-[10px] bg-black/60 px-1.5 py-0.5 text-[9px] font-semibold text-white"
-                    aria-label={`${count} items`}
-                  >
+                <span
+                  className={`text-sm ${selected ? "font-bold" : "font-medium"}`}
+                >
+                  {tab.label}
+                </span>
+                {count > 0 ? (
+                  <span className="text-[11px] text-muted-foreground">
                     {count}
                   </span>
-                )}
-              </div>
+                ) : null}
+              </button>
             );
           })}
+        </nav>
+      </header>
+
+      {showInitialLoader ? (
+        <p className="p-8 text-center text-muted-foreground">Loading media…</p>
+      ) : activeGroups.length === 0 ? (
+        <p className="p-8 text-center text-muted-foreground">{emptyLabel}</p>
+      ) : (
+        <div
+          key={activeTab}
+          className="grid grid-cols-3 gap-0.5 p-0.5 sm:grid-cols-4"
+        >
+          {activeGroups.map((group) => (
+            <MediaGalleryTile
+              key={group.groupId}
+              group={group}
+              onPress={openPostMedia}
+            />
+          ))}
         </div>
       )}
 

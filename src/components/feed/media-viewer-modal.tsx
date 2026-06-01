@@ -21,7 +21,11 @@ import {
 } from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { apiPost } from "@/lib/api";
-import { isVideoMedia, resolveMediaUrls } from "@/lib/media-utils";
+import {
+  isAudioMedia,
+  isVideoMedia,
+  resolveMediaUrls,
+} from "@/lib/media-utils";
 import { cn, formatNickHandle, stripNickPrefix } from "@/lib/utils";
 import { formatPostLevel } from "@/constants/political-theme";
 import { getPostBody } from "@/components/feed/post-body";
@@ -310,6 +314,14 @@ export function MediaViewerModal({
                     controls
                     autoPlay
                     className="max-h-[calc(100vh-8rem)] max-w-full rounded-lg"
+                  />
+                ) : isAudioMedia(current) ? (
+                  <audio
+                    key={current}
+                    src={current}
+                    controls
+                    autoPlay
+                    className="w-full max-w-md"
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element

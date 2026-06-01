@@ -22,8 +22,8 @@ export function AuthScreenGuard({ children }: { children: React.ReactNode }) {
     );
   }, [isLoaded, isSignedIn, user, router]);
 
-  if (!isLoaded) return <StartupSplash subtitle="Checking your session..." />;
-  if (isSignedIn) return <StartupSplash subtitle="Taking you in..." />;
+  if (!isLoaded) return <StartupSplash />;
+  if (isSignedIn) return <StartupSplash />;
 
   return <>{children}</>;
 }
