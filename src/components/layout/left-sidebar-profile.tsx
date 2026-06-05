@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import Link from "next/link";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import {
   accountDisplayName,
   accountNickname,

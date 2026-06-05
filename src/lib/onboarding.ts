@@ -22,9 +22,30 @@ export const ACCOUNT_TYPE_OPTIONS = [
 ] as const;
 
 export function getOnboardingMeta(
-  user: { unsafeMetadata?: Record<string, unknown> } | null | undefined,
+  user:
+    | { unsafeMetadata?: Record<string, unknown> }
+    | null
+    | undefined,
 ): OnboardingMeta {
   return (user?.unsafeMetadata ?? {}) as OnboardingMeta;
+}
+
+export function getOnboardingMetaFromUser(
+  user: { unsafeMetadata?: Record<string, unknown> } | null | undefined,
+): OnboardingMeta {
+  return getOnboardingMeta(user);
+}
+
+export function onboardingMetaFromSessionUser(user: {
+  hasCompletedName?: boolean;
+  onboardingComplete?: boolean;
+  accountType?: string;
+}): OnboardingMeta {
+  return {
+    hasCompletedName: user.hasCompletedName,
+    onboardingComplete: user.onboardingComplete,
+    myAccountType: user.accountType,
+  };
 }
 
 export function isPersonalAccount(accountType?: string) {

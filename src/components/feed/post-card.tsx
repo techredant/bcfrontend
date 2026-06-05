@@ -5,7 +5,7 @@ import { formatDistanceToNow } from "date-fns";
 import {
   MapPin,
 } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiPost } from "@/lib/api";

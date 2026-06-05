@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "@/providers/auth-provider";
 import { useRouter } from "next/navigation";
 import { StartupSplash } from "@/components/auth/startup-splash";
 import {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "@/providers/auth-provider";
 import { Megaphone, Plus } from "lucide-react";
 import { apiGet } from "@/lib/api";
 import type { AdCampaign, AdvertiserSummary } from "@/types/ads";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { useEffect } from "react";
 import { sendPresenceHeartbeat } from "@/lib/presence-api";
 

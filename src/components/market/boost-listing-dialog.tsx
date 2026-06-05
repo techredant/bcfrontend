@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useUser } from "@clerk/nextjs";
+import { useUser } from "@/providers/auth-provider";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Loader2, X, Zap } from "lucide-react";
 import { toast } from "sonner";

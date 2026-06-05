@@ -1,32 +1,33 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import {
-  resolveOnboardingRoute,
-  type OnboardingMeta,
-} from "@/lib/onboarding";
+import type { NextRequest } from "next/server";
+import { getTokenFromCookie } from "@/lib/auth-storage";
 
-const isPublicRoute = createRouteMatcher([
-  "/",
-  "/sign-in(.*)",
-  "/sign-up(.*)",
-  "/api/webhooks(.*)",
-]);
+const publicPaths = ["/", "/sign-in", "/sign-up"];
 
-const isAuthRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
+function isPublicPath(pathname: string) {
+  if (publicPaths.includes(pathname)) return true;
+  if (pathname.startsWith("/sign-in")) return true;
+  if (pathname.startsWith("/sign-up")) return true;
+  if (pathname.startsWith("/api/webhooks")) return true;
+  return false;
+}
 
-export default clerkMiddleware(async (auth, req) => {
-  const { userId, sessionClaims } = await auth();
+export function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
 
-  if (userId && isAuthRoute(req)) {
-    const meta = (sessionClaims?.unsafeMetadata ?? {}) as OnboardingMeta;
-    const destination = resolveOnboardingRoute(true, meta);
-    return NextResponse.redirect(new URL(destination, req.url));
+  if (isPublicPath(pathname)) {
+    return NextResponse.next();
   }
 
-  if (!isPublicRoute(req)) {
-    await auth.protect();
+  const token = getTokenFromCookie(req.headers.get("cookie"));
+  if (!token) {
+    const signIn = new URL("/sign-in", req.url);
+    signIn.searchParams.set("redirect_url", pathname);
+    return NextResponse.redirect(signIn);
   }
-});
+
+  return NextResponse.next();
+}
 
 export const config = {
   matcher: [

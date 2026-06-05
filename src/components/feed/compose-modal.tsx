@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import axios from "axios";
 import { X, ImagePlus } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";

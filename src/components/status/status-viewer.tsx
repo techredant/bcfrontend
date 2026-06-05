@@ -8,7 +8,7 @@ import {
   useState,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "@/providers/auth-provider";
 import { useChatContext } from "stream-chat-react";
 import { CheckCircle2, Eye, Loader2, Send, X } from "lucide-react";
 import { apiGet, apiPut } from "@/lib/api";

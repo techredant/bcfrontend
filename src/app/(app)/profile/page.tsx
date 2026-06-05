@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { ProfileView } from "@/components/profile/profile-view";
 
 export default function OwnProfilePage() {

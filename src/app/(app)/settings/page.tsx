@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useClerk, useUser } from "@clerk/nextjs";
+import { useClerk, useUser } from "@/providers/auth-provider";
 import { Pencil, ShieldCheck } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
 import { useAppUser } from "@/hooks/useAppUser";

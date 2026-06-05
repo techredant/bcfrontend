@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { apiGet } from "@/lib/api";
 import { MediaViewerModal } from "@/components/feed/media-viewer-modal";
 import { CommentModal } from "@/components/feed/comment-modal";

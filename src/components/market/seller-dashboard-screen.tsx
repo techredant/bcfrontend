@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useUser } from "@clerk/nextjs";
+import { useUser } from "@/providers/auth-provider";
 import {
   ArrowLeft,
   Diamond,

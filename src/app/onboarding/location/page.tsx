@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "@/providers/auth-provider";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import iebc from "@/assets/data/iebc.json";

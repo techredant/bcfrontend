@@ -1,16 +1,82 @@
-import { SignIn } from "@clerk/nextjs";
+"use client";
+
+import { GoogleLogin, type CredentialResponse } from "@react-oauth/google";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { AuthScreenGuard } from "@/components/auth/auth-screen-guard";
+import { useAuth } from "@/providers/auth-provider";
+import {
+  onboardingMetaFromSessionUser,
+  resolveOnboardingRoute,
+} from "@/lib/onboarding";
+
+function GoogleSignInButton() {
+  const router = useRouter();
+  const { signInWithGoogleIdToken } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const onSuccess = async (response: CredentialResponse) => {
+    if (!response.credential) {
+      setError("Google did not return a sign-in token.");
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const user = await signInWithGoogleIdToken(response.credential);
+      router.replace(
+        resolveOnboardingRoute(
+          true,
+          onboardingMetaFromSessionUser(user),
+        ),
+      );
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign-in failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex w-full max-w-sm flex-col items-center gap-4 rounded-2xl border border-border bg-card p-8 shadow-sm">
+      <img
+        src="/broadcast-icon.png"
+        alt="Broadcast"
+        className="h-16 w-16 rounded-2xl object-cover"
+      />
+      <div className="text-center">
+        <h1 className="text-xl font-semibold">Sign in to Broadcast</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Continue with your Google account
+        </p>
+      </div>
+      {error ? (
+        <p className="text-center text-sm text-red-500">{error}</p>
+      ) : null}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Signing in…</p>
+      ) : (
+        <GoogleLogin
+          onSuccess={onSuccess}
+          onError={() => setError("Google sign-in was cancelled or failed.")}
+          useOneTap={false}
+          theme="outline"
+          size="large"
+          shape="rectangular"
+          text="continue_with"
+        />
+      )}
+    </div>
+  );
+}
 
 export default function SignInPage() {
   return (
     <AuthScreenGuard>
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <SignIn
-          routing="path"
-          path="/sign-in"
-          signUpUrl="/sign-up"
-          forceRedirectUrl="/"
-        />
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <GoogleSignInButton />
       </div>
     </AuthScreenGuard>
   );

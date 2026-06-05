@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Camera, Plus } from "lucide-react";
-import { useUser } from "@clerk/nextjs";
+import { useUser } from "@/providers/auth-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   getLatestStatus,

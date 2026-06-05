@@ -12,7 +12,7 @@ import {
   PostReciteIcon,
   PostViewIcon,
 } from "@/components/feed/post-action-icons";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import { ReciteModal } from "@/components/feed/recite-modal";
 import { useSharePost } from "@/hooks/use-share-post";

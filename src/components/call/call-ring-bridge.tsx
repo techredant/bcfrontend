@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { useAgoraRtc, useStreamVideoClient } from "@/lib/rtc/agora-rtc-context";
 import type { CallRingPayload } from "@/lib/rtc/types";
 import { useIncomingCall, type IncomingCallPayload } from "@/hooks/use-incoming-call";

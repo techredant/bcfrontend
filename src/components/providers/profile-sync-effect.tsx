@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import type { StreamChat } from "stream-chat";
 import { chatMemberProfileFromUser, syncUserToStreamBackend } from "@/lib/user-profile-sync";
 import { getLiveProfileFields } from "@/lib/account-display";

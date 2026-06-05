@@ -3,7 +3,7 @@
 import { memo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUserPresence } from "@/hooks/use-user-presence";
 import { audioRoomPath } from "@/lib/active-sessions";

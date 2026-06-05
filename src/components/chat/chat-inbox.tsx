@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { ChannelList } from "stream-chat-react";
 import { useChatContext } from "stream-chat-react";
 import type { Channel, ChannelFilters, ChannelSort } from "stream-chat";

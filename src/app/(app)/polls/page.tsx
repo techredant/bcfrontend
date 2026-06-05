@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Heart, ListChecks, Lock, MessageCircle, Send, Share2, X } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { toast } from "sonner";
 import { apiGet, apiPost } from "@/lib/api";
 import { useUserStore } from "@/stores/userStore";

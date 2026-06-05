@@ -1,7 +1,7 @@
 "use client";
 
 import { memo } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { cn } from "@/lib/utils";
 import { accountImage, accountDisplayName } from "@/lib/account-display";
 import { useUserStore } from "@/stores/userStore";

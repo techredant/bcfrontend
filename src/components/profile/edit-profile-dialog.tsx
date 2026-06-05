@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "@/providers/auth-provider";
 import { Camera, Loader2, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import axios from "axios";

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useUser } from "@clerk/nextjs";
+import { useUser } from "@/providers/auth-provider";
 import { ArrowLeft, Loader2, Plus, Radio } from "lucide-react";
 import type { RtcCall } from "@/lib/rtc/rtc-call";
 import { useStreamVideoClient } from "@/lib/rtc";

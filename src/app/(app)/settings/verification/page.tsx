@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { apiGet, apiPost } from "@/lib/api";

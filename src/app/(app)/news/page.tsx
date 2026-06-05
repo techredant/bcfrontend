@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Newspaper } from "lucide-react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { apiGet } from "@/lib/api";
 import { useUserStore } from "@/stores/userStore";
 import { PostCard } from "@/components/feed/post-card";

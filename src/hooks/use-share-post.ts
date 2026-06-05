@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { toast } from "sonner";
 import { apiPost } from "@/lib/api";
 import { buildOptimisticSharePost, isTempPostId } from "@/lib/build-share-post";

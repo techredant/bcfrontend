@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect } from "react";
-import { useAuth, useUser } from "@clerk/nextjs";
+import { useAuth, useUser } from "@/providers/auth-provider";
 import { apiGet } from "@/lib/api";
 import { CACHE_TTL, setCached, shouldRefetchOnFocus } from "@/lib/stale-fetch";
 import { useUserStore } from "@/stores/userStore";
@@ -72,7 +72,7 @@ export function useAppUser() {
   }, [user?.id, refreshUser]);
 
   return {
-    clerkUser: user,
+    authUser: user,
     userDetails,
     isLoadingUser,
     currentLevel,

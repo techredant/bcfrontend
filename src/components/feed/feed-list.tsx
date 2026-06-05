@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { useFeed } from "@/hooks/useFeed";
 import { PostCard } from "@/components/feed/post-card";
 import { SponsoredAdCard } from "@/components/ads/sponsored-ad-card";

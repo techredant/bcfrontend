@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { apiGet } from "@/lib/api";
 import { feedLevelKey, useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { formatDistanceToNow } from "date-fns";
 import { X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";

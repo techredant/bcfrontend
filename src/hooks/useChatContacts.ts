@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { fetchMembersBundle, getMembersBundleCached } from "@/lib/members-bundle";
 import { useUserStore } from "@/stores/userStore";
 import type { AppUser } from "@/types/user";

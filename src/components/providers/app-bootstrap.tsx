@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth } from "@/providers/auth-provider";
 import { useAppUser } from "@/hooks/useAppUser";
 import { useNotificationsBootstrap } from "@/hooks/useNotifications";
 import { useSocket } from "@/hooks/useSocket";
