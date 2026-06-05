@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# clerk keyless dev instance (do not commit)
+.clerk
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
