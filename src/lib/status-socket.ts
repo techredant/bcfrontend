@@ -1,6 +1,7 @@
 "use client";
 
 import { io, type Socket } from "socket.io-client";
+import type { StatusViewRow } from "@/lib/status-user";
 
 let socket: Socket | null = null;
 
@@ -24,7 +25,7 @@ export type StatusSocketHandlers = {
   onViewed?: (payload: {
     statusId: string;
     userId: string;
-    views?: unknown[];
+    views?: StatusViewRow[];
   }) => void;
   onDeleted?: (payload: { statusId: string }) => void;
 };

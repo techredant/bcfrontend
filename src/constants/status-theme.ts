@@ -1,5 +1,6 @@
 /** Status ring colors — Broadcast uses blue for unseen */
 export const STATUS_RING_UNSEEN = "#3797F0";
+export const WA_RING_VIEWED = "#8696a0";
 export const WA_GREEN = STATUS_RING_UNSEEN;
 
 export const TEXT_BACKGROUNDS = [

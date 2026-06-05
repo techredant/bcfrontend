@@ -2,6 +2,7 @@ import { apiGet } from "@/lib/api";
 import {
   sortStatusesForViewer,
   type StatusDocument,
+  type StatusViewRow,
 } from "@/lib/status-user";
 import { seedStatusCache } from "@/lib/status-cache";
 
@@ -50,7 +51,7 @@ export function prependStatusFromSocket(status: StatusDocument) {
   applyStatusSnapshot(snapshot);
 }
 
-export function patchStatusViewed(statusId: string, views: unknown[]) {
+export function patchStatusViewed(statusId: string, views: StatusViewRow[]) {
   snapshot = snapshot.map((s) =>
     String(s._id) === String(statusId) ? { ...s, views } : s,
   );
