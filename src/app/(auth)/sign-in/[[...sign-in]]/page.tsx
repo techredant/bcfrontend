@@ -15,6 +15,19 @@ function GoogleSignInButton() {
   const { signInWithGoogleIdToken } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const clientId = process.env.NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID?.trim() ?? "";
+
+  if (!clientId) {
+    return (
+      <div className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+        <h1 className="text-lg font-semibold">Google sign-in not configured</h1>
+        <p className="text-sm text-muted-foreground">
+          Set <code className="text-xs">NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID</code> in
+          web/.env (local) or Vercel → Environment Variables, then redeploy.
+        </p>
+      </div>
+    );
+  }
 
   const onSuccess = async (response: CredentialResponse) => {
     if (!response.credential) {
