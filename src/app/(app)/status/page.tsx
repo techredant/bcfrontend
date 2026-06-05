@@ -4,7 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useAuth, useUser } from "@clerk/nextjs";
 import { Plus } from "lucide-react";
-import { apiGet } from "@/lib/api";
+import {
+  fetchStatusFeed,
+  getStatusSnapshot,
+  patchStatusViewed,
+  prependStatusFromSocket,
+} from "@/lib/status-feed";
+import { bindStatusSocket } from "@/lib/status-socket";
+import { StatusRing } from "@/components/status/status-ring";
 import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -25,10 +32,12 @@ function StatusListRow({
   group,
   allUserIds,
   userIndex,
+  viewerId,
 }: {
   group: StatusGroup;
   allUserIds: string[];
   userIndex: number;
+  viewerId: string | null;
 }) {
   const latest = getLatestStatus(group.statuses);
   const name = statusDisplayName(latest, group);
@@ -42,17 +51,26 @@ function StatusListRow({
         onClick={() => seedStatusCache(group.userId, group.statuses)}
         className="flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:bg-accent/40"
       >
-        <PresenceAvatar
-          userId={group.userId}
-          size={48}
-          image={group.image}
-          fallback={name}
-        >
-          <Avatar className="h-12 w-12 ring-2 ring-primary ring-offset-2 ring-offset-background">
-            <AvatarImage src={group.image} />
-            <AvatarFallback>{name[0]?.toUpperCase() ?? "?"}</AvatarFallback>
-          </Avatar>
-        </PresenceAvatar>
+        <div className="relative h-12 w-12 shrink-0">
+          <StatusRing
+            size={48}
+            statuses={group.statuses}
+            currentUserId={viewerId}
+            className="pointer-events-none"
+          />
+          <PresenceAvatar
+            userId={group.userId}
+            size={48}
+            image={group.image}
+            fallback={name}
+            className="absolute inset-[3px] overflow-hidden rounded-full"
+          >
+            <Avatar className="h-[42px] w-[42px]">
+              <AvatarImage src={group.image} />
+              <AvatarFallback>{name[0]?.toUpperCase() ?? "?"}</AvatarFallback>
+            </Avatar>
+          </PresenceAvatar>
+        </div>
         <div className="min-w-0 flex-1">
           <p className="font-semibold">{name}</p>
           <p className="text-sm text-muted-foreground">
@@ -76,23 +94,33 @@ export default function StatusPage() {
     setLoading(true);
     try {
       const token = await getToken();
-      const data = await apiGet<StatusDocument[]>("/api/status", token);
-      const list = Array.isArray(data) ? data : [];
+      const list = await fetchStatusFeed(token, viewerId);
       setRaw(list);
-      groupStatuses(list).forEach((group) =>
-        seedStatusCache(group.userId, group.statuses),
-      );
     } catch (err) {
       console.error(err);
       setRaw([]);
     } finally {
       setLoading(false);
     }
-  }, [getToken]);
+  }, [getToken, viewerId]);
 
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const unbind = bindStatusSocket({
+      onCreated: (status) => {
+        prependStatusFromSocket(status as StatusDocument);
+        setRaw(getStatusSnapshot());
+      },
+      onViewed: (payload) => {
+        patchStatusViewed(payload.statusId, payload.views ?? []);
+        setRaw(getStatusSnapshot());
+      },
+    });
+    return unbind;
+  }, []);
 
   const { myGroup, recent, viewed, hasAny, browseUserIds } = useMemo(() => {
     const grouped = groupStatuses(raw);
@@ -171,6 +199,7 @@ export default function StatusPage() {
                     group={group}
                     allUserIds={browseUserIds}
                     userIndex={browseUserIds.indexOf(group.userId)}
+                    viewerId={viewerId}
                   />
                 ))}
               </ul>
@@ -188,6 +217,7 @@ export default function StatusPage() {
                     group={group}
                     allUserIds={browseUserIds}
                     userIndex={browseUserIds.indexOf(group.userId)}
+                    viewerId={viewerId}
                   />
                 ))}
               </ul>
