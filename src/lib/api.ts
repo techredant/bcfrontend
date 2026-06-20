@@ -1,9 +1,18 @@
 import axios, { type AxiosRequestConfig } from "axios";
 import { API_PUBLIC_URL, ADMIN_API_KEY } from "@/constants/api";
+import { buildApiHeaders } from "@/lib/api-headers";
 
 export const api = axios.create({
   baseURL: API_PUBLIC_URL,
   headers: { "Content-Type": "application/json" },
+});
+
+api.interceptors.request.use((config) => {
+  const extra = buildApiHeaders();
+  for (const [key, value] of Object.entries(extra)) {
+    config.headers.set(key, value);
+  }
+  return config;
 });
 
 export async function apiGet<T>(

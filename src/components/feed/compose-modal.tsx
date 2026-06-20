@@ -84,7 +84,11 @@ export function ComposeModal() {
       }
     } catch (err) {
       console.error(err);
-      toast.error("Could not upload media. Check your connection and try again.");
+      toast.error(
+        err instanceof Error && err.message
+          ? err.message
+          : "Could not upload media. Check your connection and try again.",
+      );
     } finally {
       setUploading(false);
     }

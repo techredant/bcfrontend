@@ -1,13 +1,23 @@
 import { API_PUBLIC_URL } from "@/constants/api";
+import { buildApiHeaders } from "@/lib/api-headers";
+import { getStoredToken } from "@/lib/auth-storage";
+import { resolveMediaUrl } from "@/lib/media-utils";
 
 const DEFAULT_UPLOAD_FOLDER = "broadcast/uploads";
 const AVATAR_UPLOAD_FOLDER = "broadcast/avatars";
+
+export class MediaUploadError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MediaUploadError";
+  }
+}
 
 export function isLocalImagePreview(src: string): boolean {
   return src.startsWith("blob:") || src.startsWith("data:");
 }
 
-function isVideoFile(file: File): boolean {
+function isVideoFile(file: File | Blob): boolean {
   return file.type.startsWith("video/");
 }
 
@@ -19,46 +29,140 @@ function uploadResourceType(file: File): "image" | "video" {
   return isVideoFile(file) ? "video" : "image";
 }
 
+function extForContentType(contentType: string): string {
+  const mime = contentType.toLowerCase();
+  if (mime === "image/webp") return "webp";
+  if (mime === "image/png") return "png";
+  if (mime === "image/gif") return "gif";
+  if (mime === "video/quicktime") return "mov";
+  if (mime === "video/webm") return "webm";
+  if (mime.startsWith("video/")) return "mp4";
+  return "jpg";
+}
+
+type PresignFile = {
+  contentType: string;
+  variant?: string;
+  ext?: string;
+};
+
+type PresignItem = {
+  uploadUrl: string;
+  publicUrl: string;
+  contentType: string;
+  variant: string;
+};
+
+type PresignResponse = {
+  items: PresignItem[];
+  url?: string;
+};
+
+async function requestPresign(
+  folder: string,
+  files: PresignFile[],
+  token: string,
+): Promise<PresignResponse | null> {
+  const res = await fetch(`${API_PUBLIC_URL}/api/media/presign`, {
+    method: "POST",
+    headers: buildApiHeaders(token, { "Content-Type": "application/json" }),
+    body: JSON.stringify({ folder, files }),
+  });
+
+  if (res.status === 503) return null;
+
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => "")).slice(0, 240);
+    throw new MediaUploadError(
+      detail || `Could not prepare upload (HTTP ${res.status})`,
+    );
+  }
+
+  return (await res.json()) as PresignResponse;
+}
+
+async function putToS3(
+  uploadUrl: string,
+  file: Blob,
+  contentType: string,
+): Promise<void> {
+  const res = await fetch(uploadUrl, {
+    method: "PUT",
+    body: file,
+    headers: { "Content-Type": contentType },
+  });
+
+  if (!res.ok) {
+    const detail = (await res.text().catch(() => "")).slice(0, 240);
+    throw new MediaUploadError(
+      detail || `Storage upload failed (HTTP ${res.status})`,
+    );
+  }
+}
+
+async function uploadViaS3(
+  file: Blob,
+  folder: string,
+  token: string,
+): Promise<string | null> {
+  const contentType = file.type || "application/octet-stream";
+  const ext = extForContentType(contentType);
+
+  const presign = await requestPresign(
+    folder,
+    [{ contentType, variant: "original", ext }],
+    token,
+  );
+  if (!presign?.items?.length) return null;
+
+  const original =
+    presign.items.find((item) => item.variant === "original") ??
+    presign.items[0];
+
+  await putToS3(original.uploadUrl, file, original.contentType);
+  return original.publicUrl;
+}
+
 async function uploadViaServer(
   file: Blob,
   fileName: string,
   folder: string,
+  token: string,
 ): Promise<string | null> {
   const form = new FormData();
   form.append("file", file, fileName);
   form.append("folder", folder);
 
-  try {
-    const uploadRes = await fetch(`${API_PUBLIC_URL}/api/media/upload`, {
-      method: "POST",
-      body: form,
-    });
+  const uploadRes = await fetch(`${API_PUBLIC_URL}/api/media/upload`, {
+    method: "POST",
+    headers: buildApiHeaders(token),
+    body: form,
+  });
 
-    if (!uploadRes.ok) {
-      let detail = "";
-      try {
-        detail = (await uploadRes.text()).slice(0, 240);
-      } catch {
-        // ignore
-      }
-      console.error(
-        `[web mediaUpload] upload failed: HTTP ${uploadRes.status}${detail ? ` — ${detail}` : ""}`,
-      );
-      return null;
-    }
-
-    const data = (await uploadRes.json()) as { url?: string };
-    return data.url ?? null;
-  } catch (err) {
-    console.error("[web mediaUpload] upload error:", err);
-    return null;
+  if (!uploadRes.ok) {
+    const detail = (await uploadRes.text().catch(() => "")).slice(0, 240);
+    console.error(
+      `[web mediaUpload] GridFS upload failed: HTTP ${uploadRes.status}${detail ? ` — ${detail}` : ""}`,
+    );
+    throw new MediaUploadError(
+      detail || `Upload failed (HTTP ${uploadRes.status})`,
+    );
   }
+
+  const data = (await uploadRes.json()) as { url?: string };
+  const url = data.url ?? null;
+  return url ? resolveMediaUrl(url) ?? url : null;
 }
 
 export async function uploadMediaFile(
   file: File | Blob,
   options: { folder?: string; fileName?: string; resourceType?: "image" | "video" } = {},
 ): Promise<string | null> {
+  const token = getStoredToken();
+  if (!token) {
+    throw new MediaUploadError("Sign in to upload media.");
+  }
+
   const folder = options.folder ?? DEFAULT_UPLOAD_FOLDER;
   const fileName =
     options.fileName ??
@@ -68,7 +172,21 @@ export async function uploadMediaFile(
         ? "upload.mp4"
         : "upload.jpg");
 
-  return uploadViaServer(file, fileName, folder);
+  try {
+    const s3Url = await uploadViaS3(file, folder, token);
+    if (s3Url) return s3Url;
+  } catch (err) {
+    if (err instanceof MediaUploadError) throw err;
+    console.warn("[web mediaUpload] S3 path failed, trying GridFS:", err);
+  }
+
+  try {
+    return await uploadViaServer(file, fileName, folder, token);
+  } catch (err) {
+    if (err instanceof MediaUploadError) throw err;
+    console.error("[web mediaUpload] upload error:", err);
+    throw new MediaUploadError("Could not upload media. Check your connection and try again.");
+  }
 }
 
 export async function uploadProfileImage(
@@ -100,6 +218,7 @@ export async function uploadProfileImage(
     });
   } catch (err) {
     console.error("Profile image upload error:", err);
+    if (err instanceof MediaUploadError) throw err;
     return null;
   }
 }
@@ -153,7 +272,7 @@ export async function uploadListingMediaItems(
   }
 
   if (urls.length === 0) {
-    throw new Error("Could not upload media. Try again.");
+    throw new MediaUploadError("Could not upload media. Try again.");
   }
 
   return urls;
