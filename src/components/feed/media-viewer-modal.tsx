@@ -31,6 +31,8 @@ import {
 import { cn, formatNickHandle } from "@/lib/utils";
 import { formatPostLevel } from "@/constants/political-theme";
 import { getPostBody } from "@/components/feed/post-body";
+import { MentionText } from "@/components/feed/mention-text";
+import { ShareAttribution } from "@/components/feed/shared-post-content";
 import { useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
@@ -371,7 +373,7 @@ export function MediaViewerModal({
                     key={current}
                     src={current}
                     alt=""
-                    className="max-h-[calc(100vh-8rem)] max-w-full object-contain"
+                    className="h-full max-h-[calc(100vh-8rem)] w-full max-w-full object-contain"
                   />
                 )}
               </div>
@@ -381,6 +383,7 @@ export function MediaViewerModal({
                   <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-black/85 via-black/35 to-transparent" />
 
                   <aside className="absolute bottom-5 left-4 right-24 max-w-2xl text-white sm:left-8 sm:right-32">
+                    <ShareAttribution post={activePost} tone="overlay" />
                     <div className="flex items-center gap-3">
                       <Link
                         href={activeProfileId ? `/profile/${activeProfileId}` : "#"}
@@ -433,7 +436,11 @@ export function MediaViewerModal({
 
                     {activeBody ? (
                       <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-white drop-shadow">
-                        {activeBody}
+                        <MentionText
+                          text={activeBody}
+                          mentions={activePost?.mentions}
+                          mentionClassName="font-bold text-sky-300 hover:underline"
+                        />
                       </p>
                     ) : null}
                   </aside>

@@ -19,6 +19,7 @@ import {
 } from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { getPostBody } from "@/components/feed/post-body";
+import { MentionText } from "@/components/feed/mention-text";
 import { ReciteModal } from "@/components/feed/recite-modal";
 import {
   SharedPostEmbed,
@@ -104,9 +105,11 @@ function ActionCount({
 function CollapsiblePostBody({
   body,
   accentColor,
+  mentions,
 }: {
   body: string;
   accentColor: string;
+  mentions?: Post["mentions"];
 }) {
   const [expanded, setExpanded] = useState(false);
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -147,7 +150,7 @@ function CollapsiblePostBody({
           !expanded && "line-clamp-4",
         )}
       >
-        {body}
+        <MentionText text={body} mentions={mentions} />
       </p>
       {showToggle ? (
         <button
@@ -343,7 +346,11 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
         </div>
 
         {body ? (
-          <CollapsiblePostBody body={body} accentColor={civic.chipText} />
+          <CollapsiblePostBody
+            body={body}
+            accentColor={civic.chipText}
+            mentions={post.mentions}
+          />
         ) : null}
 
         {isRecitePost ? (

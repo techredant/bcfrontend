@@ -1,19 +1,35 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useAuth } from "@/providers/auth-provider";
 import axios from "axios";
-import { X, ImagePlus } from "lucide-react";
+import { AtSign, ImagePlus, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { toast } from "sonner";
 import { apiPost } from "@/lib/api";
+import { accountDisplayName, accountImage } from "@/lib/account-display";
+import {
+  applyMentionSelection,
+  extractMentionQuery,
+  hasActiveMentionQuery,
+  insertMention,
+  mentionNetworkUsers,
+  parseMentionsFromCaption,
+} from "@/lib/mention-utils";
 import { useUiStore } from "@/stores/uiStore";
 import { useUserStore } from "@/stores/userStore";
 import { useFeedStore } from "@/stores/feedStore";
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { uploadMediaFile } from "@/lib/media-upload";
+import { MentionPicker, type MentionListTab } from "@/components/feed/mention-picker";
+import { useChatContacts } from "@/hooks/useChatContacts";
+import { formatPostLevel } from "@/constants/political-theme";
 import type { Post } from "@/types/post";
+import type { AppUser } from "@/types/user";
+
+const MAX_CHARS = 500;
 
 export function ComposeModal() {
   const open = useUiStore((s) => s.composeOpen);
@@ -22,10 +38,40 @@ export function ComposeModal() {
   const userDetails = useUserStore((s) => s.userDetails);
   const prependPost = useFeedStore((s) => s.prependPost);
   const { getToken, userId: clerkUserId } = useAuth();
+  const { following, followers, loading: contactsLoading } = useChatContacts();
+
   const [text, setText] = useState("");
   const [media, setMedia] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [showMentionPicker, setShowMentionPicker] = useState(false);
+  const [mentionTab, setMentionTab] = useState<MentionListTab>("following");
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const mentionQuery = extractMentionQuery(text);
+  const mentionNetwork = mentionNetworkUsers(followers, following);
+  const charCount = text.length;
+  const charNearLimit = charCount > MAX_CHARS * 0.85;
+  const charOverLimit = charCount > MAX_CHARS;
+  const canPost =
+    (text.trim().length > 0 || media.length > 0) && !charOverLimit && !posting;
+
+  const audienceLabel = currentLevel
+    ? `Everyone · ${formatPostLevel(currentLevel.value, currentLevel.type) ?? "Home"}`
+    : "Everyone · Home";
+
+  useEffect(() => {
+    if (mentionQuery !== null) setShowMentionPicker(true);
+  }, [mentionQuery]);
+
+  const handleMentionSelect = (member: AppUser) => {
+    setText((prev) =>
+      applyMentionSelection(prev, member.nickName ?? "") ??
+        insertMention(prev, member.nickName ?? ""),
+    );
+    setShowMentionPicker(true);
+    textareaRef.current?.focus();
+  };
 
   const handleUpload = async (file: File) => {
     setUploading(true);
@@ -45,7 +91,7 @@ export function ComposeModal() {
   };
 
   const handlePost = async () => {
-    if (!text.trim() && media.length === 0) return;
+    if (!canPost) return;
     if (!currentLevel) {
       toast.error("Select a feed level first (home, county, etc.)");
       return;
@@ -60,21 +106,25 @@ export function ComposeModal() {
     setPosting(true);
     try {
       const token = await getToken();
+      const mentions = parseMentionsFromCaption(text, mentionNetwork);
       const created = await apiPost<Post>(
         "/api/posts",
         {
           userId,
           caption: text.trim(),
           media,
+          mentions,
           levelType: currentLevel.type,
           levelValue: currentLevel.value,
           type: "post",
+          contentType: media.length > 0 ? "media" : "text",
         },
         token,
       );
       prependPost(created);
       setText("");
       setMedia([]);
+      setShowMentionPicker(false);
       setComposeOpen(false);
       toast.success("Posted to feed");
     } catch (err) {
@@ -89,63 +139,148 @@ export function ComposeModal() {
     }
   };
 
+  const resetOnClose = (nextOpen: boolean) => {
+    setComposeOpen(nextOpen);
+    if (!nextOpen) {
+      setShowMentionPicker(false);
+    }
+  };
+
+  const displayName = accountDisplayName(userDetails, null);
+  const avatarSrc = accountImage(userDetails, null, clerkUserId);
+
   return (
-    <Dialog.Root open={open} onOpenChange={setComposeOpen}>
+    <Dialog.Root open={open} onOpenChange={resetOnClose}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-0 shadow-2xl outline-none">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 flex max-h-[90vh] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl border border-border bg-card p-0 shadow-2xl outline-none">
+          <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
             <Dialog.Close asChild>
               <Button variant="ghost" size="icon" aria-label="Close">
                 <X className="h-5 w-5" />
               </Button>
             </Dialog.Close>
-            <Dialog.Title className="text-lg font-bold">Post to feed</Dialog.Title>
-            <Button
-              disabled={posting || (!text.trim() && media.length === 0)}
-              onClick={handlePost}
-            >
+            <Dialog.Title className="text-lg font-bold">New post</Dialog.Title>
+            <Button disabled={!canPost} onClick={handlePost}>
               {posting ? "Posting…" : "Post"}
             </Button>
           </div>
-          <div className="p-4">
-            <textarea
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder="What's happening in your community?"
-              className="min-h-[120px] w-full resize-none bg-transparent text-lg outline-none placeholder:text-muted-foreground"
-              rows={4}
-            />
-            {media.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-2">
+
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-3 py-1.5 text-[11px] font-semibold text-primary">
+                {audienceLabel}
+              </span>
+              {charCount > 0 ? (
+                <span
+                  className={
+                    charOverLimit
+                      ? "text-xs font-semibold text-destructive"
+                      : charNearLimit
+                        ? "text-xs font-semibold text-amber-500"
+                        : "text-xs font-semibold text-muted-foreground"
+                  }
+                >
+                  {charCount}/{MAX_CHARS}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="flex gap-3">
+              <Avatar className="h-11 w-11 shrink-0">
+                <AvatarImage src={avatarSrc} />
+                <AvatarFallback>{displayName[0]?.toUpperCase() ?? "U"}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0 flex-1">
+                <p className="mb-1 text-sm font-bold">{displayName}</p>
+                <textarea
+                  ref={textareaRef}
+                  value={text}
+                  onChange={(e) => {
+                    if (e.target.value.length <= MAX_CHARS + 20) {
+                      setText(e.target.value);
+                    }
+                  }}
+                  placeholder="What's happening?"
+                  className="min-h-[100px] w-full resize-none bg-transparent text-[17px] leading-relaxed outline-none placeholder:text-muted-foreground"
+                  rows={4}
+                />
+              </div>
+            </div>
+
+            {showMentionPicker ? (
+              <MentionPicker
+                className="mt-3"
+                followers={followers}
+                following={following}
+                selectedTab={mentionTab}
+                onTabChange={setMentionTab}
+                query={mentionQuery}
+                loading={contactsLoading}
+                onSelect={handleMentionSelect}
+              />
+            ) : null}
+
+            {media.length > 0 ? (
+              <div className="mt-3 flex flex-wrap gap-2">
                 {media.map((url) => (
-                  <Image
-                    key={url}
-                    src={url}
-                    alt="Upload preview"
-                    width={96}
-                    height={96}
-                    unoptimized
-                    className="h-24 w-24 rounded-lg object-cover"
-                  />
+                  <div key={url} className="relative">
+                    <Image
+                      src={url}
+                      alt="Upload preview"
+                      width={96}
+                      height={96}
+                      unoptimized
+                      className="h-24 w-24 rounded-lg object-cover"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Remove media"
+                      onClick={() => setMedia((m) => m.filter((u) => u !== url))}
+                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/65 text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 ))}
               </div>
-            )}
-            <label className="mt-4 inline-flex cursor-pointer items-center gap-2 text-primary">
-              <ImagePlus className="h-5 w-5" />
-              <span className="text-sm font-medium">
-                {uploading ? "Uploading…" : "Add media"}
-              </span>
-              <input
-                type="file"
-                accept="image/*,video/*"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void handleUpload(f);
+            ) : null}
+          </div>
+
+          <div className="shrink-0 border-t border-border px-4 py-2.5">
+            <div className="grid grid-cols-2 gap-2">
+              <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-muted/50 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-muted">
+                <ImagePlus className="h-5 w-5" />
+                {uploading ? "Uploading…" : "Gallery"}
+                <input
+                  type="file"
+                  accept="image/*,video/*"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) void handleUpload(f);
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  const opening = !showMentionPicker;
+                  setShowMentionPicker(opening);
+                  if (opening && !hasActiveMentionQuery(text)) {
+                    setText((prev) =>
+                      prev.length === 0 || /\s$/.test(prev) ? `${prev}@` : `${prev} @`,
+                    );
+                  }
+                  textareaRef.current?.focus();
                 }}
-              />
-            </label>
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-muted/50 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-muted"
+              >
+                <AtSign className="h-5 w-5" />
+                Mention
+              </button>
+            </div>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

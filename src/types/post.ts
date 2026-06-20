@@ -8,6 +8,11 @@ export type PostAuthor = {
   companyName?: string;
 };
 
+export type PostMention = {
+  userId: string;
+  nickName: string;
+};
+
 export type Post = {
   _id: string;
   type?: string;
@@ -16,6 +21,7 @@ export type Post = {
   quote?: string | null;
   media?: string[];
   reciteMedia?: string[];
+  mentions?: PostMention[];
   levelType?: string;
   levelValue?: string;
   userId?: string;

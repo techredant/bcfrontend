@@ -78,7 +78,13 @@ export function SharedPostEmbed({ post, onMediaClick }: SharedPostEmbedProps) {
   );
 }
 
-export function ShareAttribution({ post }: { post: Post }) {
+export function ShareAttribution({
+  post,
+  tone = "default",
+}: {
+  post: Post;
+  tone?: "default" | "overlay";
+}) {
   const type = post.type as string | undefined;
   const sharerId = post.user?.clerkId;
   const sharerNick = post.user?.nickName;
@@ -87,16 +93,33 @@ export function ShareAttribution({ post }: { post: Post }) {
 
   const Icon = type === "recite" ? Mic : Megaphone;
   const label = type === "recite" ? "Recited by" : "Recasted by";
+  const isOverlay = tone === "overlay";
 
   return (
-    <div className="mx-4 mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-      <Icon className="h-3.5 w-3.5 shrink-0 text-primary" />
+    <div
+      className={
+        isOverlay
+          ? "mb-2 flex items-center gap-1.5 text-xs text-white/75"
+          : "mx-4 mt-2 flex items-center gap-1.5 text-xs text-muted-foreground"
+      }
+    >
+      <Icon
+        className={
+          isOverlay
+            ? "h-3.5 w-3.5 shrink-0 text-white/90"
+            : "h-3.5 w-3.5 shrink-0 text-primary"
+        }
+      />
       <span>
         {label}{" "}
         {sharerId && sharerNick ? (
           <Link
             href={`/profile/${sharerId}`}
-            className="font-bold text-primary hover:underline"
+            className={
+              isOverlay
+                ? "font-bold text-white hover:underline"
+                : "font-bold text-primary hover:underline"
+            }
           >
             {formatNickHandle(sharerNick)}
           </Link>

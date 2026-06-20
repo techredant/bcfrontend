@@ -102,7 +102,6 @@ export function CreateStatusInput() {
       removeMedia();
       setCaption("");
       router.replace("/status");
-      router.refresh();
     } catch (err) {
       console.error("POST STATUS ERROR:", err);
       setError("Could not post status. Please try again.");

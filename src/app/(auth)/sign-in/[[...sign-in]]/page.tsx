@@ -44,7 +44,6 @@ function GoogleSignInButton() {
           onboardingMetaFromSessionUser(user),
         ),
       );
-      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign-in failed");
     } finally {
