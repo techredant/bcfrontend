@@ -1,4 +1,4 @@
-import { API_PUBLIC_URL, MEDIA_CDN_URL } from "@/constants/api";
+import { MEDIA_CDN_URL } from "@/constants/api";
 
 const VARIANT_PATTERN = /\/(original|preview|poster)\.[a-z0-9]+$/i;
 
@@ -7,6 +7,13 @@ const LOCAL_HOST_PATTERN =
 
 function resolveCdnRelativePath(path: string): string {
   return `${MEDIA_CDN_URL}/${path.replace(/^\/+/, "")}`;
+}
+
+/** Route legacy GridFS URLs through the Next.js proxy (img tags cannot send Vercel bypass). */
+function rewriteApiMediaForBrowser(url: string): string {
+  const match = url.match(/\/api\/media\/([^?\s#]+)/i);
+  if (!match) return url;
+  return `/api/media/${match[1]}`;
 }
 
 /** Rewrite direct S3 object URLs to CloudFront (bucket is private). */
@@ -64,7 +71,7 @@ export function resolveMediaUrl(uri: string | undefined | null): string | null {
   if (!trimmed) return null;
 
   if (trimmed.startsWith("/api/media/")) {
-    return `${API_PUBLIC_URL}${trimmed}`;
+    return rewriteApiMediaForBrowser(trimmed);
   }
 
   if (trimmed.startsWith("/") && !trimmed.startsWith("/api/")) {
@@ -81,7 +88,7 @@ export function resolveMediaUrl(uri: string | undefined | null): string | null {
 
   if (LOCAL_HOST_PATTERN.test(trimmed)) {
     const path = trimmed.match(/\/api\/media\/[^?\s#]+/)?.[0];
-    if (path) return `${API_PUBLIC_URL}${path}`;
+    if (path) return rewriteApiMediaForBrowser(path);
   }
 
   if (trimmed.startsWith("http://")) {
@@ -101,12 +108,14 @@ export function resolveMediaUrl(uri: string | undefined | null): string | null {
   }
 
   if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
-    return rewriteS3ToCdn(trimmed);
+    const cdn = rewriteS3ToCdn(trimmed);
+    if (cdn.includes("/api/media/")) return rewriteApiMediaForBrowser(cdn);
+    return cdn;
   }
 
   if (trimmed.includes("/api/media/")) {
     const path = trimmed.match(/\/api\/media\/[^?\s#]+/)?.[0];
-    if (path) return `${API_PUBLIC_URL}${path}`;
+    if (path) return rewriteApiMediaForBrowser(path);
   }
 
   return trimmed;

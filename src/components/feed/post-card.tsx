@@ -38,7 +38,6 @@ import {
   PostReciteIcon,
   PostViewIcon,
 } from "@/components/feed/post-action-icons";
-import { resolveMediaUrl } from "@/lib/media-utils";
 import type { Post } from "@/types/post";
 import { useFeedStore } from "@/stores/feedStore";
 import { motion } from "framer-motion";
@@ -368,24 +367,29 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
         {!isRecitePost && post.media && post.media.length > 0 && (
           <div
             className={cn(
-              "mt-1 w-full overflow-hidden rounded-xl bg-muted/30",
-              post.media.length > 1 && "grid grid-cols-2 gap-0.5 p-0.5",
+              "mt-2 w-full px-4",
+              post.media.length > 1
+                ? "grid grid-cols-2 gap-1"
+                : "grid grid-cols-1",
             )}
           >
-            {post.media.slice(0, 4).map((url, i) => {
-              const src = resolveMediaUrl(url) ?? url;
-              return (
-                <PostMediaTile
-                  key={`${url}-${i}`}
-                  src={src}
-                  rounded={(post.media?.length ?? 0) > 1}
-                  onClick={() => {
-                    setMediaIndex(i);
-                    setMediaOpen(true);
-                  }}
-                />
-              );
-            })}
+            {post.media.slice(0, 4).map((url, i) => (
+              <PostMediaTile
+                key={`${url}-${i}`}
+                src={url}
+                fit="cover"
+                rounded
+                className={cn(
+                  "overflow-hidden rounded-xl border border-border/40",
+                  post.media!.length === 1 && "aspect-[4/3] max-h-[420px]",
+                  post.media!.length > 1 && "aspect-square",
+                )}
+                onClick={() => {
+                  setMediaIndex(i);
+                  setMediaOpen(true);
+                }}
+              />
+            ))}
           </div>
         )}
 

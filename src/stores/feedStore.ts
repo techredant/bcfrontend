@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { Post } from "@/types/post";
+import { normalizePost, normalizePosts } from "@/lib/normalize-post";
 
 export function feedLevelKey(levelType: string, levelValue: string) {
   return `${levelType}::${levelValue}`;
@@ -37,27 +38,30 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   page: 1,
   activeLevelKey: null,
   levelCache: {},
-  setPosts: (posts) => set({ posts }),
+  setPosts: (posts) => set({ posts: normalizePosts(posts) }),
   appendPosts: (incoming) =>
     set((s) => {
       const seen = new Set(s.posts.map((p) => p._id));
       const merged = [
         ...s.posts,
-        ...incoming.filter((p) => p._id && !seen.has(p._id)),
+        ...normalizePosts(incoming).filter((p) => p._id && !seen.has(p._id)),
       ];
       return { posts: merged };
     }),
   prependPost: (post) =>
     set((s) => ({
-      posts: [post, ...s.posts.filter((p) => p._id !== post._id)],
+      posts: [
+        normalizePost(post),
+        ...s.posts.filter((p) => p._id !== post._id),
+      ],
     })),
   replacePost: (tempId, post) =>
     set((s) => ({
-      posts: s.posts.map((p) => (p._id === tempId ? post : p)),
+      posts: s.posts.map((p) => (p._id === tempId ? normalizePost(post) : p)),
     })),
   updatePost: (updated) =>
     set((s) => ({
-      posts: s.posts.map((p) => (p._id === updated._id ? updated : p)),
+      posts: s.posts.map((p) => (p._id === updated._id ? normalizePost(updated) : p)),
     })),
   removePost: (postId) =>
     set((s) => ({ posts: s.posts.filter((p) => p._id !== postId) })),

@@ -22,7 +22,7 @@ import { useFeedStore } from "@/stores/feedStore";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { uploadMediaFile } from "@/lib/media-upload";
-import { viewerMediaUrl } from "@/lib/media-utils";
+import { normalizePost } from "@/lib/normalize-post";
 import { MentionPicker, type MentionListTab } from "@/components/feed/mention-picker";
 import { useChatContacts } from "@/hooks/useChatContacts";
 import { formatPostLevel } from "@/constants/political-theme";
@@ -30,6 +30,20 @@ import type { Post } from "@/types/post";
 import type { AppUser } from "@/types/user";
 
 const MAX_CHARS = 500;
+
+type ComposeMediaItem = {
+  key: string;
+  previewUrl: string;
+  remoteUrl: string | null;
+  uploading: boolean;
+  isVideo: boolean;
+};
+
+function revokePreviewUrl(url: string) {
+  if (url.startsWith("blob:")) {
+    URL.revokeObjectURL(url);
+  }
+}
 
 export function ComposeModal() {
   const open = useUiStore((s) => s.composeOpen);
@@ -41,20 +55,26 @@ export function ComposeModal() {
   const { following, followers, loading: contactsLoading } = useChatContacts();
 
   const [text, setText] = useState("");
-  const [media, setMedia] = useState<string[]>([]);
-  const [uploading, setUploading] = useState(false);
+  const [mediaItems, setMediaItems] = useState<ComposeMediaItem[]>([]);
   const [posting, setPosting] = useState(false);
   const [showMentionPicker, setShowMentionPicker] = useState(false);
   const [mentionTab, setMentionTab] = useState<MentionListTab>("following");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const mediaItemsRef = useRef<ComposeMediaItem[]>([]);
+
+  mediaItemsRef.current = mediaItems;
 
   const mentionQuery = extractMentionQuery(text);
   const mentionNetwork = mentionNetworkUsers(followers, following);
   const charCount = text.length;
   const charNearLimit = charCount > MAX_CHARS * 0.85;
   const charOverLimit = charCount > MAX_CHARS;
+  const uploadingCount = mediaItems.filter((item) => item.uploading).length;
   const canPost =
-    (text.trim().length > 0 || media.length > 0) && !charOverLimit && !posting;
+    (text.trim().length > 0 || mediaItems.length > 0) &&
+    !charOverLimit &&
+    !posting &&
+    uploadingCount === 0;
 
   const audienceLabel = currentLevel
     ? `Everyone · ${formatPostLevel(currentLevel.value, currentLevel.type) ?? "Home"}`
@@ -63,6 +83,21 @@ export function ComposeModal() {
   useEffect(() => {
     if (mentionQuery !== null) setShowMentionPicker(true);
   }, [mentionQuery]);
+
+  useEffect(() => {
+    return () => {
+      for (const item of mediaItemsRef.current) {
+        revokePreviewUrl(item.previewUrl);
+      }
+    };
+  }, []);
+
+  const clearMediaItems = () => {
+    setMediaItems((prev) => {
+      for (const item of prev) revokePreviewUrl(item.previewUrl);
+      return [];
+    });
+  };
 
   const handleMentionSelect = (member: AppUser) => {
     setText((prev) =>
@@ -74,24 +109,49 @@ export function ComposeModal() {
   };
 
   const handleUpload = async (file: File) => {
-    setUploading(true);
+    const key =
+      typeof crypto !== "undefined" && "randomUUID" in crypto
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random()}`;
+    const previewUrl = URL.createObjectURL(file);
+    const isVideo = file.type.startsWith("video/");
+
+    setMediaItems((prev) => [
+      ...prev,
+      { key, previewUrl, remoteUrl: null, uploading: true, isVideo },
+    ]);
+
     try {
       const url = await uploadMediaFile(file);
-      if (url) {
-        setMedia((m) => [...m, url]);
-      } else {
-        toast.error("Could not upload media. Check your connection and try again.");
+      if (!url) {
+        throw new Error("Upload returned no URL");
       }
+      setMediaItems((prev) =>
+        prev.map((item) =>
+          item.key === key ? { ...item, remoteUrl: url, uploading: false } : item,
+        ),
+      );
     } catch (err) {
+      setMediaItems((prev) => {
+        const target = prev.find((item) => item.key === key);
+        if (target) revokePreviewUrl(target.previewUrl);
+        return prev.filter((item) => item.key !== key);
+      });
       console.error(err);
       toast.error(
         err instanceof Error && err.message
           ? err.message
           : "Could not upload media. Check your connection and try again.",
       );
-    } finally {
-      setUploading(false);
     }
+  };
+
+  const removeMediaItem = (key: string) => {
+    setMediaItems((prev) => {
+      const target = prev.find((item) => item.key === key);
+      if (target) revokePreviewUrl(target.previewUrl);
+      return prev.filter((item) => item.key !== key);
+    });
   };
 
   const handlePost = async () => {
@@ -104,6 +164,15 @@ export function ComposeModal() {
     const userId = userDetails?.clerkId ?? clerkUserId;
     if (!userId) {
       toast.error("Sign in to post");
+      return;
+    }
+
+    const media = mediaItems
+      .map((item) => item.remoteUrl)
+      .filter((url): url is string => Boolean(url));
+
+    if (mediaItems.length > 0 && media.length !== mediaItems.length) {
+      toast.error("Media is still uploading. Please wait.");
       return;
     }
 
@@ -125,9 +194,17 @@ export function ComposeModal() {
         },
         token,
       );
-      prependPost(created);
+      prependPost(
+        normalizePost({
+          ...created,
+          media:
+            Array.isArray(created.media) && created.media.length > 0
+              ? created.media
+              : media,
+        }),
+      );
       setText("");
-      setMedia([]);
+      clearMediaItems();
       setShowMentionPicker(false);
       setComposeOpen(false);
       toast.success("Posted to feed");
@@ -166,7 +243,7 @@ export function ComposeModal() {
             </Dialog.Close>
             <Dialog.Title className="text-lg font-bold">New post</Dialog.Title>
             <Button disabled={!canPost} onClick={handlePost}>
-              {posting ? "Posting…" : "Post"}
+              {posting ? "Posting…" : uploadingCount > 0 ? "Uploading…" : "Post"}
             </Button>
           </div>
 
@@ -225,20 +302,35 @@ export function ComposeModal() {
               />
             ) : null}
 
-            {media.length > 0 ? (
+            {mediaItems.length > 0 ? (
               <div className="mt-3 flex flex-wrap gap-2">
-                {media.map((url) => (
-                  <div key={url} className="relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={viewerMediaUrl(url)}
-                      alt="Upload preview"
-                      className="h-24 w-24 rounded-lg object-cover"
-                    />
+                {mediaItems.map((item) => (
+                  <div key={item.key} className="relative">
+                    {item.isVideo ? (
+                      <video
+                        src={item.previewUrl}
+                        muted
+                        playsInline
+                        preload="metadata"
+                        className="h-24 w-24 rounded-lg object-cover"
+                      />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.previewUrl}
+                        alt="Upload preview"
+                        className="h-24 w-24 rounded-lg object-cover"
+                      />
+                    )}
+                    {item.uploading ? (
+                      <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/45 text-[11px] font-semibold text-white">
+                        Uploading…
+                      </span>
+                    ) : null}
                     <button
                       type="button"
                       aria-label="Remove media"
-                      onClick={() => setMedia((m) => m.filter((u) => u !== url))}
+                      onClick={() => removeMediaItem(item.key)}
                       className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/65 text-white"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -253,11 +345,12 @@ export function ComposeModal() {
             <div className="grid grid-cols-2 gap-2">
               <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-muted/50 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-muted">
                 <ImagePlus className="h-5 w-5" />
-                {uploading ? "Uploading…" : "Gallery"}
+                {uploadingCount > 0 ? "Uploading…" : "Gallery"}
                 <input
                   type="file"
                   accept="image/*,video/*"
                   className="hidden"
+                  disabled={uploadingCount > 0}
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     if (f) void handleUpload(f);

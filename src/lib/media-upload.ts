@@ -120,7 +120,7 @@ async function uploadViaS3(
     presign.items[0];
 
   await putToS3(original.uploadUrl, file, original.contentType);
-  return original.publicUrl;
+  return resolveMediaUrl(original.publicUrl) ?? original.publicUrl;
 }
 
 async function uploadViaServer(
@@ -176,8 +176,11 @@ export async function uploadMediaFile(
     const s3Url = await uploadViaS3(file, folder, token);
     if (s3Url) return s3Url;
   } catch (err) {
-    if (err instanceof MediaUploadError) throw err;
-    console.warn("[web mediaUpload] S3 path failed, trying GridFS:", err);
+    if (err instanceof MediaUploadError) {
+      console.warn("[web mediaUpload] presigned S3 failed:", err.message);
+    } else {
+      console.warn("[web mediaUpload] presigned S3 failed:", err);
+    }
   }
 
   try {

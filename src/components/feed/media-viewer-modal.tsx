@@ -365,7 +365,7 @@ export function MediaViewerModal({
                     src={displaySrc}
                     controls
                     autoPlay
-                    className="max-h-[calc(100vh-8rem)] max-w-full rounded-lg"
+                    className="max-h-[calc(100vh-8rem)] max-w-full rounded-lg object-contain"
                   />
                 ) : displaySrc && isAudioMedia(displaySrc) ? (
                   <audio

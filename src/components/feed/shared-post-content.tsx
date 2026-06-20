@@ -5,8 +5,7 @@ import { Megaphone, Mic } from "lucide-react";
 import { PostMediaTile } from "@/components/feed/post-media-tile";
 import { getOriginalStatement } from "@/components/feed/post-body";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { resolveMediaUrl } from "@/lib/media-utils";
-import { formatNickHandle } from "@/lib/utils";
+import { formatNickHandle, cn } from "@/lib/utils";
 import type { Post } from "@/types/post";
 
 type SharedPostEmbedProps = {
@@ -59,19 +58,19 @@ export function SharedPostEmbed({ post, onMediaClick }: SharedPostEmbedProps) {
             mediaList.length > 1 ? "grid-cols-2" : "grid-cols-1"
           }`}
         >
-          {mediaList.slice(0, 4).map((url, i) => {
-            const src = resolveMediaUrl(url) ?? url;
-            return (
+          {mediaList.slice(0, 4).map((url, i) => (
               <PostMediaTile
                 key={`${url}-${i}`}
-                src={src}
-                grid
+                src={url}
+                fit="cover"
                 rounded
-                className="aspect-video w-full"
+                className={cn(
+                  "w-full",
+                  mediaList.length > 1 ? "aspect-square" : "aspect-[4/3]",
+                )}
                 onClick={() => onMediaClick?.(i)}
               />
-            );
-          })}
+            ))}
         </div>
       ) : null}
     </div>
