@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { useAuth } from "@/providers/auth-provider";
 import axios from "axios";
 import { AtSign, ImagePlus, X } from "lucide-react";
@@ -23,6 +22,7 @@ import { useFeedStore } from "@/stores/feedStore";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { uploadMediaFile } from "@/lib/media-upload";
+import { viewerMediaUrl } from "@/lib/media-utils";
 import { MentionPicker, type MentionListTab } from "@/components/feed/mention-picker";
 import { useChatContacts } from "@/hooks/useChatContacts";
 import { formatPostLevel } from "@/constants/political-theme";
@@ -229,12 +229,10 @@ export function ComposeModal() {
               <div className="mt-3 flex flex-wrap gap-2">
                 {media.map((url) => (
                   <div key={url} className="relative">
-                    <Image
-                      src={url}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={viewerMediaUrl(url)}
                       alt="Upload preview"
-                      width={96}
-                      height={96}
-                      unoptimized
                       className="h-24 w-24 rounded-lg object-cover"
                     />
                     <button

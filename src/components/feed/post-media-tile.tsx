@@ -1,7 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
-import { isVideoMedia } from "@/lib/media-utils";
+import {
+  feedDisplayUrl,
+  isVideoMedia,
+  resolveMediaUrl,
+  viewerMediaUrl,
+} from "@/lib/media-utils";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -20,7 +26,29 @@ export function PostMediaTile({
   grid = false,
   onClick,
 }: Props) {
-  const isVideo = isVideoMedia(src);
+  const resolved = resolveMediaUrl(src) ?? src;
+  const isVideo = isVideoMedia(resolved);
+  const preferred = feedDisplayUrl(src, isVideo);
+  const [displaySrc, setDisplaySrc] = useState(preferred);
+  const [useVideoElement, setUseVideoElement] = useState(isVideo);
+
+  useEffect(() => {
+    setDisplaySrc(feedDisplayUrl(src, isVideo));
+    setUseVideoElement(isVideo);
+  }, [src, isVideo]);
+
+  const handleImageError = () => {
+    const full = viewerMediaUrl(src);
+    if (displaySrc !== full) {
+      setDisplaySrc(full);
+      return;
+    }
+    if (isVideo) setUseVideoElement(true);
+  };
+
+  const mediaClass = grid
+    ? "h-full w-full object-cover"
+    : "max-h-[420px] w-full object-cover";
 
   return (
     <button
@@ -33,20 +61,16 @@ export function PostMediaTile({
       )}
       aria-label={isVideo ? "View video" : "View image"}
     >
-      {isVideo ? (
+      {isVideo && useVideoElement ? (
         <>
           <video
-            src={src}
+            src={resolved}
             muted
             playsInline
             loop
             autoPlay
             preload="metadata"
-            className={
-              grid
-                ? "h-full w-full object-cover"
-                : "max-h-[420px] w-full object-cover"
-            }
+            className={mediaClass}
           />
           <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/50">
@@ -55,16 +79,25 @@ export function PostMediaTile({
           </span>
         </>
       ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={src}
-          alt=""
-          className={
-            grid
-              ? "h-full w-full object-cover transition-opacity hover:opacity-95"
-              : "max-h-[420px] w-full object-cover transition-opacity hover:opacity-95"
-          }
-        />
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={displaySrc}
+            alt=""
+            onError={handleImageError}
+            className={cn(
+              mediaClass,
+              "transition-opacity hover:opacity-95",
+            )}
+          />
+          {isVideo ? (
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/50">
+                <Play className="h-6 w-6 fill-white text-white" />
+              </span>
+            </span>
+          ) : null}
+        </>
       )}
     </button>
   );

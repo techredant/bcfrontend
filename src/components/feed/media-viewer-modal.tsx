@@ -27,6 +27,7 @@ import {
   isAudioMedia,
   isVideoMedia,
   resolveMediaUrls,
+  viewerMediaUrl,
 } from "@/lib/media-utils";
 import { cn, formatNickHandle } from "@/lib/utils";
 import { formatPostLevel } from "@/constants/political-theme";
@@ -84,6 +85,7 @@ export function MediaViewerModal({
   );
   const [postIndex, setPostIndex] = useState(0);
   const [index, setIndex] = useState(initialIndex);
+  const [fallbackSrc, setFallbackSrc] = useState<string | null>(null);
   const [verticalDirection, setVerticalDirection] = useState<"up" | "down" | null>(
     null,
   );
@@ -106,10 +108,16 @@ export function MediaViewerModal({
       : -1;
     setPostIndex(nextPostIndex >= 0 ? nextPostIndex : 0);
     setIndex(initialIndex);
+    setFallbackSrc(null);
     setVerticalDirection(null);
   }, [initialIndex, initialPostId, open, postIdsKey]);
 
-  const current = resolved[index];
+  const current = resolved[index] ?? resolved[0] ?? null;
+  const displaySrc = fallbackSrc ?? (current ? viewerMediaUrl(current) : null);
+  useEffect(() => {
+    setFallbackSrc(null);
+  }, [current, index, postIndex]);
+
   const hasMultiple = resolved.length > 1;
   const canNavigatePosts = postsWithMedia.length > 1;
   const activeBody = activePost ? getPostBody(activePost) : "";
@@ -291,7 +299,7 @@ export function MediaViewerModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   });
 
-  if (!current) return null;
+  if (!open) return null;
 
   return (
     <>
@@ -351,30 +359,37 @@ export function MediaViewerModal({
                   verticalDirection === "down" && "animate-in slide-in-from-top-8 fade-in-0",
                 )}
               >
-                {isVideoMedia(current) ? (
+                {displaySrc && isVideoMedia(displaySrc) ? (
                   <video
-                    key={current}
-                    src={current}
+                    key={displaySrc}
+                    src={displaySrc}
                     controls
                     autoPlay
                     className="max-h-[calc(100vh-8rem)] max-w-full rounded-lg"
                   />
-                ) : isAudioMedia(current) ? (
+                ) : displaySrc && isAudioMedia(displaySrc) ? (
                   <audio
-                    key={current}
-                    src={current}
+                    key={displaySrc}
+                    src={displaySrc}
                     controls
                     autoPlay
                     className="w-full max-w-md"
                   />
-                ) : (
+                ) : displaySrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    key={current}
-                    src={current}
+                    key={displaySrc}
+                    src={displaySrc}
                     alt=""
+                    onError={() => {
+                      if (!current) return;
+                      const full = viewerMediaUrl(current);
+                      if (displaySrc !== full) setFallbackSrc(full);
+                    }}
                     className="h-full max-h-[calc(100vh-8rem)] w-full max-w-full object-contain"
                   />
+                ) : (
+                  <p className="text-sm text-white/70">Media unavailable</p>
                 )}
               </div>
 

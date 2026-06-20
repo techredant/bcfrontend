@@ -1,4 +1,22 @@
-import { API_PUBLIC_URL } from "@/constants/api";
+import { API_PUBLIC_URL, MEDIA_CDN_URL } from "@/constants/api";
+
+const VARIANT_PATTERN = /\/(original|preview|poster)\.[a-z0-9]+$/i;
+
+const LOCAL_HOST_PATTERN =
+  /^(https?:\/\/)?(localhost|127\.0\.0\.1)(:\d+)?/i;
+
+function resolveCdnRelativePath(path: string): string {
+  return `${MEDIA_CDN_URL}/${path.replace(/^\/+/, "")}`;
+}
+
+/** Rewrite direct S3 object URLs to CloudFront (bucket is private). */
+function rewriteS3ToCdn(url: string): string {
+  const match = url.match(
+    /^https?:\/\/[^.]+\.s3(?:[.-][a-z0-9-]+)?\.amazonaws\.com\/(.+)$/i,
+  );
+  if (match) return `${MEDIA_CDN_URL}/${match[1]}`;
+  return url;
+}
 
 export function isVideoMedia(uri: string): boolean {
   if (!uri) return false;
@@ -9,6 +27,7 @@ export function isVideoMedia(uri: string): boolean {
     path.endsWith(".webm") ||
     path.endsWith(".m4v") ||
     path.endsWith(".mkv") ||
+    path.includes("/original.mp4") ||
     path.includes("/video/")
   );
 }
@@ -35,17 +54,54 @@ export function getMediaKind(uri: string): MediaKind {
   return "image";
 }
 
+export function isFlatApiMediaUrl(resolved: string): boolean {
+  return resolved.includes("/api/media/");
+}
+
 export function resolveMediaUrl(uri: string | undefined | null): string | null {
   if (!uri || typeof uri !== "string") return null;
-  const trimmed = uri.trim();
+  let trimmed = uri.trim();
   if (!trimmed) return null;
 
-  if (trimmed.startsWith("/")) {
+  if (trimmed.startsWith("/api/media/")) {
     return `${API_PUBLIC_URL}${trimmed}`;
   }
 
-  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-    return trimmed;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("/api/")) {
+    return resolveCdnRelativePath(trimmed);
+  }
+
+  if (
+    !trimmed.startsWith("http://") &&
+    !trimmed.startsWith("https://") &&
+    trimmed.startsWith("broadcast/")
+  ) {
+    return resolveCdnRelativePath(trimmed);
+  }
+
+  if (LOCAL_HOST_PATTERN.test(trimmed)) {
+    const path = trimmed.match(/\/api\/media\/[^?\s#]+/)?.[0];
+    if (path) return `${API_PUBLIC_URL}${path}`;
+  }
+
+  if (trimmed.startsWith("http://")) {
+    try {
+      const parsed = new URL(trimmed);
+      const host = parsed.hostname.toLowerCase();
+      const isOurApi =
+        host.includes("cast-api") ||
+        host.includes("vercel.app") ||
+        LOCAL_HOST_PATTERN.test(host);
+      if (isOurApi) {
+        trimmed = trimmed.replace(/^http:\/\//i, "https://");
+      }
+    } catch {
+      trimmed = trimmed.replace(/^http:\/\//i, "https://");
+    }
+  }
+
+  if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+    return rewriteS3ToCdn(trimmed);
   }
 
   if (trimmed.includes("/api/media/")) {
@@ -63,4 +119,36 @@ export function resolveMediaUrls(
   return uris
     .map((u) => resolveMediaUrl(u))
     .filter((u): u is string => Boolean(u));
+}
+
+/** Low-res preview for feed tiles (falls back to original on error). */
+export function previewMediaUrl(
+  originalUrl: string | null | undefined,
+): string | null {
+  const resolved = resolveMediaUrl(originalUrl);
+  if (!resolved || isFlatApiMediaUrl(resolved)) return null;
+  if (!VARIANT_PATTERN.test(resolved)) return null;
+  return resolved.replace(VARIANT_PATTERN, "/preview.webp");
+}
+
+/** Video poster frame (uploaded alongside original.mp4). */
+export function posterMediaUrl(
+  originalUrl: string | null | undefined,
+): string | null {
+  const resolved = resolveMediaUrl(originalUrl);
+  if (!resolved || isFlatApiMediaUrl(resolved)) return null;
+  if (!VARIANT_PATTERN.test(resolved)) return null;
+  return resolved.replace(VARIANT_PATTERN, "/poster.jpg");
+}
+
+/** Full-resolution URL for viewer / compose preview. */
+export function viewerMediaUrl(originalUrl: string): string {
+  return resolveMediaUrl(originalUrl) ?? originalUrl;
+}
+
+/** Preferred URL for feed grid (preview or poster when available). */
+export function feedDisplayUrl(originalUrl: string, isVideo: boolean): string {
+  const resolved = resolveMediaUrl(originalUrl) ?? originalUrl;
+  if (isVideo) return posterMediaUrl(resolved) ?? resolved;
+  return previewMediaUrl(resolved) ?? resolved;
 }
