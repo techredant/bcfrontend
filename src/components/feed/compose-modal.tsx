@@ -124,7 +124,8 @@ export function ComposeModal() {
     ]);
 
     try {
-      const url = await uploadMediaFile(file);
+      const token = await getToken();
+      const url = await uploadMediaFile(file, { token });
       if (!url) {
         throw new Error("Upload returned no URL");
       }
@@ -140,12 +141,21 @@ export function ComposeModal() {
         return prev.filter((item) => item.key !== key);
       });
       console.error(err);
+      const label = file.name ? `"${file.name}"` : "Media";
       toast.error(
         err instanceof Error && err.message
-          ? err.message
-          : "Could not upload media. Check your connection and try again.",
+          ? `${label}: ${err.message}`
+          : `${label}: Could not upload. Check your connection and try again.`,
       );
     }
+  };
+
+  const uploadQueueRef = useRef(Promise.resolve());
+
+  const queueUpload = (file: File) => {
+    uploadQueueRef.current = uploadQueueRef.current
+      .then(() => handleUpload(file))
+      .catch(() => undefined);
   };
 
   const handleUploadFiles = (files: FileList | File[]) => {
@@ -166,7 +176,7 @@ export function ComposeModal() {
     }
 
     for (const file of toAdd) {
-      void handleUpload(file);
+      queueUpload(file);
     }
   };
 

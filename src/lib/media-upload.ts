@@ -5,12 +5,66 @@ import { resolveMediaUrl } from "@/lib/media-utils";
 
 const DEFAULT_UPLOAD_FOLDER = "broadcast/uploads";
 const AVATAR_UPLOAD_FOLDER = "broadcast/avatars";
+const PRESIGN_BATCH_MAX = 6;
+const UPLOAD_RETRY_ATTEMPTS = 2;
+const UPLOAD_RETRY_DELAY_MS = 700;
 
 export class MediaUploadError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "MediaUploadError";
   }
+}
+
+/** One upload at a time — matches Kotlin FeedViewModel sequential media uploads. */
+let uploadChain: Promise<void> = Promise.resolve();
+
+function runSerialUpload<T>(task: () => Promise<T>): Promise<T> {
+  const run = uploadChain.then(task, task);
+  uploadChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function isRetryableUploadError(err: unknown): boolean {
+  if (err instanceof TypeError) return true;
+  if (err instanceof MediaUploadError) {
+    const msg = err.message.toLowerCase();
+    return (
+      msg.includes("429") ||
+      msg.includes("502") ||
+      msg.includes("503") ||
+      msg.includes("504") ||
+      msg.includes("network") ||
+      msg.includes("fetch")
+    );
+  }
+  return false;
+}
+
+async function withUploadRetry<T>(task: () => Promise<T>): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= UPLOAD_RETRY_ATTEMPTS; attempt++) {
+    try {
+      return await task();
+    } catch (err) {
+      lastError = err;
+      if (attempt < UPLOAD_RETRY_ATTEMPTS && isRetryableUploadError(err)) {
+        await sleep(UPLOAD_RETRY_DELAY_MS * (attempt + 1));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastError;
 }
 
 export function isLocalImagePreview(src: string): boolean {
@@ -142,7 +196,7 @@ async function uploadViaServer(
   if (!uploadRes.ok) {
     const detail = (await uploadRes.text().catch(() => "")).slice(0, 240);
     console.error(
-      `[web mediaUpload] GridFS upload failed: HTTP ${uploadRes.status}${detail ? ` — ${detail}` : ""}`,
+      `[web mediaUpload] server upload failed: HTTP ${uploadRes.status}${detail ? ` — ${detail}` : ""}`,
     );
     throw new MediaUploadError(
       detail || `Upload failed (HTTP ${uploadRes.status})`,
@@ -154,15 +208,15 @@ async function uploadViaServer(
   return url ? resolveMediaUrl(url) ?? url : null;
 }
 
-export async function uploadMediaFile(
+async function uploadMediaFileOnce(
   file: File | Blob,
-  options: { folder?: string; fileName?: string; resourceType?: "image" | "video" } = {},
-): Promise<string | null> {
-  const token = getStoredToken();
-  if (!token) {
-    throw new MediaUploadError("Sign in to upload media.");
-  }
-
+  options: {
+    folder?: string;
+    fileName?: string;
+    resourceType?: "image" | "video";
+    token: string;
+  },
+): Promise<string> {
   const folder = options.folder ?? DEFAULT_UPLOAD_FOLDER;
   const fileName =
     options.fileName ??
@@ -172,24 +226,65 @@ export async function uploadMediaFile(
         ? "upload.mp4"
         : "upload.jpg");
 
+  let serverError: MediaUploadError | null = null;
+  let presignError: MediaUploadError | null = null;
+
   try {
-    const s3Url = await uploadViaS3(file, folder, token);
-    if (s3Url) return s3Url;
+    const serverUrl = await withUploadRetry(() =>
+      uploadViaServer(file, fileName, folder, options.token),
+    );
+    if (serverUrl) return serverUrl;
   } catch (err) {
     if (err instanceof MediaUploadError) {
-      console.warn("[web mediaUpload] presigned S3 failed:", err.message);
+      serverError = err;
+      console.warn("[web mediaUpload] server upload failed:", err.message);
     } else {
-      console.warn("[web mediaUpload] presigned S3 failed:", err);
+      throw err instanceof Error
+        ? err
+        : new MediaUploadError("Could not upload media. Check your connection and try again.");
     }
   }
 
   try {
-    return await uploadViaServer(file, fileName, folder, token);
+    const s3Url = await withUploadRetry(() =>
+      uploadViaS3(file, folder, options.token),
+    );
+    if (s3Url) return s3Url;
   } catch (err) {
-    if (err instanceof MediaUploadError) throw err;
-    console.error("[web mediaUpload] upload error:", err);
-    throw new MediaUploadError("Could not upload media. Check your connection and try again.");
+    if (err instanceof MediaUploadError) {
+      presignError = err;
+      console.warn("[web mediaUpload] presigned S3 failed:", err.message);
+    } else {
+      throw err instanceof Error
+        ? err
+        : new MediaUploadError("Could not upload media. Check your connection and try again.");
+    }
   }
+
+  throw (
+    serverError ??
+    presignError ??
+    new MediaUploadError("Could not upload media. Check your connection and try again.")
+  );
+}
+
+export async function uploadMediaFile(
+  file: File | Blob,
+  options: {
+    folder?: string;
+    fileName?: string;
+    resourceType?: "image" | "video";
+    token?: string | null;
+  } = {},
+): Promise<string | null> {
+  const token = options.token ?? getStoredToken();
+  if (!token) {
+    throw new MediaUploadError("Sign in to upload media.");
+  }
+
+  return runSerialUpload(() =>
+    uploadMediaFileOnce(file, { ...options, token }),
+  );
 }
 
 export async function uploadProfileImage(
@@ -280,3 +375,5 @@ export async function uploadListingMediaItems(
 
   return urls;
 }
+
+export { PRESIGN_BATCH_MAX };
