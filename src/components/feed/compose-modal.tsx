@@ -26,6 +26,7 @@ import { normalizePost } from "@/lib/normalize-post";
 import { MentionPicker, type MentionListTab } from "@/components/feed/mention-picker";
 import { useChatContacts } from "@/hooks/useChatContacts";
 import { formatPostLevel } from "@/constants/political-theme";
+import { MAX_POST_MEDIA } from "@/constants/post-media";
 import type { Post } from "@/types/post";
 import type { AppUser } from "@/types/user";
 
@@ -70,6 +71,7 @@ export function ComposeModal() {
   const charNearLimit = charCount > MAX_CHARS * 0.85;
   const charOverLimit = charCount > MAX_CHARS;
   const uploadingCount = mediaItems.filter((item) => item.uploading).length;
+  const atMediaLimit = mediaItems.length >= MAX_POST_MEDIA;
   const canPost =
     (text.trim().length > 0 || mediaItems.length > 0) &&
     !charOverLimit &&
@@ -143,6 +145,28 @@ export function ComposeModal() {
           ? err.message
           : "Could not upload media. Check your connection and try again.",
       );
+    }
+  };
+
+  const handleUploadFiles = (files: FileList | File[]) => {
+    const list = Array.from(files);
+    if (list.length === 0) return;
+
+    const remaining = MAX_POST_MEDIA - mediaItems.length;
+    if (remaining <= 0) {
+      toast.error(`Maximum ${MAX_POST_MEDIA} media files per post.`);
+      return;
+    }
+
+    const toAdd = list.slice(0, remaining);
+    if (list.length > remaining) {
+      toast.message(
+        `Added ${remaining} file${remaining === 1 ? "" : "s"} — max ${MAX_POST_MEDIA} per post.`,
+      );
+    }
+
+    for (const file of toAdd) {
+      void handleUpload(file);
     }
   };
 
@@ -303,57 +327,101 @@ export function ComposeModal() {
             ) : null}
 
             {mediaItems.length > 0 ? (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {mediaItems.map((item) => (
-                  <div key={item.key} className="relative">
-                    {item.isVideo ? (
-                      <video
-                        src={item.previewUrl}
-                        muted
-                        playsInline
-                        preload="metadata"
-                        className="h-24 w-24 rounded-lg object-cover"
+              <div className="mt-3">
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold text-muted-foreground">
+                    Attachments
+                  </p>
+                  <p className="text-xs font-medium text-muted-foreground">
+                    {mediaItems.length}/{MAX_POST_MEDIA}
+                  </p>
+                </div>
+                <div
+                  className={
+                    mediaItems.length === 1
+                      ? "grid grid-cols-1 gap-2"
+                      : "grid grid-cols-2 gap-2"
+                  }
+                >
+                  {mediaItems.map((item) => (
+                    <div key={item.key} className="relative aspect-square overflow-hidden rounded-xl">
+                      {item.isVideo ? (
+                        <video
+                          src={item.previewUrl}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={item.previewUrl}
+                          alt="Upload preview"
+                          className="h-full w-full object-cover"
+                        />
+                      )}
+                      {item.uploading ? (
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[11px] font-semibold text-white">
+                          Uploading…
+                        </span>
+                      ) : null}
+                      <button
+                        type="button"
+                        aria-label="Remove media"
+                        onClick={() => removeMediaItem(item.key)}
+                        className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/65 text-white"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                  {!atMediaLimit ? (
+                    <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border bg-muted/30 text-xs font-semibold text-primary transition-colors hover:bg-muted/50">
+                      <ImagePlus className="h-5 w-5" />
+                      Add
+                      <input
+                        type="file"
+                        accept="image/*,video/*"
+                        multiple
+                        className="hidden"
+                        onChange={(e) => {
+                          const files = e.target.files;
+                          if (files?.length) handleUploadFiles(files);
+                          e.target.value = "";
+                        }}
                       />
-                    ) : (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={item.previewUrl}
-                        alt="Upload preview"
-                        className="h-24 w-24 rounded-lg object-cover"
-                      />
-                    )}
-                    {item.uploading ? (
-                      <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/45 text-[11px] font-semibold text-white">
-                        Uploading…
-                      </span>
-                    ) : null}
-                    <button
-                      type="button"
-                      aria-label="Remove media"
-                      onClick={() => removeMediaItem(item.key)}
-                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/65 text-white"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                ))}
+                    </label>
+                  ) : null}
+                </div>
               </div>
             ) : null}
           </div>
 
           <div className="shrink-0 border-t border-border px-4 py-2.5">
             <div className="grid grid-cols-2 gap-2">
-              <label className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-muted/50 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-muted">
+              <label
+                className={`inline-flex items-center justify-center gap-2 rounded-xl bg-muted/50 py-2.5 text-sm font-semibold text-primary transition-colors ${
+                  atMediaLimit
+                    ? "cursor-not-allowed opacity-50"
+                    : "cursor-pointer hover:bg-muted"
+                }`}
+              >
                 <ImagePlus className="h-5 w-5" />
-                {uploadingCount > 0 ? "Uploading…" : "Gallery"}
+                {uploadingCount > 0
+                  ? `Uploading (${uploadingCount})…`
+                  : atMediaLimit
+                    ? "Max media"
+                    : "Gallery"}
                 <input
                   type="file"
                   accept="image/*,video/*"
+                  multiple
                   className="hidden"
-                  disabled={uploadingCount > 0}
+                  disabled={atMediaLimit}
                   onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) void handleUpload(f);
+                    const files = e.target.files;
+                    if (files?.length) handleUploadFiles(files);
                     e.target.value = "";
                   }}
                 />
@@ -376,6 +444,11 @@ export function ComposeModal() {
                 Mention
               </button>
             </div>
+            {!atMediaLimit && mediaItems.length === 0 ? (
+              <p className="mt-2 text-center text-[11px] text-muted-foreground">
+                Up to {MAX_POST_MEDIA} photos or videos
+              </p>
+            ) : null}
           </div>
         </Dialog.Content>
       </Dialog.Portal>

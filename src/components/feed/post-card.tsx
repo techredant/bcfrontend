@@ -39,6 +39,7 @@ import {
   PostViewIcon,
 } from "@/components/feed/post-action-icons";
 import type { Post } from "@/types/post";
+import { MAX_FEED_MEDIA_TILES } from "@/constants/post-media";
 import { useFeedStore } from "@/stores/feedStore";
 import { motion } from "framer-motion";
 
@@ -373,23 +374,46 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                 : "grid grid-cols-1",
             )}
           >
-            {post.media.slice(0, 4).map((url, i) => (
-              <PostMediaTile
-                key={`${url}-${i}`}
-                src={url}
-                fit="cover"
-                rounded
-                className={cn(
-                  "overflow-hidden rounded-xl border border-border/40",
-                  post.media!.length === 1 && "aspect-[4/3] max-h-[420px]",
-                  post.media!.length > 1 && "aspect-square",
-                )}
-                onClick={() => {
-                  setMediaIndex(i);
-                  setMediaOpen(true);
-                }}
-              />
-            ))}
+            {post.media.slice(0, MAX_FEED_MEDIA_TILES).map((url, i, tiles) => {
+              const overflow =
+                i === MAX_FEED_MEDIA_TILES - 1 &&
+                post.media!.length > MAX_FEED_MEDIA_TILES
+                  ? post.media!.length - MAX_FEED_MEDIA_TILES
+                  : 0;
+              const isLastRowSingle =
+                tiles.length % 2 === 1 && i === tiles.length - 1;
+
+              return (
+                <div
+                  key={`${url}-${i}`}
+                  className={cn(
+                    "relative",
+                    isLastRowSingle && tiles.length > 1 && "col-span-2",
+                  )}
+                >
+                  <PostMediaTile
+                    src={url}
+                    fit="cover"
+                    rounded
+                    className={cn(
+                      "overflow-hidden rounded-xl border border-border/40",
+                      post.media!.length === 1 && "aspect-[4/3] max-h-[420px]",
+                      post.media!.length > 1 &&
+                        (isLastRowSingle ? "aspect-[2/1] max-h-[280px]" : "aspect-square"),
+                    )}
+                    onClick={() => {
+                      setMediaIndex(i);
+                      setMediaOpen(true);
+                    }}
+                  />
+                  {overflow > 0 ? (
+                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-black/60 text-2xl font-extrabold text-white">
+                      +{overflow}
+                    </span>
+                  ) : null}
+                </div>
+              );
+            })}
           </div>
         )}
 

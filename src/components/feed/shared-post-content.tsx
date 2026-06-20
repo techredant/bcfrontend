@@ -5,6 +5,7 @@ import { Megaphone, Mic } from "lucide-react";
 import { PostMediaTile } from "@/components/feed/post-media-tile";
 import { getOriginalStatement } from "@/components/feed/post-body";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { MAX_FEED_MEDIA_TILES } from "@/constants/post-media";
 import { formatNickHandle, cn } from "@/lib/utils";
 import type { Post } from "@/types/post";
 
@@ -58,19 +59,42 @@ export function SharedPostEmbed({ post, onMediaClick }: SharedPostEmbedProps) {
             mediaList.length > 1 ? "grid-cols-2" : "grid-cols-1"
           }`}
         >
-          {mediaList.slice(0, 4).map((url, i) => (
-              <PostMediaTile
+          {mediaList.slice(0, MAX_FEED_MEDIA_TILES).map((url, i, tiles) => {
+            const overflow =
+              i === MAX_FEED_MEDIA_TILES - 1 &&
+              mediaList.length > MAX_FEED_MEDIA_TILES
+                ? mediaList.length - MAX_FEED_MEDIA_TILES
+                : 0;
+            const isLastRowSingle =
+              tiles.length % 2 === 1 && i === tiles.length - 1;
+
+            return (
+              <div
                 key={`${url}-${i}`}
-                src={url}
-                fit="cover"
-                rounded
                 className={cn(
-                  "w-full",
-                  mediaList.length > 1 ? "aspect-square" : "aspect-[4/3]",
+                  "relative",
+                  isLastRowSingle && tiles.length > 1 && "col-span-2",
                 )}
-                onClick={() => onMediaClick?.(i)}
-              />
-            ))}
+              >
+                <PostMediaTile
+                  src={url}
+                  fit="cover"
+                  rounded
+                  className={cn(
+                    "w-full",
+                    mediaList.length === 1 ? "aspect-[4/3]" : "aspect-square",
+                    isLastRowSingle && tiles.length > 1 && "aspect-[2/1]",
+                  )}
+                  onClick={() => onMediaClick?.(i)}
+                />
+                {overflow > 0 ? (
+                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-black/60 text-xl font-extrabold text-white">
+                    +{overflow}
+                  </span>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
       ) : null}
     </div>
