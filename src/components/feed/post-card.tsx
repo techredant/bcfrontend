@@ -481,6 +481,10 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                                 ? "aspect-[2/1] max-h-[280px]"
                                 : "aspect-square"),
                           )}
+                          onClick={() => {
+                            setMediaIndex(i);
+                            setMediaOpen(true);
+                          }}
                         />
                       </div>
                     );

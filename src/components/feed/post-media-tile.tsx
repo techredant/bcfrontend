@@ -13,7 +13,7 @@ type Props = {
   grid?: boolean;
   /** Feed tiles: cover (crop). Viewer: contain (full frame). */
   fit?: "cover" | "contain";
-  onClick: () => void;
+  onClick?: () => void;
 };
 
 export function PostMediaTile({
