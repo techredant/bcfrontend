@@ -29,13 +29,19 @@ export async function fetchProfileUser(
 export async function fetchProfilePosts(
   clerkId: string,
   getToken: () => Promise<string | null>,
-  options?: { force?: boolean },
+  options?: { force?: boolean; viewerId?: string | null },
 ): Promise<Post[]> {
   return fetchWithCache(
-    `profile-posts:${clerkId}`,
+    `profile-posts:${clerkId}:${options?.viewerId || ""}`,
     async () => {
       const token = await getToken();
-      const feed = await apiGet<Post[]>(`/api/posts/${clerkId}`, token);
+      const params = new URLSearchParams();
+      if (options?.viewerId) params.set("viewerId", options.viewerId);
+      const qs = params.toString();
+      const feed = await apiGet<Post[]>(
+        `/api/posts/${clerkId}${qs ? `?${qs}` : ""}`,
+        token,
+      );
       return Array.isArray(feed) ? feed : [];
     },
     { ttl: CACHE_TTL.profilePosts, force: options?.force },

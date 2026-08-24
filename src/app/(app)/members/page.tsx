@@ -7,6 +7,7 @@ import {
   fetchMembersBundle,
   getMembersBundleCached,
 } from "@/lib/members-bundle";
+import { MEMBER_LEFT_EVENT, MEMBER_UPSERT_EVENT } from "@/hooks/useSocket";
 import { API_PUBLIC_URL } from "@/constants/api";
 import { formatNickHandle } from "@/lib/utils";
 import { useUserStore } from "@/stores/userStore";
@@ -54,6 +55,29 @@ export default function MembersPage() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    const onUpsert = (event: Event) => {
+      const member = (event as CustomEvent<AppUser>).detail;
+      if (!member?.clerkId) return;
+      setMembers((prev) => [
+        member,
+        ...prev.filter((m) => m.clerkId !== member.clerkId),
+      ]);
+    };
+    const onLeft = (event: Event) => {
+      const leftId = (event as CustomEvent<{ clerkId?: string }>).detail?.clerkId;
+      if (!leftId) return;
+      setMembers((prev) => prev.filter((m) => m.clerkId !== leftId));
+      setFollowing((prev) => prev.filter((id) => id !== leftId));
+    };
+    window.addEventListener(MEMBER_UPSERT_EVENT, onUpsert);
+    window.addEventListener(MEMBER_LEFT_EVENT, onLeft);
+    return () => {
+      window.removeEventListener(MEMBER_UPSERT_EVENT, onUpsert);
+      window.removeEventListener(MEMBER_LEFT_EVENT, onLeft);
+    };
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

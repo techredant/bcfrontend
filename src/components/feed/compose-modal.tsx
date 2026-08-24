@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { uploadMediaFile } from "@/lib/media-upload";
 import { normalizePost } from "@/lib/normalize-post";
+import { postModerationStatus } from "@/lib/post-moderation";
 import { MentionPicker, type MentionListTab } from "@/components/feed/mention-picker";
 import { useChatContacts } from "@/hooks/useChatContacts";
 import { formatPostLevel } from "@/constants/political-theme";
@@ -37,6 +38,9 @@ type ComposeMediaItem = {
   previewUrl: string;
   remoteUrl: string | null;
   uploading: boolean;
+  checking: boolean;
+  blocked: boolean;
+  errorMessage?: string;
   isVideo: boolean;
 };
 
@@ -70,13 +74,16 @@ export function ComposeModal() {
   const charCount = text.length;
   const charNearLimit = charCount > MAX_CHARS * 0.85;
   const charOverLimit = charCount > MAX_CHARS;
-  const uploadingCount = mediaItems.filter((item) => item.uploading).length;
+  const uploadingCount = mediaItems.filter((item) => item.uploading || item.checking).length;
+  const blockedCount = mediaItems.filter((item) => item.blocked).length;
   const atMediaLimit = mediaItems.length >= MAX_POST_MEDIA;
   const canPost =
-    (text.trim().length > 0 || mediaItems.length > 0) &&
+    (text.trim().length > 0 || mediaItems.some((item) => item.remoteUrl)) &&
     !charOverLimit &&
     !posting &&
-    uploadingCount === 0;
+    uploadingCount === 0 &&
+    blockedCount === 0 &&
+    mediaItems.every((item) => !item.remoteUrl || (!item.uploading && !item.checking && !item.blocked));
 
   const audienceLabel = currentLevel
     ? `Everyone · ${formatPostLevel(currentLevel.value, currentLevel.type) ?? "Home"}`
@@ -120,7 +127,15 @@ export function ComposeModal() {
 
     setMediaItems((prev) => [
       ...prev,
-      { key, previewUrl, remoteUrl: null, uploading: true, isVideo },
+      {
+        key,
+        previewUrl,
+        remoteUrl: null,
+        uploading: true,
+        checking: false,
+        blocked: false,
+        isVideo,
+      },
     ]);
 
     try {
@@ -129,9 +144,19 @@ export function ComposeModal() {
       if (!url) {
         throw new Error("Upload returned no URL");
       }
+      // Upload only — server AI runs after create; creator keeps seeing own post until public approve.
       setMediaItems((prev) =>
         prev.map((item) =>
-          item.key === key ? { ...item, remoteUrl: url, uploading: false } : item,
+          item.key === key
+            ? {
+                ...item,
+                remoteUrl: url,
+                uploading: false,
+                checking: false,
+                blocked: false,
+                errorMessage: undefined,
+              }
+            : item,
         ),
       );
     } catch (err) {
@@ -201,6 +226,14 @@ export function ComposeModal() {
       return;
     }
 
+    if (mediaItems.some((item) => item.blocked)) {
+      toast.error(
+        mediaItems.find((item) => item.blocked)?.errorMessage ||
+          "Remove blocked media before posting.",
+      );
+      return;
+    }
+
     const media = mediaItems
       .map((item) => item.remoteUrl)
       .filter((url): url is string => Boolean(url));
@@ -241,7 +274,14 @@ export function ComposeModal() {
       clearMediaItems();
       setShowMentionPicker(false);
       setComposeOpen(false);
-      toast.success("Posted to feed");
+      const status = postModerationStatus(created);
+      if (status === "pending" || status === "processing") {
+        toast.success("Posted — visible to you while it's checked");
+      } else if (status === "review") {
+        toast.success("Posted — under review (only you can see it)");
+      } else {
+        toast.success("Posted to feed");
+      }
     } catch (err) {
       const message = axios.isAxiosError(err)
         ? (err.response?.data as { message?: string })?.message ||
@@ -277,7 +317,13 @@ export function ComposeModal() {
             </Dialog.Close>
             <Dialog.Title className="text-lg font-bold">New post</Dialog.Title>
             <Button disabled={!canPost} onClick={handlePost}>
-              {posting ? "Posting…" : uploadingCount > 0 ? "Uploading…" : "Post"}
+              {posting
+                ? "Posting…"
+                : uploadingCount > 0
+                  ? mediaItems.some((i) => i.checking)
+                    ? "Checking…"
+                    : "Uploading…"
+                  : "Post"}
             </Button>
           </div>
 
@@ -374,6 +420,16 @@ export function ComposeModal() {
                       {item.uploading ? (
                         <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[11px] font-semibold text-white">
                           Uploading…
+                        </span>
+                      ) : null}
+                      {item.checking ? (
+                        <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-[11px] font-semibold text-white">
+                          Checking…
+                        </span>
+                      ) : null}
+                      {item.blocked ? (
+                        <span className="absolute inset-0 flex items-center justify-center bg-red-950/70 px-2 text-center text-[11px] font-semibold text-white">
+                          Blocked
                         </span>
                       ) : null}
                       <button

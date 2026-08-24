@@ -3,14 +3,20 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { apiGet } from "@/lib/api";
+import {
+  isPostVisibleToViewer,
+  mergeFeedPreservingOwnModeration,
+} from "@/lib/post-moderation";
 import { feedLevelKey, useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 8;
 
 export function useFeed() {
-  const { getToken } = useAuth();
+  const { getToken, userId } = useAuth();
+  const userDetails = useUserStore((s) => s.userDetails);
+  const viewerId = userDetails?.clerkId ?? userId ?? null;
   const currentLevel = useUserStore((s) => s.currentLevel);
   const {
     posts,
@@ -48,15 +54,30 @@ export function useFeed() {
       else if (!isFirst) setLoadingMore(true);
 
       try {
+        const params = new URLSearchParams({
+          levelType: currentLevel.type,
+          levelValue: currentLevel.value,
+          page: String(pageNum),
+          limit: String(PAGE_SIZE),
+        });
+        if (viewerId) params.set("viewerId", viewerId);
+
         const data = await apiGet<Post[]>(
-          `/api/posts?levelType=${currentLevel.type}&levelValue=${encodeURIComponent(currentLevel.value)}&page=${pageNum}&limit=${PAGE_SIZE}`,
+          `/api/posts?${params.toString()}`,
           token,
         );
-        const list = Array.isArray(data) ? data : [];
+        const raw = Array.isArray(data) ? data : [];
+        const list = raw.filter((p) => isPostVisibleToViewer(p, viewerId));
 
         if (replace || isFirst) {
-          setPosts(list);
-          saveLevelCache(levelKey, list);
+          const existing = useFeedStore.getState().posts;
+          const merged = mergeFeedPreservingOwnModeration(
+            list,
+            existing,
+            viewerId,
+          );
+          setPosts(merged);
+          saveLevelCache(levelKey, merged);
         } else {
           appendPosts(list);
           const merged = useFeedStore.getState().posts;
@@ -76,6 +97,7 @@ export function useFeed() {
     [
       currentLevel,
       levelKey,
+      viewerId,
       getToken,
       setPosts,
       appendPosts,
@@ -98,20 +120,18 @@ export function useFeed() {
 
   useEffect(() => {
     if (!currentLevel || !levelKey) return;
-
-    const state = useFeedStore.getState();
+    if (lastFetchedLevelRef.current === levelKey) return;
     const hydrated = hydrateFromLevelCache(levelKey);
-    const sameLevelWithPosts =
-      state.activeLevelKey === levelKey && state.posts.length > 0;
-
-    if (hydrated || sameLevelWithPosts) {
-      void fetchPage(1, true, { silent: true });
-      return;
-    }
-
-    setPosts([]);
-    void fetchPage(1, true);
-  }, [currentLevel?.type, currentLevel?.value, levelKey, fetchPage, hydrateFromLevelCache, setPosts]);
+    if (!hydrated) setPosts([]);
+    void fetchPage(1, true, { silent: hydrated });
+  }, [
+    currentLevel?.type,
+    currentLevel?.value,
+    levelKey,
+    fetchPage,
+    hydrateFromLevelCache,
+    setPosts,
+  ]);
 
   return {
     posts,

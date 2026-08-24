@@ -45,5 +45,19 @@ export type Post = {
   updatedAt?: string;
   isRecast?: boolean;
   originalPost?: Post;
+  moderationPublic?: {
+    state: string;
+    notice?: string;
+  } | null;
+  moderation?: {
+    status?: string;
+    userMessage?: string;
+    checked?: boolean;
+    reasons?: string[];
+    checkedAt?: string;
+  } | null;
+  interactionsDisabled?: boolean;
+  distributionLimited?: boolean;
+  availability?: string;
   [key: string]: unknown;
 };

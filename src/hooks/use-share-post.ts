@@ -154,6 +154,26 @@ export function useSharePost() {
         return false;
       }
 
+      const rootId =
+        (sourcePost.type === "recast" || sourcePost.type === "recite") &&
+        sourcePost.originalPostId
+          ? String(sourcePost.originalPostId)
+          : sourcePost._id;
+
+      const alreadyRecasted = useFeedStore
+        .getState()
+        .posts.some(
+          (p) =>
+            p.type === "recast" &&
+            p.userId === clerkId &&
+            String(p.originalPostId || "") === String(rootId),
+        );
+
+      if (alreadyRecasted) {
+        toast.error("You already recasted this post");
+        return false;
+      }
+
       const tempId = `temp-recast-${Date.now()}`;
       const optimistic = buildOptimisticSharePost({
         type: "recast",
@@ -167,7 +187,7 @@ export function useSharePost() {
 
       const payload = {
         userId: clerkId,
-        originalPostId: sourcePost._id,
+        originalPostId: rootId,
         caption: sourcePost.caption || "",
         quote: text || null,
         levelType: sourcePost.levelType,
@@ -185,14 +205,29 @@ export function useSharePost() {
         const created = await apiPost<Post>("/api/posts", payload, token);
         replacePost(tempId, created);
         updatePost(bumpSourceEngagement(sourcePost, "recastCount"));
-        await incrementRecasts(sourcePost._id, token);
+        await incrementRecasts(rootId, token);
         await incrementViews(sourcePost._id, token);
         toast.success("Recasted to your feed");
         return true;
       } catch (err) {
         console.error(err);
         removePost(tempId);
-        toast.error("Could not recast");
+        const axiosMessage =
+          typeof err === "object" &&
+          err !== null &&
+          "response" in err &&
+          typeof (err as { response?: { data?: { message?: string } } }).response
+            ?.data?.message === "string"
+            ? (err as { response: { data: { message: string } } }).response.data
+                .message
+            : err instanceof Error
+              ? err.message
+              : "";
+        toast.error(
+          /already recast/i.test(axiosMessage)
+            ? "You already recasted this post"
+            : "Could not recast",
+        );
         return false;
       }
     },

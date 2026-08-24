@@ -40,6 +40,12 @@ export type MarketplaceProduct = {
   fraudFlags?: { score: number; warnings: string[] };
   fraudWarning?: string | null;
   createdAt?: string;
+  moderationPublic?: {
+    state?: string | null;
+    notice?: string | null;
+  } | null;
+  interactionsDisabled?: boolean;
+  availability?: string | null;
 };
 
 export type ProductFilters = {

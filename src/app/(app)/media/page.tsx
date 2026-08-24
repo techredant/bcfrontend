@@ -18,7 +18,7 @@ import { useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 8;
 
 type MediaTab = "videos" | "audio" | "images";
 
@@ -29,7 +29,9 @@ const TABS: { key: MediaTab; label: string; kind: MediaKind }[] = [
 ];
 
 export default function MediaPage() {
-  const { getToken } = useAuth();
+  const { getToken, userId } = useAuth();
+  const userDetails = useUserStore((s) => s.userDetails);
+  const viewerId = userDetails?.clerkId ?? userId ?? null;
   const currentLevel = useUserStore((s) => s.currentLevel);
   const feedPosts = useFeedStore((s) => s.posts);
   const [posts, setPosts] = useState<Post[]>([]);
@@ -60,6 +62,7 @@ export default function MediaPage() {
       });
       if (currentLevel?.type) params.set("levelType", currentLevel.type);
       if (currentLevel?.value) params.set("levelValue", currentLevel.value);
+      if (viewerId) params.set("viewerId", viewerId);
       const data = await apiGet<Post[]>(
         `/api/posts/media?${params.toString()}`,
         token,
@@ -74,7 +77,7 @@ export default function MediaPage() {
     } finally {
       setLoading(false);
     }
-  }, [getToken, currentLevel?.type, currentLevel?.value]);
+  }, [getToken, currentLevel?.type, currentLevel?.value, viewerId]);
 
   useEffect(() => {
     void load();

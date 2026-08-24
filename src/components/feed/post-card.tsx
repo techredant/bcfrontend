@@ -25,6 +25,11 @@ import {
   SharedPostEmbed,
   ShareAttribution,
 } from "@/components/feed/shared-post-content";
+import {
+  ModerationMediaBlurOverlay,
+  shouldBlurModerationMedia,
+} from "@/components/feed/moderation-media-blur";
+import { creatorModerationBanner } from "@/lib/post-moderation";
 import { useSharePost } from "@/hooks/use-share-post";
 import { LikeBubbles } from "@/components/feed/like-bubbles";
 import { CommentModal } from "@/components/feed/comment-modal";
@@ -184,13 +189,46 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
   const [recited, setRecited] = useState(false);
   const [reposted, setReposted] = useState(false);
   const [recastLoading, setRecastLoading] = useState(false);
+  const feedPosts = useFeedStore((s) => s.posts);
   const isHome = variant === "home";
   const postType = post.type as string | undefined;
   const isRecitePost = postType === "recite";
   const body = getPostBody(post);
   const civic = getPoliticalColors(resolvedTheme === "dark");
-  const isOwner = Boolean(clerkId && post.user?.clerkId === clerkId);
+  const isOwner = Boolean(
+    clerkId &&
+      (post.user?.clerkId === clerkId || post.userId === clerkId),
+  );
+  const creatorBanner = creatorModerationBanner(post, clerkId);
   const postLevelLabel = formatPostLevel(post.levelValue, post.levelType);
+  const rootPostId =
+    (postType === "recast" || postType === "recite") && post.originalPostId
+      ? String(post.originalPostId)
+      : post._id;
+  const alreadyRecasted = Boolean(
+    clerkId &&
+      (reposted ||
+        feedPosts.some(
+          (p) =>
+            p.type === "recast" &&
+            p.userId === clerkId &&
+            String(p.originalPostId || "") === String(rootPostId),
+        )),
+  );
+  const blurSensitiveMedia =
+    shouldBlurModerationMedia(post.moderationPublic?.state) ||
+    Boolean(creatorBanner?.blocked);
+  const hasFeedMedia = Boolean(post.media && post.media.length > 0);
+  const showModerationTextBanner =
+    !creatorBanner &&
+    Boolean(
+      post.moderationPublic?.notice ||
+        (post.moderationPublic?.state &&
+          ["warned", "limited", "under_review", "removed", "hidden"].includes(
+            post.moderationPublic.state,
+          )),
+    ) &&
+    !(blurSensitiveMedia && hasFeedMedia && !isRecitePost);
 
   useEffect(() => {
     setLocalLikes(post.likes ?? []);
@@ -263,7 +301,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
   };
 
   const onRecast = async () => {
-    if (reposted || recastLoading) return;
+    if (alreadyRecasted || recastLoading) return;
     setRecastLoading(true);
     const ok = await handleRecast(post, "");
     if (ok) setReposted(true);
@@ -345,7 +383,45 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
           <PostOptionsMenu post={post} isOwner={isOwner} />
         </div>
 
-        {body ? (
+        {creatorBanner ? (
+          <div
+            className={
+              creatorBanner.blocked
+                ? "mx-4 mt-2 rounded-xl border border-red-500/35 bg-red-500/10 px-3 py-2 text-sm"
+                : "mx-4 mt-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-900 dark:text-amber-200"
+            }
+          >
+            <p className="font-medium">{creatorBanner.title}</p>
+            <p className="mt-0.5 text-[13px] opacity-90">{creatorBanner.body}</p>
+          </div>
+        ) : null}
+
+        {showModerationTextBanner ? (
+          <div className="mx-4 mt-2 rounded-xl border border-amber-500/30 bg-amber-500/5 px-3 py-2 text-sm text-amber-900 dark:text-amber-200">
+            <p className="font-medium">
+              {post.moderationPublic?.state === "removed"
+                ? "Post removed"
+                : post.moderationPublic?.state === "limited"
+                  ? "Limited distribution"
+                  : post.moderationPublic?.state === "under_review"
+                    ? "Under review"
+                    : "Content warning"}
+            </p>
+            <p className="mt-0.5 text-[13px] opacity-90">
+              {post.moderationPublic?.notice ||
+                "This post has been flagged for violating our Community Guidelines."}
+            </p>
+          </div>
+        ) : null}
+
+        {post.availability === "unavailable" &&
+        post.moderationPublic?.state === "removed" ? (
+          <p className="px-4 pt-3 text-sm text-muted-foreground">
+            This post is no longer available.
+          </p>
+        ) : null}
+
+        {body && post.availability !== "unavailable" ? (
           <CollapsiblePostBody
             body={body}
             accentColor={civic.chipText}
@@ -356,7 +432,9 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
         {isRecitePost ? (
           <SharedPostEmbed
             post={post}
+            blurSensitive={blurSensitiveMedia}
             onMediaClick={(i) => {
+              if (blurSensitiveMedia) return;
               setMediaIndex(i);
               setMediaOpen(true);
             }}
@@ -365,57 +443,106 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
 
         <ShareAttribution post={post} />
 
-        {!isRecitePost && post.media && post.media.length > 0 && (
-          <div
-            className={cn(
-              "mt-2 w-full px-4",
-              post.media.length > 1
-                ? "grid grid-cols-2 gap-1"
-                : "grid grid-cols-1",
-            )}
-          >
-            {post.media.slice(0, MAX_FEED_MEDIA_TILES).map((url, i, tiles) => {
-              const overflow =
-                i === MAX_FEED_MEDIA_TILES - 1 &&
-                post.media!.length > MAX_FEED_MEDIA_TILES
-                  ? post.media!.length - MAX_FEED_MEDIA_TILES
-                  : 0;
-              const isLastRowSingle =
-                tiles.length % 2 === 1 && i === tiles.length - 1;
-
-              return (
+        {!isRecitePost && hasFeedMedia ? (
+          <div className="mt-2 w-full px-4">
+            {blurSensitiveMedia ? (
+              <ModerationMediaBlurOverlay
+                notice={post.moderationPublic?.notice}
+              >
                 <div
-                  key={`${url}-${i}`}
                   className={cn(
-                    "relative",
-                    isLastRowSingle && tiles.length > 1 && "col-span-2",
+                    "w-full",
+                    post.media!.length > 1
+                      ? "grid grid-cols-2 gap-1"
+                      : "grid grid-cols-1",
                   )}
                 >
-                  <PostMediaTile
-                    src={url}
-                    fit="cover"
-                    rounded
-                    className={cn(
-                      "overflow-hidden rounded-xl border border-border/40",
-                      post.media!.length === 1 && "aspect-[4/3] max-h-[420px]",
-                      post.media!.length > 1 &&
-                        (isLastRowSingle ? "aspect-[2/1] max-h-[280px]" : "aspect-square"),
-                    )}
-                    onClick={() => {
-                      setMediaIndex(i);
-                      setMediaOpen(true);
-                    }}
-                  />
-                  {overflow > 0 ? (
-                    <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-black/60 text-2xl font-extrabold text-white">
-                      +{overflow}
-                    </span>
-                  ) : null}
+                  {post.media!.slice(0, MAX_FEED_MEDIA_TILES).map((url, i, tiles) => {
+                    const isLastRowSingle =
+                      tiles.length % 2 === 1 && i === tiles.length - 1;
+                    return (
+                      <div
+                        key={`${url}-${i}`}
+                        className={cn(
+                          "relative",
+                          isLastRowSingle && tiles.length > 1 && "col-span-2",
+                        )}
+                      >
+                        <PostMediaTile
+                          src={url}
+                          fit="cover"
+                          rounded
+                          className={cn(
+                            "overflow-hidden rounded-xl border border-border/40",
+                            post.media!.length === 1 &&
+                              "aspect-[4/3] max-h-[420px]",
+                            post.media!.length > 1 &&
+                              (isLastRowSingle
+                                ? "aspect-[2/1] max-h-[280px]"
+                                : "aspect-square"),
+                          )}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
-              );
-            })}
+              </ModerationMediaBlurOverlay>
+            ) : (
+              <div
+                className={cn(
+                  "w-full",
+                  post.media!.length > 1
+                    ? "grid grid-cols-2 gap-1"
+                    : "grid grid-cols-1",
+                )}
+              >
+                {post.media!.slice(0, MAX_FEED_MEDIA_TILES).map((url, i, tiles) => {
+                  const overflow =
+                    i === MAX_FEED_MEDIA_TILES - 1 &&
+                    post.media!.length > MAX_FEED_MEDIA_TILES
+                      ? post.media!.length - MAX_FEED_MEDIA_TILES
+                      : 0;
+                  const isLastRowSingle =
+                    tiles.length % 2 === 1 && i === tiles.length - 1;
+
+                  return (
+                    <div
+                      key={`${url}-${i}`}
+                      className={cn(
+                        "relative",
+                        isLastRowSingle && tiles.length > 1 && "col-span-2",
+                      )}
+                    >
+                      <PostMediaTile
+                        src={url}
+                        fit="cover"
+                        rounded
+                        className={cn(
+                          "overflow-hidden rounded-xl border border-border/40",
+                          post.media!.length === 1 &&
+                            "aspect-[4/3] max-h-[420px]",
+                          post.media!.length > 1 &&
+                            (isLastRowSingle
+                              ? "aspect-[2/1] max-h-[280px]"
+                              : "aspect-square"),
+                        )}
+                        onClick={() => {
+                          setMediaIndex(i);
+                          setMediaOpen(true);
+                        }}
+                      />
+                      {overflow > 0 ? (
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-xl bg-black/60 text-2xl font-extrabold text-white">
+                          +{overflow}
+                        </span>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
+        ) : null}
 
         <div className="mt-1 flex justify-center px-4">
           <div className="flex items-center gap-5 sm:gap-6">
@@ -445,16 +572,16 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
 
               <ActionItem
                 onClick={() => void onRecast()}
-                disabled={reposted || recastLoading}
-                active={reposted}
+                disabled={alreadyRecasted || recastLoading}
+                active={alreadyRecasted}
               >
                 <div
                   className={cn(
                     "flex flex-row items-center gap-1",
-                    reposted ? "text-primary" : "text-muted-foreground",
+                    alreadyRecasted ? "text-primary" : "text-muted-foreground",
                   )}
                 >
-                  <PostRecastIcon active={reposted} activeColor={civic.chipText} />
+                  <PostRecastIcon active={alreadyRecasted} activeColor={civic.chipText} />
                   <ActionCount count={recastCount} />
                 </div>
               </ActionItem>

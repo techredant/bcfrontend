@@ -98,7 +98,9 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
           ? Promise.resolve(storeUser)
           : fetchProfileUser(clerkId, getToken);
 
-      const postsPromise = fetchProfilePosts(clerkId, getToken);
+      const postsPromise = fetchProfilePosts(clerkId, getToken, {
+        viewerId: meId ?? clerkId,
+      });
       const membersPromise = requesterId
         ? fetchMembersBundle(requesterId, getToken)
         : Promise.resolve({ members: [], following: [] as string[] });

@@ -15,7 +15,15 @@ import { useUserStore } from "@/stores/userStore";
 import { useFeedStore } from "@/stores/feedStore";
 import { useNotificationStore } from "@/stores/notificationStore";
 import { bindPresenceSocket } from "@/lib/presence-socket";
+import { removeMemberFromCache, upsertMemberInCache } from "@/lib/members-bundle";
+import {
+  isPostVisibleToViewer,
+} from "@/lib/post-moderation";
 import type { Post } from "@/types/post";
+import type { AppUser } from "@/types/user";
+
+export const MEMBER_UPSERT_EVENT = "member:upsert";
+export const MEMBER_LEFT_EVENT = "member:left";
 
 function socketOptions() {
   const isVercel = API_PUBLIC_URL.includes("vercel.app");
@@ -33,6 +41,7 @@ export function useSocket(clerkId?: string | null) {
   const currentLevel = useUserStore((s) => s.currentLevel);
   const prependPost = useFeedStore((s) => s.prependPost);
   const updatePost = useFeedStore((s) => s.updatePost);
+  const removePost = useFeedStore((s) => s.removePost);
   const mergeNotification = useNotificationStore((s) => s.mergeNotification);
   const setUnreadCount = useNotificationStore((s) => s.setUnreadCount);
   const router = useRouter();
@@ -62,10 +71,13 @@ export function useSocket(clerkId?: string | null) {
     );
 
     const joinAll = () => {
-      if (rooms.length === 0) return;
-      socket.emit("joinRooms", rooms);
-      if (rooms.length === 1) {
-        socket.emit("joinRoom", rooms[0]);
+      if (rooms.length === 0 && !clerkId) return;
+      const personal = clerkId ? [String(clerkId)] : [];
+      const all = [...new Set([...rooms, ...personal])];
+      if (all.length === 0) return;
+      socket.emit("joinRooms", all);
+      if (all.length === 1) {
+        socket.emit("joinRoom", all[0]);
       }
     };
 
@@ -73,27 +85,95 @@ export function useSocket(clerkId?: string | null) {
     socket.on("connect", joinAll);
 
     const onNewPost = (post: Post) => {
+      if (!isPostVisibleToViewer(post, clerkId)) return;
       prependPost(post);
     };
 
     const onPostUpdated = (post: Post) => {
+      if (!isPostVisibleToViewer(post, clerkId)) {
+        // Other users: hide when blocked/pending. Owner keeps blocked with banner.
+        const authorId = String(post.userId || post.user?.clerkId || "");
+        if (!(clerkId && authorId === String(clerkId))) {
+          removePost(post._id);
+          return;
+        }
+      }
       updatePost(post);
+    };
+
+    const onPostModeration = (payload: {
+      postId?: string;
+      moderation?: Post["moderation"];
+    }) => {
+      const postId = String(payload?.postId || "");
+      if (!postId) return;
+      const existing = useFeedStore.getState().posts.find((p) => p._id === postId);
+      if (!existing) return;
+      const next = {
+        ...existing,
+        moderation: payload.moderation ?? existing.moderation,
+      };
+      if (!isPostVisibleToViewer(next, clerkId)) {
+        const authorId = String(next.userId || next.user?.clerkId || "");
+        if (!(clerkId && authorId === String(clerkId))) {
+          removePost(postId);
+          return;
+        }
+      }
+      updatePost(next);
+    };
+
+    const onDeletePost = (payload: unknown) => {
+      const id =
+        typeof payload === "string"
+          ? payload
+          : payload && typeof payload === "object"
+            ? String(
+                (payload as { _id?: string; postId?: string }).postId ||
+                  (payload as { _id?: string })._id ||
+                  "",
+              )
+            : String(payload ?? "");
+      if (!id || id === "null") return;
+      const existing = useFeedStore.getState().posts.find((p) => p._id === id);
+      if (existing && clerkId) {
+        const authorId = String(existing.userId || existing.user?.clerkId || "");
+        // AI block also emits deletePost publicly — keep the owner's card.
+        if (authorId === String(clerkId)) {
+          updatePost({
+            ...existing,
+            moderation: {
+              ...(typeof existing.moderation === "object" && existing.moderation
+                ? existing.moderation
+                : {}),
+              status: "blocked",
+            },
+          });
+          return;
+        }
+      }
+      removePost(id);
     };
 
     socket.on("newPost", onNewPost);
     socket.on("postUpdated", onPostUpdated);
     socket.on("updatePost", onPostUpdated);
+    socket.on("post:moderation", onPostModeration);
+    socket.on("deletePost", onDeletePost);
 
     return () => {
       socket.off("connect", joinAll);
       for (const room of rooms) {
         socket.emit("leaveRoom", room);
       }
+      if (clerkId) socket.emit("leaveRoom", String(clerkId));
       socket.off("newPost", onNewPost);
       socket.off("postUpdated", onPostUpdated);
       socket.off("updatePost", onPostUpdated);
+      socket.off("post:moderation", onPostModeration);
+      socket.off("deletePost", onDeletePost);
     };
-  }, [currentLevel, prependPost, updatePost]);
+  }, [currentLevel, clerkId, prependPost, updatePost, removePost]);
 
   useEffect(() => {
     const socket = socketRef.current;
@@ -156,6 +236,37 @@ export function useSocket(clerkId?: string | null) {
       socket.off("newNotification", onNotify);
     };
   }, [clerkId, mergeNotification, setUnreadCount, router]);
+
+  useEffect(() => {
+    const socket = socketRef.current;
+    if (!socket || !clerkId) return;
+
+    const onMember = (payload: AppUser) => {
+      if (!payload?.clerkId) return;
+      upsertMemberInCache(clerkId, payload);
+      window.dispatchEvent(
+        new CustomEvent(MEMBER_UPSERT_EVENT, { detail: payload }),
+      );
+    };
+
+    const onMemberLeft = (payload: { clerkId?: string }) => {
+      const leftId = payload?.clerkId;
+      if (!leftId) return;
+      removeMemberFromCache(clerkId, leftId);
+      window.dispatchEvent(
+        new CustomEvent(MEMBER_LEFT_EVENT, { detail: { clerkId: leftId } }),
+      );
+    };
+
+    socket.on("member:joined", onMember);
+    socket.on("member:updated", onMember);
+    socket.on("member:left", onMemberLeft);
+    return () => {
+      socket.off("member:joined", onMember);
+      socket.off("member:updated", onMember);
+      socket.off("member:left", onMemberLeft);
+    };
+  }, [clerkId]);
 
   return socketRef;
 }

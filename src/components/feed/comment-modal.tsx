@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { formatDistanceToNow } from "date-fns";
 import { X } from "lucide-react";
@@ -12,6 +12,8 @@ import { useFeedStore } from "@/stores/feedStore";
 import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { Button } from "@/components/ui/button";
 import type { Post } from "@/types/post";
+
+const PAGE_SIZE = 8;
 
 type Comment = {
   _id: string;
@@ -45,29 +47,66 @@ export function CommentModal({ post, open, onOpenChange }: CommentModalProps) {
   const updatePost = useFeedStore((s) => s.updatePost);
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [text, setText] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
 
-  const loadComments = useCallback(async () => {
-    setLoading(true);
-    try {
-      const token = await getToken();
-      const data = await apiGet<Comment[]>(
-        `/api/comments/${post._id}?page=1&limit=50`,
-        token,
-      );
-      setComments(Array.isArray(data) ? data : []);
-    } catch (err) {
-      console.error(err);
-      setComments([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [getToken, post._id]);
+  const loadComments = useCallback(
+    async (pageNum: number, replace: boolean) => {
+      if (replace) setLoading(true);
+      else setLoadingMore(true);
+      try {
+        const token = await getToken();
+        const data = await apiGet<Comment[]>(
+          `/api/comments/${post._id}?page=${pageNum}&limit=${PAGE_SIZE}${
+            clerkId ? `&viewerId=${encodeURIComponent(clerkId)}` : ""
+          }`,
+          token,
+        );
+        const list = Array.isArray(data) ? data : [];
+        setComments((prev) => (replace ? list : [...prev, ...list]));
+        setHasMore(list.length >= PAGE_SIZE);
+        setPage(pageNum);
+      } catch (err) {
+        console.error(err);
+        if (replace) setComments([]);
+        setHasMore(false);
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [getToken, post._id, clerkId],
+  );
 
   useEffect(() => {
-    if (open) void loadComments();
+    if (!open) return;
+    setComments([]);
+    setPage(1);
+    setHasMore(false);
+    void loadComments(1, true);
   }, [open, loadComments]);
+
+  useEffect(() => {
+    if (!open || !hasMore || loading || loadingMore) return;
+    const node = sentinelRef.current;
+    const root = listRef.current;
+    if (!node || !root) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          void loadComments(page + 1, false);
+        }
+      },
+      { root, rootMargin: "80px", threshold: 0 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [open, hasMore, loading, loadingMore, page, loadComments, comments.length]);
 
   const handleSubmit = async () => {
     if (!clerkId || !text.trim()) return;
@@ -80,7 +119,7 @@ export function CommentModal({ post, open, onOpenChange }: CommentModalProps) {
         token,
       );
       setText("");
-      await loadComments();
+      await loadComments(1, true);
       updatePost({
         ...post,
         commentCount: (post.commentCount ?? 0) + 1,
@@ -106,7 +145,7 @@ export function CommentModal({ post, open, onOpenChange }: CommentModalProps) {
             </Dialog.Close>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          <div ref={listRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
             {loading ? (
               <p className="py-8 text-center text-sm text-muted-foreground">
                 Loading…
@@ -147,6 +186,16 @@ export function CommentModal({ post, open, onOpenChange }: CommentModalProps) {
                     </div>
                   </li>
                 ))}
+                {hasMore ? (
+                  <li>
+                    <div ref={sentinelRef} className="h-4" />
+                    {loadingMore ? (
+                      <p className="py-2 text-center text-xs text-muted-foreground">
+                        Loading more…
+                      </p>
+                    ) : null}
+                  </li>
+                ) : null}
               </ul>
             )}
           </div>

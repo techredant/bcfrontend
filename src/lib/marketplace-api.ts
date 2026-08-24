@@ -1,4 +1,5 @@
 import { api, apiGet, apiPost, apiPut } from "@/lib/api";
+import { filterPublicMarketplaceProducts } from "@/lib/marketplace-utils";
 import type {
   FeedResponse,
   MarketPlansResponse,
@@ -48,7 +49,11 @@ export async function fetchProductFeed(
 ): Promise<FeedResponse> {
   const params = feedParams(page, filters, limit);
   const qs = new URLSearchParams(params).toString();
-  return apiGet<FeedResponse>(`/api/products/feed?${qs}`);
+  const res = await apiGet<FeedResponse>(`/api/products/feed?${qs}`);
+  // Seller inventory (userId filter) keeps warned listings for the owner.
+  if (filters.userId) return res;
+  const products = filterPublicMarketplaceProducts(res.products ?? []);
+  return { ...res, products };
 }
 
 export async function fetchSellerListings(
@@ -66,19 +71,30 @@ export async function fetchSellerListings(
 }
 
 export async function fetchPromoted(): Promise<MarketplaceProduct[]> {
-  return apiGet<MarketplaceProduct[]>("/api/products/promoted");
+  const products = await apiGet<MarketplaceProduct[]>("/api/products/promoted");
+  return filterPublicMarketplaceProducts(products ?? []);
 }
 
 export async function fetchTrending(): Promise<MarketplaceProduct[]> {
-  return apiGet<MarketplaceProduct[]>("/api/products/trending");
+  const products = await apiGet<MarketplaceProduct[]>("/api/products/trending");
+  return filterPublicMarketplaceProducts(products ?? []);
 }
 
-export async function fetchProduct(id: string): Promise<MarketplaceProduct> {
-  return apiGet<MarketplaceProduct>(`/api/products/${id}`);
+export async function fetchProduct(
+  id: string,
+  viewerId?: string | null,
+): Promise<MarketplaceProduct> {
+  const qs = viewerId
+    ? `?userId=${encodeURIComponent(viewerId)}`
+    : "";
+  return apiGet<MarketplaceProduct>(`/api/products/${id}${qs}`);
 }
 
 export async function fetchRelated(id: string): Promise<MarketplaceProduct[]> {
-  return apiGet<MarketplaceProduct[]>(`/api/products/related/${id}`);
+  const products = await apiGet<MarketplaceProduct[]>(
+    `/api/products/related/${id}`,
+  );
+  return filterPublicMarketplaceProducts(products ?? []);
 }
 
 export async function createProduct(body: {

@@ -34,9 +34,16 @@ export async function exchangeGoogleIdToken(
 
   const data = (await res.json().catch(() => ({}))) as GoogleAuthResponse & {
     message?: string;
+    code?: string;
   };
 
   if (!res.ok) {
+    if (data.code === "ACCOUNT_BANNED" || res.status === 403) {
+      throw new Error(
+        data.message ||
+          "Your account has been permanently banned and cannot sign in.",
+      );
+    }
     throw new Error(data.message || "Google sign-in failed");
   }
 

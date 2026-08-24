@@ -25,6 +25,11 @@ export function getCached<T>(key: string, ttlMs: number): T | undefined {
   return entry.data;
 }
 
+/** Read cached value even if TTL has expired. */
+export function peekCached<T>(key: string): T | undefined {
+  return (store.get(key) as CacheEntry<T> | undefined)?.data;
+}
+
 export function setCached<T>(key: string, data: T): void {
   store.set(key, { data, fetchedAt: Date.now() });
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useClerk, useUser } from "@/providers/auth-provider";
-import { Pencil, ShieldCheck } from "lucide-react";
+import { Pencil, ShieldCheck, ShieldAlert } from "lucide-react";
 import { useUserStore } from "@/stores/userStore";
 import { useAppUser } from "@/hooks/useAppUser";
 import { accountDisplayName, accountNickname } from "@/lib/account-display";
@@ -104,7 +104,25 @@ export default function SettingsPage() {
                 {userDetails?.isVerified ? "Verified account" : "Get verified"}
               </p>
               <p className="text-sm text-muted-foreground">
-                Apply for personal or business verification
+                Confirm your identity — personal, business, or government
+              </p>
+            </div>
+          </Link>
+        </section>
+
+        <section className="p-4">
+          <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
+            Account status
+          </h2>
+          <Link
+            href="/settings/moderation"
+            className="flex items-center gap-3 rounded-xl border border-border p-4 transition-colors hover:bg-accent/40"
+          >
+            <ShieldAlert className="h-6 w-6 text-amber-600" />
+            <div>
+              <p className="font-semibold">Moderation &amp; standing</p>
+              <p className="text-sm text-muted-foreground">
+                View warnings on your content and appeal if eligible
               </p>
             </div>
           </Link>

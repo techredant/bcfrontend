@@ -17,7 +17,9 @@ function isNewsPost(post: Post) {
 }
 
 export default function NewsPage() {
-  const { getToken } = useAuth();
+  const { getToken, userId } = useAuth();
+  const userDetails = useUserStore((s) => s.userDetails);
+  const viewerId = userDetails?.clerkId ?? userId ?? null;
   const currentLevel = useUserStore((s) => s.currentLevel);
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,10 +41,14 @@ export default function NewsPage() {
     setLoading(true);
     try {
       const token = await getToken();
-      const data = await apiGet<Post[]>(
-        `/api/posts?levelType=${currentLevel.type}&levelValue=${encodeURIComponent(currentLevel.value)}&page=1&limit=30`,
-        token,
-      );
+      const params = new URLSearchParams({
+        levelType: currentLevel.type,
+        levelValue: currentLevel.value,
+        page: "1",
+        limit: "30",
+      });
+      if (viewerId) params.set("viewerId", viewerId);
+      const data = await apiGet<Post[]>(`/api/posts?${params.toString()}`, token);
       setPosts((Array.isArray(data) ? data : []).filter(isNewsPost));
     } catch (err) {
       console.error("News fetch error:", err);
@@ -50,7 +56,7 @@ export default function NewsPage() {
     } finally {
       setLoading(false);
     }
-  }, [currentLevel?.type, currentLevel?.value, getToken]);
+  }, [currentLevel?.type, currentLevel?.value, getToken, viewerId]);
 
   useEffect(() => {
     void load();

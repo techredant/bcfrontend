@@ -41,6 +41,7 @@ import { resolveMediaUrl } from "@/lib/media-utils";
 import {
   isListingOwner,
   isProductBoosted,
+  isProductHiddenFromPublic,
   resolveProductMediaUrl,
 } from "@/lib/marketplace-utils";
 import type { MarketplaceProduct } from "@/types/marketplace";
@@ -67,7 +68,12 @@ export default function ProductDetailPage({
     if (!id) return;
     setLoading(true);
     try {
-      const data = await fetchProduct(id);
+      const data = await fetchProduct(id, user?.id);
+      const owner = isListingOwner(data, user?.id);
+      if (isProductHiddenFromPublic(data) && !owner) {
+        router.replace("/market");
+        return;
+      }
       setProduct(data);
       const rel = await fetchRelated(id);
       setRelated(rel);
@@ -76,7 +82,7 @@ export default function ProductDetailPage({
     } finally {
       setLoading(false);
     }
-  }, [id, router]);
+  }, [id, router, user?.id]);
 
   useEffect(() => {
     void loadProduct();

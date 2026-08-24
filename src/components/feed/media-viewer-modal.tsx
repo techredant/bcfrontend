@@ -61,6 +61,7 @@ export function MediaViewerModal({
   const userDetails = useUserStore((s) => s.userDetails);
   const clerkId = userDetails?.clerkId ?? userId;
   const updateFeedPost = useFeedStore((s) => s.updatePost);
+  const feedPosts = useFeedStore((s) => s.posts);
   const { handleRecite, handleRecast, incrementViews } = useSharePost();
   const [postOverrides, setPostOverrides] = useState<Record<string, Post>>({});
   const [reciteOpen, setReciteOpen] = useState(false);
@@ -180,7 +181,23 @@ export function MediaViewerModal({
     ? engagedPosts[activePost._id]
     : undefined;
   const activeRecited = Boolean(activeEngagement?.recited);
-  const activeReposted = Boolean(activeEngagement?.reposted);
+  const activeRootId =
+    activePost &&
+    (activePost.type === "recast" || activePost.type === "recite") &&
+    activePost.originalPostId
+      ? String(activePost.originalPostId)
+      : activePost?._id;
+  const activeReposted = Boolean(
+    activeEngagement?.reposted ||
+      (clerkId &&
+        activeRootId &&
+        feedPosts.some(
+          (p) =>
+            p.type === "recast" &&
+            p.userId === clerkId &&
+            String(p.originalPostId || "") === String(activeRootId),
+        )),
+  );
 
   const openReciteForActivePost = () => {
     if (!activePost) return;
