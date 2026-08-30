@@ -124,21 +124,25 @@ export function useSocket(clerkId?: string | null) {
     };
 
     const onDeletePost = (payload: unknown) => {
+      const obj =
+        payload && typeof payload === "object"
+          ? (payload as {
+              _id?: string;
+              postId?: string;
+              reason?: string;
+              type?: string;
+              originalPostId?: string;
+            })
+          : null;
       const id =
         typeof payload === "string"
           ? payload
-          : payload && typeof payload === "object"
-            ? String(
-                (payload as { _id?: string; postId?: string }).postId ||
-                  (payload as { _id?: string })._id ||
-                  "",
-              )
-            : String(payload ?? "");
+          : String(obj?.postId || obj?._id || "");
       if (!id || id === "null") return;
+      const reason = String(obj?.reason || "");
       const existing = useFeedStore.getState().posts.find((p) => p._id === id);
-      if (existing && clerkId) {
+      if (reason === "blocked" && existing && clerkId) {
         const authorId = String(existing.userId || existing.user?.clerkId || "");
-        // AI block also emits deletePost publicly — keep the owner's card.
         if (authorId === String(clerkId)) {
           updatePost({
             ...existing,
@@ -152,7 +156,37 @@ export function useSocket(clerkId?: string | null) {
           return;
         }
       }
+      const originalPostId = String(
+        obj?.originalPostId || existing?.originalPostId || "",
+      );
+      const shareType = String(obj?.type || existing?.type || "");
+      const deletedOwnRecast = Boolean(
+        clerkId &&
+          shareType === "recast" &&
+          existing &&
+          (existing.userId === clerkId || existing.user?.clerkId === clerkId),
+      );
       removePost(id);
+      if (originalPostId && originalPostId !== id) {
+        const original = useFeedStore
+          .getState()
+          .posts.find((p) => p._id === originalPostId);
+        if (original) {
+          updatePost({
+            ...original,
+            recastCount:
+              shareType === "recast"
+                ? Math.max(0, (original.recastCount ?? 0) - 1)
+                : original.recastCount,
+            quoteCount:
+              shareType === "recite"
+                ? Math.max(0, (original.quoteCount ?? 0) - 1)
+                : original.quoteCount,
+            userHasRecasted: deletedOwnRecast ? false : original.userHasRecasted,
+            canRecast: deletedOwnRecast ? true : original.canRecast,
+          });
+        }
+      }
     };
 
     socket.on("newPost", onNewPost);

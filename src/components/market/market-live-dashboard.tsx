@@ -181,7 +181,7 @@ export function MarketLiveDashboard() {
                     <p className="truncate font-semibold">{title}</p>
                     <p className="truncate text-sm text-muted-foreground">
                       {host}
-                      {` · ${call.state.participants?.length ?? 0} watching`}
+                      {` · ${Number(call.state.custom?.joinedCount ?? call.state.participants?.length ?? 0)} joined`}
                     </p>
                     <p className="mt-0.5 text-xs font-semibold uppercase tracking-wide text-[#FE2C55]">
                       Live

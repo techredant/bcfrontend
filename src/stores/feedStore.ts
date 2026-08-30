@@ -14,6 +14,7 @@ type FeedState = {
   page: number;
   activeLevelKey: string | null;
   levelCache: Record<string, Post[]>;
+  deletedPostIds: Record<string, true>;
   setPosts: (posts: Post[]) => void;
   appendPosts: (posts: Post[]) => void;
   prependPost: (post: Post) => void;
@@ -30,6 +31,21 @@ type FeedState = {
   resetFeed: () => void;
 };
 
+function stripDeleted(posts: Post[], deleted: Record<string, true>) {
+  return posts.filter((p) => p._id && !deleted[p._id]);
+}
+
+function dropFromLevelCache(
+  cache: Record<string, Post[]>,
+  postId: string,
+): Record<string, Post[]> {
+  const next: Record<string, Post[]> = {};
+  for (const [key, list] of Object.entries(cache)) {
+    next[key] = list.filter((p) => p._id !== postId);
+  }
+  return next;
+}
+
 export const useFeedStore = create<FeedState>((set, get) => ({
   posts: [],
   loadingPosts: false,
@@ -38,33 +54,56 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   page: 1,
   activeLevelKey: null,
   levelCache: {},
-  setPosts: (posts) => set({ posts: normalizePosts(posts) }),
+  deletedPostIds: {},
+  setPosts: (posts) => {
+    const deleted = get().deletedPostIds;
+    set({ posts: stripDeleted(normalizePosts(posts), deleted) });
+  },
   appendPosts: (incoming) =>
     set((s) => {
       const seen = new Set(s.posts.map((p) => p._id));
       const merged = [
         ...s.posts,
-        ...normalizePosts(incoming).filter((p) => p._id && !seen.has(p._id)),
+        ...stripDeleted(normalizePosts(incoming), s.deletedPostIds).filter(
+          (p) => p._id && !seen.has(p._id),
+        ),
       ];
       return { posts: merged };
     }),
-  prependPost: (post) =>
+  prependPost: (post) => {
+    if (!post?._id || get().deletedPostIds[post._id]) return;
     set((s) => ({
       posts: [
         normalizePost(post),
         ...s.posts.filter((p) => p._id !== post._id),
       ],
-    })),
-  replacePost: (tempId, post) =>
+    }));
+  },
+  replacePost: (tempId, post) => {
+    if (post?._id && get().deletedPostIds[post._id]) {
+      set((s) => ({
+        posts: s.posts.filter((p) => p._id !== tempId && p._id !== post._id),
+      }));
+      return;
+    }
     set((s) => ({
       posts: s.posts.map((p) => (p._id === tempId ? normalizePost(post) : p)),
-    })),
-  updatePost: (updated) =>
+    }));
+  },
+  updatePost: (updated) => {
+    if (!updated?._id || get().deletedPostIds[updated._id]) return;
     set((s) => ({
-      posts: s.posts.map((p) => (p._id === updated._id ? normalizePost(updated) : p)),
-    })),
+      posts: s.posts.map((p) =>
+        p._id === updated._id ? normalizePost(updated) : p,
+      ),
+    }));
+  },
   removePost: (postId) =>
-    set((s) => ({ posts: s.posts.filter((p) => p._id !== postId) })),
+    set((s) => ({
+      deletedPostIds: postId ? { ...s.deletedPostIds, [postId]: true } : s.deletedPostIds,
+      posts: s.posts.filter((p) => p._id !== postId),
+      levelCache: dropFromLevelCache(s.levelCache, postId),
+    })),
   setLoadingPosts: (loadingPosts) => set({ loadingPosts }),
   setLoadingMore: (loadingMore) => set({ loadingMore }),
   setHasMorePosts: (hasMorePosts) => set({ hasMorePosts }),
@@ -73,8 +112,9 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   hydrateFromLevelCache: (key) => {
     const cached = get().levelCache[key];
     if (!cached?.length) return false;
+    const deleted = get().deletedPostIds;
     set({
-      posts: cached,
+      posts: stripDeleted(cached, deleted),
       activeLevelKey: key,
       page: 2,
       hasMorePosts: true,
@@ -84,7 +124,10 @@ export const useFeedStore = create<FeedState>((set, get) => ({
   },
   saveLevelCache: (key, posts) =>
     set((s) => ({
-      levelCache: { ...s.levelCache, [key]: posts },
+      levelCache: {
+        ...s.levelCache,
+        [key]: stripDeleted(posts, s.deletedPostIds),
+      },
       activeLevelKey: key,
     })),
   resetFeed: () =>
@@ -95,5 +138,6 @@ export const useFeedStore = create<FeedState>((set, get) => ({
       loadingPosts: false,
       loadingMore: false,
       activeLevelKey: null,
+      deletedPostIds: {},
     }),
 }));

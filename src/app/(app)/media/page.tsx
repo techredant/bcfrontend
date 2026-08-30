@@ -18,7 +18,7 @@ import { useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 5;
 
 type MediaTab = "videos" | "audio" | "images";
 

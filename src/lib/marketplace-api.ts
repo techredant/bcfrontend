@@ -24,7 +24,7 @@ export const MARKET_CATEGORIES = [
 function feedParams(
   page: number,
   filters: ProductFilters,
-  limit = 20,
+  limit = 5,
 ): Record<string, string> {
   const params: Record<string, string> = {
     page: String(page),
@@ -45,7 +45,7 @@ function feedParams(
 export async function fetchProductFeed(
   page: number,
   filters: ProductFilters,
-  limit = 20,
+  limit = 5,
 ): Promise<FeedResponse> {
   const params = feedParams(page, filters, limit);
   const qs = new URLSearchParams(params).toString();

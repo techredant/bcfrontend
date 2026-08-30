@@ -1,17 +1,58 @@
 import { API_PUBLIC_URL } from "@/constants/api";
+import { buildApiHeaders } from "@/lib/api-headers";
 import type { CallRingPayload, RtcCallMode } from "./types";
 
 const BASE = API_PUBLIC_URL;
 
+export class AgoraApiError extends Error {
+  status: number;
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+async function parseJson(res: Response) {
+  try {
+    return await res.json();
+  } catch {
+    return {};
+  }
+}
+
 async function postJson<T>(path: string, body: Record<string, unknown>): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...buildApiHeaders(),
+    },
     body: JSON.stringify(body),
   });
-  const data = await res.json();
+  const data = await parseJson(res);
   if (!res.ok || data?.ok === false) {
-    throw new Error(data?.error || data?.message || `Request failed: ${path}`);
+    throw new AgoraApiError(
+      data?.error || data?.message || `Request failed: ${path}`,
+      res.status,
+      data?.code,
+    );
+  }
+  return data as T;
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    headers: buildApiHeaders(),
+  });
+  const data = await parseJson(res);
+  if (!res.ok || data?.ok === false) {
+    throw new AgoraApiError(
+      data?.error || data?.message || `Request failed: ${path}`,
+      res.status,
+      data?.code,
+    );
   }
   return data as T;
 }
@@ -59,6 +100,7 @@ export async function inviteCall(opts: {
   channelCid?: string;
   callerName?: string;
   callerImage?: string;
+  callRequestId?: string;
 }) {
   return postJson("/api/agora/calls/invite", opts);
 }
@@ -79,6 +121,14 @@ export async function endCallApi(channelName: string, userId?: string, reason = 
   return postJson("/api/agora/calls/end", { channelName, userId, reason });
 }
 
+export async function fetchCallHistory() {
+  return getJson<{
+    ok: boolean;
+    items: Array<Record<string, unknown>>;
+    nextCursor: string | null;
+  }>("/api/agora/calls/history");
+}
+
 export async function startLiveSession(body: Record<string, unknown>) {
   return postJson("/api/agora/live/start", body);
 }
@@ -89,7 +139,9 @@ export async function endLiveSession(callId: string, hostClerkId?: string) {
 
 export async function fetchActiveLives(variant?: string) {
   const qs = variant ? `?variant=${encodeURIComponent(variant)}` : "";
-  const res = await fetch(`${BASE}/api/agora/live/active${qs}`);
+  const res = await fetch(`${BASE}/api/agora/live/active${qs}`, {
+    headers: buildApiHeaders(),
+  });
   const data = await res.json();
   if (!res.ok) throw new Error(data?.error || "Failed to fetch lives");
   return data.sessions as Array<Record<string, unknown>>;
@@ -139,7 +191,9 @@ export async function fetchLiveEvents(
   if (sinceMs > 0) params.set("since", String(sinceMs));
   if (userId) params.set("userId", userId);
   const qs = params.toString() ? `?${params.toString()}` : "";
-  const res = await fetch(`${BASE}/api/agora/live/${encodeURIComponent(callId)}/events${qs}`);
+  const res = await fetch(`${BASE}/api/agora/live/${encodeURIComponent(callId)}/events${qs}`, {
+    headers: buildApiHeaders(),
+  });
   const data = await res.json();
   if (!res.ok || data?.ok === false) {
     throw new Error(data?.error || "Failed to fetch live events");

@@ -59,7 +59,11 @@ export async function fetchMembersBundle(
       const token = await getToken();
       const [usersRes, stateRes] = await Promise.all([
         apiGet<{ users?: AppUser[] }>(`/api/users?clerkId=${myId}`, token),
-        apiGet<{ following?: string[]; followers?: string[] }>(
+        apiGet<{
+          following?: string[];
+          followers?: string[];
+          followersCount?: number;
+        }>(
           `/api/users/${myId}/follow-state`,
           token,
         ),

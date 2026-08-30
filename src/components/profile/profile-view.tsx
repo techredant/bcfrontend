@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useChatContext } from "stream-chat-react";
 import { useAuth } from "@/providers/auth-provider";
-import { Pencil } from "lucide-react";
+import { Pencil, Phone, Video } from "lucide-react";
 import {
   fetchMembersBundle,
   getMembersBundleCached,
@@ -33,13 +35,22 @@ import { accountImage } from "@/lib/account-display";
 import { isProfileUpdatePending } from "@/lib/profile-update";
 import { EditProfileDialog } from "@/components/profile/edit-profile-dialog";
 import { ProfileUpdateCountdown } from "@/components/profile/profile-update-countdown";
+import { startDirectChat } from "@/lib/start-chat";
+import { streamVideoCallId } from "@/lib/call-display";
+import {
+  blockUser,
+  callAvailabilityLabel,
+  createCallRequest,
+  fetchRelationship,
+  type RelationshipDto,
+} from "@/lib/relationship-api";
 
 type ProfileViewProps = {
   clerkId: string;
   isOwnProfile?: boolean;
 };
 
-type ProfileTab = "posts" | "following" | "followers";
+type ProfileTab = "posts" | "following" | "followers" | "connections";
 
 function displayName(user: AppUser) {
   const full = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
@@ -48,6 +59,8 @@ function displayName(user: AppUser) {
 
 export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const { getToken, userId: meId } = useAuth();
+  const router = useRouter();
+  const { client: chatClient } = useChatContext();
   const setUserDetails = useUserStore((s) => s.setUserDetails);
   const storeUser = useUserStore((s) => s.userDetails);
   const { refreshUser } = useAppUser();
@@ -61,6 +74,9 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const [followLoading, setFollowLoading] = useState(false);
   const [followBusy, setFollowBusy] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [relationship, setRelationship] = useState<RelationshipDto | null>(null);
+  const [relBusy, setRelBusy] = useState(false);
+  const [callBusy, setCallBusy] = useState(false);
 
   const load = useCallback(async () => {
     const requesterId = meId ?? clerkId;
@@ -118,6 +134,12 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
       setMyFollowing(bundle.following);
       if (meId && !isOwnProfile) {
         setIsFollowing(bundle.following.includes(clerkId));
+        const token = await getToken();
+        const rel = await fetchRelationship(clerkId, token).catch(() => null);
+        if (rel) {
+          setRelationship(rel);
+          setIsFollowing(rel.following);
+        }
       }
     } catch (err) {
       console.error(err);
@@ -146,22 +168,116 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
     const action = isFollowing ? "unfollow" : "follow";
     try {
       const token = await getToken();
-      await fetch(
+      const res = await fetch(
         `${API_PUBLIC_URL}/api/users/${meId}/follow-action/${clerkId}?action=${action}`,
         {
           method: "POST",
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         },
       );
-      setIsFollowing(!isFollowing);
+      const result = await res.json().catch(() => ({}));
+      const nowFollowing =
+        typeof result.following === "boolean" ? result.following : !isFollowing;
+      setIsFollowing(nowFollowing);
       setMyFollowing((prev) =>
-        isFollowing ? prev.filter((id) => id !== clerkId) : [...prev, clerkId],
+        nowFollowing
+          ? prev.includes(clerkId)
+            ? prev
+            : [...prev, clerkId]
+          : prev.filter((id) => id !== clerkId),
       );
+      const rel = await fetchRelationship(clerkId, token).catch(() => null);
+      if (rel) setRelationship(rel);
       void load();
     } catch (err) {
       console.error(err);
     } finally {
       setFollowLoading(false);
+    }
+  };
+
+  const startProfileCall = async (mode: "audio" | "video") => {
+    if (!meId || !chatClient || isOwnProfile) return;
+    setCallBusy(true);
+    try {
+      const channelId = await startDirectChat(chatClient, meId, {
+        clerkId,
+        firstName: user?.firstName,
+        lastName: user?.lastName,
+        nickName: user?.nickName,
+        companyName: user?.companyName,
+        image: user?.image,
+      });
+      const callId = streamVideoCallId(channelId);
+      router.push(
+        `/messages/call/${encodeURIComponent(callId)}?caller=true&mode=${mode}`,
+      );
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setCallBusy(false);
+    }
+  };
+
+  const startMemberCall = async (member: AppUser, mode: "audio" | "video") => {
+    if (!meId || !chatClient || member.clerkId === meId) return;
+    setCallBusy(true);
+    try {
+      const channelId = await startDirectChat(chatClient, meId, {
+        clerkId: member.clerkId,
+        firstName: member.firstName,
+        lastName: member.lastName,
+        nickName: member.nickName,
+        companyName: member.companyName,
+        image: member.image,
+      });
+      const callId = streamVideoCallId(channelId);
+      router.push(
+        `/messages/call/${encodeURIComponent(callId)}?caller=true&mode=${mode}`,
+      );
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setCallBusy(false);
+    }
+  };
+
+  const requestProfileCall = async (mode: "audio" | "video") => {
+    if (!meId || isOwnProfile) return;
+    setCallBusy(true);
+    try {
+      const token = await getToken();
+      await createCallRequest(clerkId, mode, token);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setCallBusy(false);
+    }
+  };
+
+  const handleBlock = async () => {
+    if (!meId || isOwnProfile) return;
+    setRelBusy(true);
+    try {
+      const token = await getToken();
+      await blockUser(clerkId, token);
+      setRelationship((prev) =>
+        prev
+          ? {
+              ...prev,
+              blocked: true,
+              following: false,
+              connected: false,
+              canCallDirect: false,
+              canRequestCall: false,
+              callAvailability: "calls_off",
+            }
+          : prev,
+      );
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setRelBusy(false);
     }
   };
 
@@ -237,12 +353,33 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const followingList = following
     .map((id) => memberById.get(id))
     .filter((member): member is AppUser => Boolean(member));
+  const connectionsList = followersList.filter((member) =>
+    following.includes(member.clerkId),
+  );
+  const connectionsCount =
+    relationship?.connectionsCount ??
+    displayUser.connectionsCount ??
+    followers.filter((id) => following.includes(id)).length;
   const tabs: { key: ProfileTab; label: string; count: number }[] = [
     { key: "posts", label: "Posts", count: posts.length },
-    { key: "following", label: "Following", count: following.length },
-    { key: "followers", label: "Followers", count: followers.length },
+    { key: "connections", label: "Connections", count: connectionsCount },
+    {
+      key: "followers",
+      label: "Followers",
+      count: displayUser.followersCount ?? followers.length,
+    },
+    {
+      key: "following",
+      label: "Following",
+      count: displayUser.followingCount ?? following.length,
+    },
   ];
-  const tabUsers = activeTab === "following" ? followingList : followersList;
+  const tabUsers =
+    activeTab === "following"
+      ? followingList
+      : activeTab === "followers"
+        ? followersList
+        : connectionsList;
 
   return (
     <>
@@ -288,13 +425,81 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
                 {profileUpdatePending ? "View update" : "Edit profile"}
               </Button>
             ) : (
-              <Button
-                variant={isFollowing ? "outline" : "default"}
-                onClick={handleFollow}
-                disabled={followLoading}
-              >
-                {isFollowing ? "Following" : "Follow"}
-              </Button>
+              <div className="flex flex-col items-end gap-2">
+                {relationship?.callAvailability ? (
+                  <p className="text-xs text-muted-foreground">
+                    {callAvailabilityLabel(relationship.callAvailability)}
+                  </p>
+                ) : null}
+                <div className="flex flex-wrap justify-end gap-2">
+                  {relationship?.blockedBy ? null : (
+                    <>
+                  <Button
+                    variant={
+                      relationship?.connected
+                        ? "outline"
+                        : isFollowing
+                          ? "outline"
+                          : "default"
+                    }
+                    onClick={() => void handleFollow()}
+                    disabled={followLoading || relBusy || Boolean(relationship?.blocked)}
+                  >
+                    {relationship?.connected
+                      ? "Connected"
+                      : isFollowing
+                        ? "Following"
+                        : "Follow"}
+                  </Button>
+                  {relationship?.blocked ? null : relationship?.canCallDirect ? (
+                    <>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={callBusy}
+                        onClick={() => void startProfileCall("audio")}
+                      >
+                        <Phone className="h-4 w-4" />
+                        Audio
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={callBusy}
+                        onClick={() => void startProfileCall("video")}
+                      >
+                        <Video className="h-4 w-4" />
+                        Video
+                      </Button>
+                    </>
+                  ) : relationship?.canRequestCall ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={callBusy}
+                      onClick={() => void requestProfileCall("video")}
+                    >
+                      Request Call
+                    </Button>
+                  ) : null}
+                  {relationship?.blocked ? (
+                    <span className="px-2 py-1 text-xs font-medium text-muted-foreground">
+                      Blocked
+                    </span>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={relBusy}
+                      onClick={() => void handleBlock()}
+                    >
+                      Block
+                    </Button>
+                  )}
+                    </>
+                  )}
+                </div>
+              </div>
             )}
           </div>
         </div>
@@ -321,6 +526,14 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
             </p>
           )}
           <div className="mt-3 flex gap-4 text-sm">
+            <button
+              type="button"
+              onClick={() => setActiveTab("connections")}
+              className="text-left hover:opacity-80"
+            >
+              <strong>{connectionsCount}</strong>{" "}
+              <span className="text-muted-foreground">Connections</span>
+            </button>
             <button
               type="button"
               onClick={() => setActiveTab("following")}
@@ -378,7 +591,9 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
         <p className="py-12 text-center text-muted-foreground">
           {activeTab === "followers"
             ? "No followers yet"
-            : "Not following anyone yet"}
+            : activeTab === "connections"
+              ? "No connections yet"
+              : "Not following anyone yet"}
         </p>
       ) : (
         <>
@@ -429,15 +644,39 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
                       You
                     </span>
                   ) : (
-                    <Button
-                      size="sm"
-                      variant={memberFollowing ? "outline" : "default"}
-                      disabled={followBusy === id}
-                      onClick={() => void toggleMemberFollow(id)}
-                      className="rounded-full font-bold"
-                    >
-                      {memberFollowing ? "Following" : "Follow"}
-                    </Button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      {isOwnProfile && activeTab === "connections" ? (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={callBusy}
+                            onClick={() => void startMemberCall(member, "audio")}
+                            aria-label="Audio call"
+                          >
+                            <Phone className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={callBusy}
+                            onClick={() => void startMemberCall(member, "video")}
+                            aria-label="Video call"
+                          >
+                            <Video className="h-4 w-4" />
+                          </Button>
+                        </>
+                      ) : null}
+                      <Button
+                        size="sm"
+                        variant={memberFollowing ? "outline" : "default"}
+                        disabled={followBusy === id}
+                        onClick={() => void toggleMemberFollow(id)}
+                        className="rounded-full font-bold"
+                      >
+                        {memberFollowing ? "Following" : "Follow"}
+                      </Button>
+                    </div>
                   )}
                 </li>
               );

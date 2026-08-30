@@ -75,6 +75,7 @@ export function CreateStatusInput() {
         const url = await uploadMediaFile(media.file, {
           fileName: media.file.name,
           resourceType: media.type,
+          token,
         });
         if (!url) {
           setError("Could not upload media. Please try again.");

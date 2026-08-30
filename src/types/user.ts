@@ -17,6 +17,9 @@ export type AppUser = {
   role?: "user" | "admin";
   followers?: string[];
   following?: string[];
+  followersCount?: number;
+  followingCount?: number;
+  connectionsCount?: number;
   createdAt?: string;
   updatedAt?: string;
   profileUpdateAt?: string;

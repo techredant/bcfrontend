@@ -16,6 +16,18 @@ function showIncomingCallFromNotification(
   data: NotificationData,
   meta?: IncomingCallMeta,
 ) {
+  if (data.screen === "call_request" || data.type === "call_request") {
+    dispatchIncomingCall({
+      callId: String(data.callId || data.channelName || data.requestId || ""),
+      callerName: meta?.callerName || "Incoming call",
+      callerImage: meta?.callerImage,
+      callMode: data.callMode === "audio" ? "audio" : "video",
+      requestId: data.requestId || data.entityId,
+      isRequest: true,
+    });
+    return true;
+  }
+
   if (!data.callId) return false;
 
   const isIncoming =

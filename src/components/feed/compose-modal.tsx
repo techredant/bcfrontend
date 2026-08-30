@@ -23,7 +23,6 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { uploadMediaFile } from "@/lib/media-upload";
 import { normalizePost } from "@/lib/normalize-post";
-import { postModerationStatus } from "@/lib/post-moderation";
 import { MentionPicker, type MentionListTab } from "@/components/feed/mention-picker";
 import { useChatContacts } from "@/hooks/useChatContacts";
 import { formatPostLevel } from "@/constants/political-theme";
@@ -144,7 +143,7 @@ export function ComposeModal() {
       if (!url) {
         throw new Error("Upload returned no URL");
       }
-      // Upload only — server AI runs after create; creator keeps seeing own post until public approve.
+
       setMediaItems((prev) =>
         prev.map((item) =>
           item.key === key
@@ -274,14 +273,7 @@ export function ComposeModal() {
       clearMediaItems();
       setShowMentionPicker(false);
       setComposeOpen(false);
-      const status = postModerationStatus(created);
-      if (status === "pending" || status === "processing") {
-        toast.success("Posted — visible to you while it's checked");
-      } else if (status === "review") {
-        toast.success("Posted — under review (only you can see it)");
-      } else {
-        toast.success("Posted to feed");
-      }
+      toast.success("Posted");
     } catch (err) {
       const message = axios.isAxiosError(err)
         ? (err.response?.data as { message?: string })?.message ||

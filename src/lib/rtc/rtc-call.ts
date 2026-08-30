@@ -331,13 +331,29 @@ export class RtcCall {
     if (opts?.ring) {
       const members = (opts.data as { members?: Array<{ user_id: string }> })?.members;
       const memberIds = members?.map((m) => m.user_id) || [];
-      await inviteCall({
-        channelName: this.id,
-        callerId: this.currentUserId,
-        memberIds: memberIds.length ? memberIds : [this.currentUserId],
-        callMode: opts?.video === false ? "audio" : "video",
-        channelCid: opts?.data?.channel_cid,
-      });
+      try {
+        await inviteCall({
+          channelName: this.id,
+          callerId: this.currentUserId,
+          memberIds: memberIds.length ? memberIds : [this.currentUserId],
+          callMode: opts?.video === false ? "audio" : "video",
+          channelCid: opts?.data?.channel_cid,
+        });
+      } catch (err) {
+        const { AgoraApiError } = await import("./agora-api");
+        const { createCallRequest } = await import("@/lib/relationship-api");
+        if (err instanceof AgoraApiError && err.code === "CALL_REQUEST_REQUIRED") {
+          const recipient = memberIds.find((id) => id && id !== this.currentUserId);
+          if (recipient) {
+            await createCallRequest(
+              recipient,
+              opts?.video === false ? "audio" : "video",
+            );
+          }
+          return this;
+        }
+        throw err;
+      }
     }
     return this;
   }
@@ -453,6 +469,11 @@ export class RtcCall {
         await this.client!.setClientRole(isAudience ? "audience" : "host");
       }
 
+      const viewerJoinPromise =
+        isBroadcastKind && isAudience
+          ? joinLiveViewer(this.id, this.currentUserId).catch(() => {})
+          : Promise.resolve();
+
       const tokenRes = await fetchAgoraToken({
         channelName: this.id,
         userId: this.currentUserId,
@@ -483,9 +504,7 @@ export class RtcCall {
 
       session.channelId = this.id;
 
-      if (isBroadcastKind && isAudience) {
-        await joinLiveViewer(this.id, this.currentUserId).catch(() => {});
-      }
+      void viewerJoinPromise;
 
       if (!isAudience) {
         if (!this.localAudioTrack) {
@@ -898,6 +917,8 @@ function hydrateCallFromSession(
   call: RtcCall,
   session: Record<string, unknown>,
 ) {
+  const viewers = Number(session.joinedCount ?? session.viewerCount);
+  const joinedCount = Number.isFinite(viewers) ? viewers : 0;
   const custom = {
     ...(typeof session.custom === "object" && session.custom
       ? (session.custom as Record<string, unknown>)
@@ -913,6 +934,7 @@ function hydrateCallFromSession(
       typeof session.hostClerkId === "string" ? session.hostClerkId : undefined,
     streamKind:
       typeof session.variant === "string" ? session.variant : undefined,
+    joinedCount,
   };
   call.state.custom = custom;
   call.state.backstage = false;
@@ -922,9 +944,8 @@ function hydrateCallFromSession(
     name: typeof session.hostName === "string" ? session.hostName : undefined,
   };
   call.state.remoteParticipants = [];
-  const viewers = Number(session.viewerCount);
-  if (Number.isFinite(viewers) && viewers > 0) {
-    call.state.remoteParticipants = Array.from({ length: viewers }, (_, i) => ({
+  if (joinedCount > 0) {
+    call.state.remoteParticipants = Array.from({ length: joinedCount }, (_, i) => ({
       userId: `viewer-${i}`,
       uid: i + 1,
     }));

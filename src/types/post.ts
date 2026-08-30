@@ -27,6 +27,8 @@ export type Post = {
   userId?: string;
   user?: PostAuthor;
   likes?: string[];
+  likesCount?: number;
+  likedByMe?: boolean;
   recasts?: string[];
   recites?: string[];
   recastCount?: number;

@@ -20,7 +20,7 @@ export async function fetchProfileUser(
     `profile:${clerkId}`,
     async () => {
       const token = await getToken();
-      return apiGet<AppUser>(`/api/users/${clerkId}`, token);
+      return apiGet<AppUser>(`/api/users/${clerkId}?includeGraph=1`, token);
     },
     { ttl: CACHE_TTL.profile, force: options?.force },
   );
@@ -38,11 +38,12 @@ export async function fetchProfilePosts(
       const params = new URLSearchParams();
       if (options?.viewerId) params.set("viewerId", options.viewerId);
       const qs = params.toString();
-      const feed = await apiGet<Post[]>(
+      const feed = await apiGet<Post[] | { posts?: Post[] }>(
         `/api/posts/${clerkId}${qs ? `?${qs}` : ""}`,
         token,
       );
-      return Array.isArray(feed) ? feed : [];
+      if (Array.isArray(feed)) return feed;
+      return Array.isArray(feed?.posts) ? feed.posts : [];
     },
     { ttl: CACHE_TTL.profilePosts, force: options?.force },
   );

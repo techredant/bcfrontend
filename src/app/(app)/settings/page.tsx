@@ -12,6 +12,8 @@ import { AccountAvatar } from "@/components/shared/account-avatar";
 import { AppearancePicker } from "@/components/layout/appearance-picker";
 import { EditProfileDialog } from "@/components/profile/edit-profile-dialog";
 import { NotificationPreferencesPanel } from "@/components/settings/notification-preferences";
+import { CallPrivacySettings } from "@/components/settings/call-privacy-settings";
+import { CallHistorySettings } from "@/components/settings/call-history";
 import { Button } from "@/components/ui/button";
 
 export default function SettingsPage() {
@@ -81,6 +83,14 @@ export default function SettingsPage() {
             Notifications
           </h2>
           <NotificationPreferencesPanel />
+        </section>
+
+        <section className="p-4">
+          <h2 className="mb-3 text-sm font-semibold text-muted-foreground">
+            Privacy
+          </h2>
+          <CallPrivacySettings />
+          <CallHistorySettings />
         </section>
 
         <section className="p-4">

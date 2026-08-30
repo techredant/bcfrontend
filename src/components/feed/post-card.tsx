@@ -179,7 +179,14 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
   const updatePost = useFeedStore((s) => s.updatePost);
   const { handleRecite, handleRecast, incrementViews } = useSharePost();
   const [likeBurst, setLikeBurst] = useState(0);
-  const [localLikes, setLocalLikes] = useState<string[]>(post.likes ?? []);
+  const [liked, setLiked] = useState(
+    () =>
+      Boolean(post.likedByMe) ||
+      Boolean(clerkId && (post.likes ?? []).includes(clerkId)),
+  );
+  const [likeCount, setLikeCount] = useState(
+    () => post.likesCount ?? post.likes?.length ?? 0,
+  );
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [commentPost, setCommentPost] = useState<Post>(post);
   const [mediaOpen, setMediaOpen] = useState(false);
@@ -231,15 +238,17 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
     !(blurSensitiveMedia && hasFeedMedia && !isRecitePost);
 
   useEffect(() => {
-    setLocalLikes(post.likes ?? []);
-  }, [post._id, post.likes]);
+    setLiked(
+      Boolean(post.likedByMe) ||
+        Boolean(clerkId && (post.likes ?? []).includes(clerkId)),
+    );
+    setLikeCount(post.likesCount ?? post.likes?.length ?? 0);
+  }, [post._id, post.likes, post.likesCount, post.likedByMe, clerkId]);
 
   useEffect(() => {
     setCommentPost(post);
   }, [post]);
 
-  const liked = clerkId ? localLikes.includes(clerkId) : false;
-  const likeCount = localLikes.length;
   const recastCount =
     typeof post.recastCount === "number"
       ? post.recastCount
@@ -257,12 +266,16 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
     if (!clerkId) return;
 
     const wasLiked = liked;
-    const optimisticLikes = wasLiked
-      ? localLikes.filter((id) => id !== clerkId)
-      : [...localLikes, clerkId];
+    const nextLiked = !wasLiked;
+    const nextCount = Math.max(0, likeCount + (wasLiked ? -1 : 1));
 
-    setLocalLikes(optimisticLikes);
-    updatePost({ ...post, likes: optimisticLikes });
+    setLiked(nextLiked);
+    setLikeCount(nextCount);
+    updatePost({
+      ...post,
+      likedByMe: nextLiked,
+      likesCount: nextCount,
+    });
 
     if (!wasLiked) {
       setLikeBurst((n) => n + 1);
@@ -275,11 +288,17 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
         { userId: clerkId },
         token,
       );
-      setLocalLikes(updated.likes ?? optimisticLikes);
+      const resolvedLiked =
+        updated.likedByMe ??
+        Boolean(clerkId && (updated.likes ?? []).includes(clerkId));
+      const resolvedCount = updated.likesCount ?? updated.likes?.length ?? nextCount;
+      setLiked(resolvedLiked);
+      setLikeCount(resolvedCount);
       updatePost(updated);
     } catch (err) {
       console.error(err);
-      setLocalLikes(post.likes ?? []);
+      setLiked(wasLiked);
+      setLikeCount(likeCount);
       updatePost(post);
     }
   };

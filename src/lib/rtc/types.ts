@@ -42,3 +42,14 @@ export type CallRingPayload = {
   channelCid?: string | null;
   memberIds?: string[];
 };
+
+export type CallRequestPayload = {
+  requestId: string;
+  callerId: string;
+  recipientId?: string;
+  callerName?: string;
+  callerImage?: string | null;
+  type?: RtcCallMode;
+  channelName?: string;
+  expiresAt?: string;
+};

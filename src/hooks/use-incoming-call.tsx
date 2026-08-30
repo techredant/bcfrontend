@@ -8,19 +8,26 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
-import { Phone, PhoneOff, User, Video } from "lucide-react";
+import { Phone, PhoneOff, User, Video, Ban } from "lucide-react";
 import { useCallRingtone } from "@/hooks/use-call-ringtone";
 import { playCallRingtone, stopCallRingtone } from "@/lib/call-ringtone-audio";
 import { getCallVideoClient } from "@/lib/call-session-registry";
 import { rejectRingingCall } from "@/lib/call-busy";
 import { callDebug } from "@/lib/call-debug";
 import { joinCallWithMedia, prewarmIncomingCall } from "@/lib/call-media";
+import {
+  acceptCallRequest,
+  declineCallRequest,
+  blockFromCallRequest,
+} from "@/lib/relationship-api";
 
 export type IncomingCallPayload = {
   callId: string;
   callerName: string;
   callerImage?: string;
   callMode?: "audio" | "video";
+  requestId?: string;
+  isRequest?: boolean;
 };
 
 type IncomingCallContextValue = {
@@ -39,10 +46,12 @@ function IncomingCallModal({
   incomingCall,
   onAccept,
   onDecline,
+  onBlock,
 }: {
   incomingCall: IncomingCallPayload;
   onAccept: () => void;
   onDecline: () => void;
+  onBlock?: () => void;
 }) {
   useCallRingtone(true, true);
   const isVideo = incomingCall.callMode !== "audio";
@@ -65,7 +74,11 @@ function IncomingCallModal({
 
         <h2 className="text-3xl font-bold">{incomingCall.callerName}</h2>
         <p className="mt-3 text-base text-white/70">
-          {isVideo ? "Incoming video call" : "Incoming voice call"}
+          {incomingCall.isRequest
+            ? `${incomingCall.callerName} wants to ${isVideo ? "video" : "audio"} call you`
+            : isVideo
+              ? "Incoming video call"
+              : "Incoming voice call"}
         </p>
       </div>
 
@@ -97,6 +110,16 @@ function IncomingCallModal({
           <span className="text-sm font-medium text-white/80">Accept</span>
         </button>
       </div>
+      {incomingCall.isRequest && onBlock ? (
+        <button
+          type="button"
+          onClick={onBlock}
+          className="mt-8 inline-flex items-center justify-center gap-2 text-sm text-white/60"
+        >
+          <Ban className="h-4 w-4" />
+          Block
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -135,8 +158,20 @@ export function IncomingCallProvider({
       if (!call) return;
 
       const isVideo = call.callMode !== "audio";
-
       dismissIncomingCall();
+
+      if (call.requestId) {
+        try {
+          const data = await acceptCallRequest(call.requestId);
+          const channel = data.ring?.channelName || call.callId;
+          router.push(
+            `/messages/call/${encodeURIComponent(channel)}?caller=false&mode=${call.callMode ?? "video"}&accepted=true`,
+          );
+        } catch (err) {
+          callDebug.warn("accept-request-failed", err);
+        }
+        return;
+      }
 
       const client = getCallVideoClient();
       if (client) {
@@ -168,6 +203,11 @@ export function IncomingCallProvider({
       if (!call) return;
 
       dismissIncomingCall();
+      if (call.requestId) {
+        await declineCallRequest(call.requestId).catch(() => {});
+        callDebug.log("decline-request", call.requestId);
+        return;
+      }
       const client = getCallVideoClient();
       if (client) {
         await rejectRingingCall(client, call.callId, "decline");
@@ -202,6 +242,17 @@ export function IncomingCallProvider({
           incomingCall={incomingCall}
           onAccept={() => void acceptIncomingCall()}
           onDecline={() => void declineIncomingCall()}
+          onBlock={
+            incomingCall.requestId
+              ? () => {
+                  void (async () => {
+                    const id = incomingCall.requestId;
+                    dismissIncomingCall();
+                    if (id) await blockFromCallRequest(id).catch(() => {});
+                  })();
+                }
+              : undefined
+          }
         />
       ) : null}
     </IncomingCallContext.Provider>

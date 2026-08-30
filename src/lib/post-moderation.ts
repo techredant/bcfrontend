@@ -49,13 +49,6 @@ export function creatorModerationBanner(
   const authorId = String(post.userId || post.user?.clerkId || "");
   if (!viewerId || !authorId || authorId !== String(viewerId)) return null;
   const status = postModerationStatus(post);
-  if (status === "review" || status === "failed") {
-    return {
-      title: "Under review",
-      body: "Only you can see this while it's under review.",
-      blocked: false,
-    };
-  }
   if (status === "blocked") {
     return {
       title: "Post removed",

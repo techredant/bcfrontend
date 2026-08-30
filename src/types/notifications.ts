@@ -33,6 +33,10 @@ export type NotificationType =
   | "security_alert"
   | "incoming_call"
   | "missed_call"
+  | "connection"
+  | "call_request"
+  | "call_request_accepted"
+  | "call_request_declined"
   | "system";
 
 export type NotificationActor = {
@@ -54,6 +58,8 @@ export type NotificationData = {
   category?: NotificationCategory;
   entityId?: string;
   notificationId?: string;
+  requestId?: string;
+  channelName?: string;
 };
 
 export type AppNotification = {
@@ -169,7 +175,12 @@ export function notificationIcon(type?: string): string {
       return "cart";
     case "incoming_call":
     case "missed_call":
+    case "call_request":
+    case "call_request_accepted":
+    case "call_request_declined":
       return "call";
+    case "connection":
+      return "person-add";
     case "verification_approved":
       return "checkmark-circle";
     case "security_alert":

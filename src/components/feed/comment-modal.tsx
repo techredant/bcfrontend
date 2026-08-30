@@ -13,7 +13,7 @@ import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { Button } from "@/components/ui/button";
 import type { Post } from "@/types/post";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 5;
 
 type Comment = {
   _id: string;

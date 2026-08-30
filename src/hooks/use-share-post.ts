@@ -3,11 +3,38 @@
 import { useCallback } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { toast } from "sonner";
-import { apiPost } from "@/lib/api";
+import { api, apiPost } from "@/lib/api";
 import { buildOptimisticSharePost, isTempPostId } from "@/lib/build-share-post";
 import { useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
+
+async function discardIfShareWasDeleted(
+  tempId: string,
+  created: Post,
+  clerkId: string,
+  token: string | null,
+  removePost: (id: string) => void,
+): Promise<boolean> {
+  const store = useFeedStore.getState();
+  if (
+    !store.deletedPostIds[tempId] &&
+    !store.deletedPostIds[created._id] &&
+    store.posts.some((p) => p._id === tempId)
+  ) {
+    return false;
+  }
+  if (created._id) removePost(created._id);
+  try {
+    await api.delete(`/api/posts/${created._id}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      data: { userId: clerkId },
+    });
+  } catch {
+    /* already removed locally */
+  }
+  return true;
+}
 
 function bumpSourceEngagement(
   source: Post,
@@ -120,6 +147,17 @@ export function useSharePost() {
       try {
         const token = await getToken();
         const created = await apiPost<Post>("/api/posts", payload, token);
+        if (
+          await discardIfShareWasDeleted(
+            tempId,
+            created,
+            clerkId,
+            token,
+            removePost,
+          )
+        ) {
+          return true;
+        }
         replacePost(tempId, created);
         updatePost(bumpSourceEngagement(sourcePost, "reciteCount"));
         await incrementViews(sourcePost._id, token);
@@ -203,6 +241,17 @@ export function useSharePost() {
       try {
         const token = await getToken();
         const created = await apiPost<Post>("/api/posts", payload, token);
+        if (
+          await discardIfShareWasDeleted(
+            tempId,
+            created,
+            clerkId,
+            token,
+            removePost,
+          )
+        ) {
+          return true;
+        }
         replacePost(tempId, created);
         updatePost(bumpSourceEngagement(sourcePost, "recastCount"));
         await incrementRecasts(rootId, token);

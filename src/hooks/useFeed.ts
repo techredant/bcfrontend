@@ -11,7 +11,7 @@ import { feedLevelKey, useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
 
-const PAGE_SIZE = 8;
+const PAGE_SIZE = 5;
 
 export function useFeed() {
   const { getToken, userId } = useAuth();
@@ -67,10 +67,15 @@ export function useFeed() {
           token,
         );
         const raw = Array.isArray(data) ? data : [];
-        const list = raw.filter((p) => isPostVisibleToViewer(p, viewerId));
+        const deleted = useFeedStore.getState().deletedPostIds;
+        const list = raw.filter(
+          (p) => !deleted[p._id] && isPostVisibleToViewer(p, viewerId),
+        );
 
         if (replace || isFirst) {
-          const existing = useFeedStore.getState().posts;
+          const existing = useFeedStore
+            .getState()
+            .posts.filter((p) => !deleted[p._id]);
           const merged = mergeFeedPreservingOwnModeration(
             list,
             existing,
