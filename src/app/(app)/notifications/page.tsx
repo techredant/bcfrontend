@@ -46,12 +46,19 @@ export default function NotificationsPage() {
         await markRead(item._id);
       }
 
-      const data: NotificationData = item.data ?? {
-        screen: item.type,
-        postId: item.entityId,
-        callId: item.callId,
-        authorId: item.actor?.userId || item.authorId,
-        entityId: item.entityId,
+      const data: NotificationData = {
+        ...(item.data ?? {
+          screen: item.type,
+          postId: item.entityId,
+          callId: item.callId,
+          authorId: item.actor?.userId || item.authorId,
+          entityId: item.entityId,
+        }),
+        type: item.type ?? item.data?.type,
+        callId: item.data?.callId ?? item.callId,
+        channelId:
+          item.data?.channelId ??
+          (item.type === "missed_call" ? item.entityId : undefined),
       };
 
       handleNotificationDataRedirect(router, data, {

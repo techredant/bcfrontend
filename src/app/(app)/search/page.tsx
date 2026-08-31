@@ -2,12 +2,13 @@
 
 import { useCallback, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
-import Link from "next/link";
 import { Search } from "lucide-react";
 import { apiGet } from "@/lib/api";
 import { useUiStore } from "@/stores/uiStore";
 import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import { ProfileLink } from "@/components/profile/profile-link";
+import { profileSeedFrom } from "@/lib/profile-cache";
 import { formatNickHandle } from "@/lib/utils";
 import type { AppUser } from "@/types/user";
 
@@ -75,8 +76,9 @@ export default function SearchPage() {
               "Member";
             return (
               <li key={u.clerkId}>
-                <Link
-                  href={`/profile/${u.clerkId}`}
+                <ProfileLink
+                  userId={u.clerkId}
+                  seed={profileSeedFrom(u)}
                   className="flex items-center gap-3 px-2 py-4 transition-colors hover:bg-accent/40"
                 >
                   <PresenceAvatar
@@ -97,7 +99,7 @@ export default function SearchPage() {
                       </p>
                     )}
                   </div>
-                </Link>
+                </ProfileLink>
               </li>
             );
           })}

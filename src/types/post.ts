@@ -5,6 +5,7 @@ export type PostAuthor = {
   nickName?: string;
   image?: string;
   isVerified?: boolean;
+  verificationType?: string;
   companyName?: string;
 };
 

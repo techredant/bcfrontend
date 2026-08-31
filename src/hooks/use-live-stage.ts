@@ -63,6 +63,7 @@ export function useLiveStage({
     token: string;
     uid?: number;
   } | null>(null);
+  const [sessionEnded, setSessionEnded] = useState(false);
 
   const seenLiveEvents = useRef(new Set<string>());
   const guestEverInChannelRef = useRef(new Set<string>());
@@ -502,6 +503,12 @@ export function useLiveStage({
             );
             continue;
           }
+          if (socketType === "live:ended") {
+            // Host closed it, an admin stopped it, or it hit the duration cap.
+            call.state.endedAt = Date.now();
+            setSessionEnded(true);
+            continue;
+          }
           if (socketType === "live:guest_invite") {
             onGuestInvite({
               callId: ev.callId as string | undefined,
@@ -710,6 +717,7 @@ export function useLiveStage({
     mutingIds,
     activeSpeakerId: activeSpeaker?.sessionId,
     isGuestOnStage,
+    sessionEnded,
     pendingGuestInvite,
     inviteToSpeak,
     denySpeakRequest,

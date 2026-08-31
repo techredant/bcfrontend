@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
+import { NEXT_THEME_IDS } from "@/constants/appearance-themes";
 
 export function ThemeProvider({
   children,
@@ -13,6 +14,7 @@ export function ThemeProvider({
       defaultTheme="dark"
       enableSystem
       disableTransitionOnChange
+      themes={[...NEXT_THEME_IDS]}
       {...props}
     >
       {children}

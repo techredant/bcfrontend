@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import {
   MapPin,
@@ -11,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiPost } from "@/lib/api";
 import { cn, formatNickHandle } from "@/lib/utils";
 import { formatPostLevel, getPoliticalColors } from "@/constants/political-theme";
+import { appearanceIsDark } from "@/constants/appearance-themes";
 import { useUserStore } from "@/stores/userStore";
 import {
   PresenceAvatar,
@@ -18,6 +18,8 @@ import {
   PresenceLiveLabel,
 } from "@/components/presence/presence-avatar";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import { ProfileLink } from "@/components/profile/profile-link";
+import { profileSeedFrom } from "@/lib/profile-cache";
 import { getPostBody } from "@/components/feed/post-body";
 import { MentionText } from "@/components/feed/mention-text";
 import { ReciteModal } from "@/components/feed/recite-modal";
@@ -172,7 +174,7 @@ function CollapsiblePostBody({
 }
 
 export function PostCard({ post, variant = "default", allPosts }: PostCardProps) {
-  const { resolvedTheme } = useTheme();
+  const { theme, resolvedTheme } = useTheme();
   const { getToken, userId } = useAuth();
   const userDetails = useUserStore((s) => s.userDetails);
   const clerkId = userDetails?.clerkId ?? userId;
@@ -201,7 +203,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
   const postType = post.type as string | undefined;
   const isRecitePost = postType === "recite";
   const body = getPostBody(post);
-  const civic = getPoliticalColors(resolvedTheme === "dark");
+  const civic = getPoliticalColors(appearanceIsDark(theme, resolvedTheme));
   const isOwner = Boolean(
     clerkId &&
       (post.user?.clerkId === clerkId || post.userId === clerkId),
@@ -226,14 +228,14 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
     shouldBlurModerationMedia(post.moderationPublic?.state) ||
     Boolean(creatorBanner?.blocked);
   const hasFeedMedia = Boolean(post.media && post.media.length > 0);
+  const publicModState = String(post.moderationPublic?.state || "").toLowerCase();
   const showModerationTextBanner =
     !creatorBanner &&
+    publicModState !== "under_review" &&
     Boolean(
       post.moderationPublic?.notice ||
-        (post.moderationPublic?.state &&
-          ["warned", "limited", "under_review", "removed", "hidden"].includes(
-            post.moderationPublic.state,
-          )),
+        (publicModState &&
+          ["warned", "limited", "removed", "hidden"].includes(publicModState)),
     ) &&
     !(blurSensitiveMedia && hasFeedMedia && !isRecitePost);
 
@@ -328,6 +330,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
   };
 
   const profileId = post.user?.clerkId;
+  const authorSeed = profileSeedFrom(post.user);
   const mediaViewerPosts = useMemo(() => {
     const postsWithMedia = (allPosts ?? []).filter(
       (item) => (item.media?.length ?? 0) > 0,
@@ -348,8 +351,9 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
         )}
       >
         <div className="flex items-center gap-1.5 px-4">
-          <Link
-            href={profileId ? `/profile/${profileId}` : "#"}
+          <ProfileLink
+            userId={profileId}
+            seed={authorSeed}
             className="shrink-0"
           >
             <PresenceAvatar
@@ -359,18 +363,21 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
               fallback={authorName(post)}
               verified={post.user?.isVerified}
             />
-          </Link>
+          </ProfileLink>
 
           <div className="flex min-w-0 flex-1 items-center gap-x-1 overflow-hidden">
-            <Link
-              href={profileId ? `/profile/${profileId}` : "#"}
+            <ProfileLink
+              userId={profileId}
+              seed={authorSeed}
               className="truncate font-bold hover:opacity-80"
             >
               {authorName(post)}
-            </Link>
+            </ProfileLink>
             <PresenceLiveLabel userId={profileId} className="shrink-0" />
             <PresenceAudioLabel userId={profileId} className="shrink-0" />
-            {post.user?.isVerified && <VerifiedBadge size={15} />}
+            {post.user?.isVerified && (
+              <VerifiedBadge size={15} verificationType={post.user.verificationType} />
+            )}
             {post.user?.nickName && (
               <span className="truncate text-[15px] text-muted-foreground">
                 {formatNickHandle(post.user.nickName)}
@@ -422,9 +429,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                 ? "Post removed"
                 : post.moderationPublic?.state === "limited"
                   ? "Limited distribution"
-                  : post.moderationPublic?.state === "under_review"
-                    ? "Under review"
-                    : "Content warning"}
+                  : "Content warning"}
             </p>
             <p className="mt-0.5 text-[13px] opacity-90">
               {post.moderationPublic?.notice ||

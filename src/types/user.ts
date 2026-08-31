@@ -13,7 +13,15 @@ export type AppUser = {
   constituency?: string;
   ward?: string;
   isVerified?: boolean;
-  verificationType?: "personal" | "business" | "government";
+  verificationType?:
+    | "personal"
+    | "business"
+    | "government"
+    | "individual"
+    | "creator"
+    | "organization"
+    | "official"
+    | string;
   role?: "user" | "admin";
   followers?: string[];
   following?: string[];

@@ -45,7 +45,12 @@ function GoogleSignInButton() {
         ),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign-in failed");
+      const raw = err instanceof Error ? err.message : "Sign-in failed";
+      setError(
+        /failed to fetch|networkerror|load failed/i.test(raw)
+          ? "Can't reach the Broadcast API. Restart the web app after checking NEXT_PUBLIC_API_URL."
+          : raw,
+      );
     } finally {
       setLoading(false);
     }

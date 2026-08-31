@@ -92,9 +92,11 @@ export function fetchGraph(
   userId: string,
   kind: "followers" | "following" | "connections",
   token?: string | null,
+  limit = 50,
 ) {
+  const params = new URLSearchParams({ limit: String(limit) });
   return request<{ items: GraphUser[]; nextCursor: string | null; total: number }>(
-    `/api/users/${encodeURIComponent(userId)}/${kind}`,
+    `/api/users/${encodeURIComponent(userId)}/${kind}?${params}`,
     {},
     token,
   );

@@ -935,6 +935,9 @@ function hydrateCallFromSession(
     streamKind:
       typeof session.variant === "string" ? session.variant : undefined,
     joinedCount,
+    endsAt: session.endsAt
+      ? new Date(String(session.endsAt)).getTime()
+      : undefined,
   };
   call.state.custom = custom;
   call.state.backstage = false;

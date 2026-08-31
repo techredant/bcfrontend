@@ -1,4 +1,5 @@
 import { API_PUBLIC_URL } from "@/constants/api";
+import { buildApiHeaders } from "@/lib/api-headers";
 
 export type StreamUserPayload = {
   userId: string;
@@ -12,7 +13,7 @@ export async function fetchStreamToken(
 ): Promise<string> {
   const res = await fetch(`${API_PUBLIC_URL}/api/stream/token`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: buildApiHeaders(null, { "Content-Type": "application/json" }),
     body: JSON.stringify({
       userId: user.userId,
       name: user.name,
@@ -22,7 +23,9 @@ export async function fetchStreamToken(
 
   const data = await res.json();
   if (!res.ok || !data?.token) {
-    throw new Error(data?.error ?? "Failed to fetch Stream token");
+    throw new Error(
+      data?.error ?? data?.message ?? "Failed to fetch Stream token",
+    );
   }
   return data.token;
 }
@@ -68,7 +71,7 @@ export async function upsertStreamUser(params: {
 }): Promise<void> {
   const res = await fetch(`${API_PUBLIC_URL}/api/stream/upsert-user`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: buildApiHeaders(null, { "Content-Type": "application/json" }),
     body: JSON.stringify({
       userId: params.userId,
       name: params.name,
@@ -77,7 +80,9 @@ export async function upsertStreamUser(params: {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err?.error || "Failed to sync chat profile");
+    throw new Error(
+      err?.error || err?.message || "Failed to sync chat profile",
+    );
   }
 }
 
@@ -97,13 +102,15 @@ export async function syncChatMemberProfiles(
 
   const res = await fetch(`${API_PUBLIC_URL}/api/stream/sync-profiles`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: buildApiHeaders(null, { "Content-Type": "application/json" }),
     body: JSON.stringify({ ids: unique }),
   });
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err?.error || "Failed to load chat profiles");
+    throw new Error(
+      err?.error || err?.message || "Failed to load chat profiles",
+    );
   }
 
   const data = (await res.json()) as { profiles?: ChatMemberProfile[] };

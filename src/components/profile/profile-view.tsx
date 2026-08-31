@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useChatContext } from "stream-chat-react";
 import { useAuth } from "@/providers/auth-provider";
@@ -15,6 +14,8 @@ import {
   fetchProfileUser,
   getProfileCached,
   getProfilePostsCached,
+  getProfileSeed,
+  profileSeedFrom,
 } from "@/lib/profile-cache";
 import { API_PUBLIC_URL } from "@/constants/api";
 import { formatNickHandle } from "@/lib/utils";
@@ -34,6 +35,7 @@ import { useAppUser } from "@/hooks/useAppUser";
 import { accountImage } from "@/lib/account-display";
 import { isProfileUpdatePending } from "@/lib/profile-update";
 import { EditProfileDialog } from "@/components/profile/edit-profile-dialog";
+import { ProfileLink } from "@/components/profile/profile-link";
 import { ProfileUpdateCountdown } from "@/components/profile/profile-update-countdown";
 import { startDirectChat } from "@/lib/start-chat";
 import { streamVideoCallId } from "@/lib/call-display";
@@ -41,7 +43,9 @@ import {
   blockUser,
   callAvailabilityLabel,
   createCallRequest,
+  fetchGraph,
   fetchRelationship,
+  type GraphUser,
   type RelationshipDto,
 } from "@/lib/relationship-api";
 
@@ -51,10 +55,23 @@ type ProfileViewProps = {
 };
 
 type ProfileTab = "posts" | "following" | "followers" | "connections";
+type GraphTab = Exclude<ProfileTab, "posts">;
 
 function displayName(user: AppUser) {
   const full = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
   return full || user.companyName || user.nickName || "Member";
+}
+
+function graphUserToAppUser(user: GraphUser): AppUser {
+  return {
+    clerkId: user.clerkId,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    nickName: user.nickName,
+    companyName: user.companyName,
+    image: user.image,
+    isVerified: user.isVerified,
+  };
 }
 
 export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
@@ -70,32 +87,47 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const [myFollowing, setMyFollowing] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<ProfileTab>("posts");
   const [isFollowing, setIsFollowing] = useState(false);
+  /** Gates the header only. Posts and the graph tabs fill in on their own. */
   const [loading, setLoading] = useState(true);
+  const [postsLoading, setPostsLoading] = useState(true);
   const [followLoading, setFollowLoading] = useState(false);
   const [followBusy, setFollowBusy] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [relationship, setRelationship] = useState<RelationshipDto | null>(null);
   const [relBusy, setRelBusy] = useState(false);
   const [callBusy, setCallBusy] = useState(false);
+  const [graphUsers, setGraphUsers] = useState<Partial<Record<GraphTab, AppUser[]>>>({});
+  const [graphLoading, setGraphLoading] = useState<Partial<Record<GraphTab, boolean>>>({});
+  const graphUsersRef = useRef(graphUsers);
+  graphUsersRef.current = graphUsers;
+  const graphInFlight = useRef<Partial<Record<GraphTab, Promise<void>>>>({});
+  const clerkIdRef = useRef(clerkId);
+  clerkIdRef.current = clerkId;
 
   const load = useCallback(async () => {
     const requesterId = meId ?? clerkId;
+    const viewerId = meId ?? clerkId;
+    const ownStoreUser =
+      isOwnProfile && storeUser?.clerkId === clerkId ? storeUser : null;
 
-    if (isOwnProfile && storeUser?.clerkId === clerkId) {
-      setUser(storeUser);
+    // Paint from anything already on hand — a cached profile, or the partial
+    // author a feed or member list seeded on the way in.
+    const known =
+      ownStoreUser ?? getProfileCached(clerkId) ?? getProfileSeed(clerkId);
+    if (known) {
+      setUser(known);
       setLoading(false);
     } else {
-      const cachedUser = getProfileCached(clerkId);
-      if (cachedUser) {
-        setUser(cachedUser);
-        setLoading(false);
-      } else {
-        setLoading(true);
-      }
+      setLoading(true);
     }
 
-    const cachedPosts = getProfilePostsCached(clerkId);
-    if (cachedPosts) setPosts(cachedPosts);
+    const cachedPosts = getProfilePostsCached(clerkId, viewerId);
+    if (cachedPosts) {
+      setPosts(cachedPosts);
+      setPostsLoading(false);
+    } else {
+      setPostsLoading(true);
+    }
 
     if (requesterId) {
       const cachedMembers = getMembersBundleCached(requesterId);
@@ -108,47 +140,42 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
       }
     }
 
-    try {
-      const userPromise =
-        isOwnProfile && storeUser?.clerkId === clerkId
-          ? Promise.resolve(storeUser)
-          : fetchProfileUser(clerkId, getToken);
+    // Each request updates its own slice. The header must never wait on the
+    // member directory or the relationship lookup to render a name and avatar.
+    const userTask = (
+      ownStoreUser
+        ? Promise.resolve(ownStoreUser)
+        : fetchProfileUser(clerkId, getToken)
+    )
+      .then((userData) => {
+        setUser(userData);
+        if (isOwnProfile) setUserDetails(userData);
+      })
+      .catch((err) => {
+        console.error(err);
+        if (!known) setUser(null);
+      })
+      .finally(() => setLoading(false));
 
-      const postsPromise = fetchProfilePosts(clerkId, getToken, {
-        viewerId: meId ?? clerkId,
-      });
-      const membersPromise = requesterId
-        ? fetchMembersBundle(requesterId, getToken)
-        : Promise.resolve({ members: [], following: [] as string[] });
+    const postsTask = fetchProfilePosts(clerkId, getToken, { viewerId })
+      .then(setPosts)
+      .catch((err) => console.error(err))
+      .finally(() => setPostsLoading(false));
 
-      const [userData, feed, bundle] = await Promise.all([
-        userPromise,
-        postsPromise,
-        membersPromise,
-      ]);
+    // Only feeds the followers/following/connections tabs, which are a click away.
+    const membersTask = requesterId
+      ? fetchMembersBundle(requesterId, getToken)
+          .then((bundle) => {
+            setMembers(bundle.members);
+            setMyFollowing(bundle.following);
+            if (meId && !isOwnProfile) {
+              setIsFollowing(bundle.following.includes(clerkId));
+            }
+          })
+          .catch((err) => console.error(err))
+      : Promise.resolve();
 
-      setUser(userData);
-      if (isOwnProfile) setUserDetails(userData);
-      setPosts(feed);
-      setMembers(bundle.members);
-      setMyFollowing(bundle.following);
-      if (meId && !isOwnProfile) {
-        setIsFollowing(bundle.following.includes(clerkId));
-        const token = await getToken();
-        const rel = await fetchRelationship(clerkId, token).catch(() => null);
-        if (rel) {
-          setRelationship(rel);
-          setIsFollowing(rel.following);
-        }
-      }
-    } catch (err) {
-      console.error(err);
-      if (!getProfileCached(clerkId) && !(isOwnProfile && storeUser)) {
-        setUser(null);
-      }
-    } finally {
-      setLoading(false);
-    }
+    await Promise.all([userTask, postsTask, membersTask]);
   }, [
     clerkId,
     getToken,
@@ -161,6 +188,68 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   useEffect(() => {
     void load();
   }, [load]);
+
+  const loadGraphTab = useCallback(
+    async (tab: GraphTab) => {
+      if (graphUsersRef.current[tab]) return graphInFlight.current[tab];
+      if (graphInFlight.current[tab]) return graphInFlight.current[tab];
+      setGraphLoading((prev) => ({ ...prev, [tab]: true }));
+      const request = (async () => {
+        try {
+          const token = await getToken();
+          const page = await fetchGraph(clerkId, tab, token);
+          if (clerkIdRef.current !== clerkId) return;
+          setGraphUsers((prev) => ({
+            ...prev,
+            [tab]: (page.items ?? []).map(graphUserToAppUser),
+          }));
+        } catch (err) {
+          console.error(err);
+          if (clerkIdRef.current !== clerkId) return;
+          setGraphUsers((prev) => ({ ...prev, [tab]: prev[tab] ?? [] }));
+        } finally {
+          setGraphLoading((prev) => ({ ...prev, [tab]: false }));
+          delete graphInFlight.current[tab];
+        }
+      })();
+      graphInFlight.current[tab] = request;
+      return request;
+    },
+    [clerkId, getToken],
+  );
+
+  useEffect(() => {
+    setGraphUsers({});
+    setGraphLoading({});
+    graphInFlight.current = {};
+    graphUsersRef.current = {};
+  }, [clerkId]);
+
+  useEffect(() => {
+    void loadGraphTab("followers");
+    void loadGraphTab("following");
+    void loadGraphTab("connections");
+  }, [loadGraphTab]);
+
+  useEffect(() => {
+    if (activeTab === "posts") return;
+    void loadGraphTab(activeTab);
+  }, [activeTab, loadGraphTab]);
+
+  useEffect(() => {
+    if (!meId || isOwnProfile) return;
+    let cancelled = false;
+    void (async () => {
+      const token = await getToken();
+      const rel = await fetchRelationship(clerkId, token).catch(() => null);
+      if (cancelled || !rel) return;
+      setRelationship(rel);
+      setIsFollowing(rel.following);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [clerkId, meId, isOwnProfile, getToken]);
 
   const handleFollow = async () => {
     if (!meId || isOwnProfile) return;
@@ -356,6 +445,14 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const connectionsList = followersList.filter((member) =>
     following.includes(member.clerkId),
   );
+  const followersCount =
+    relationship?.followersCount ??
+    displayUser.followersCount ??
+    followers.length;
+  const followingCount =
+    relationship?.followingCount ??
+    displayUser.followingCount ??
+    following.length;
   const connectionsCount =
     relationship?.connectionsCount ??
     displayUser.connectionsCount ??
@@ -363,23 +460,23 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const tabs: { key: ProfileTab; label: string; count: number }[] = [
     { key: "posts", label: "Posts", count: posts.length },
     { key: "connections", label: "Connections", count: connectionsCount },
-    {
-      key: "followers",
-      label: "Followers",
-      count: displayUser.followersCount ?? followers.length,
-    },
-    {
-      key: "following",
-      label: "Following",
-      count: displayUser.followingCount ?? following.length,
-    },
+    { key: "followers", label: "Followers", count: followersCount },
+    { key: "following", label: "Following", count: followingCount },
   ];
-  const tabUsers =
+  const joinedTabUsers =
     activeTab === "following"
       ? followingList
       : activeTab === "followers"
         ? followersList
         : connectionsList;
+  const graphTab = activeTab === "posts" ? null : activeTab;
+  const graphTabUsers = graphTab ? graphUsers[graphTab] : undefined;
+  const tabUsers = graphTabUsers ?? joinedTabUsers;
+  const graphTabLoading = Boolean(
+    graphTab && graphTabUsers === undefined && graphLoading[graphTab] !== false,
+  );
+  const showGraphLoading =
+    Boolean(graphTab) && tabUsers.length === 0 && graphTabLoading;
 
   return (
     <>
@@ -539,7 +636,7 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
               onClick={() => setActiveTab("following")}
               className="text-left hover:opacity-80"
             >
-              <strong>{following.length}</strong>{" "}
+              <strong>{followingCount}</strong>{" "}
               <span className="text-muted-foreground">Following</span>
             </button>
             <button
@@ -547,7 +644,7 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
               onClick={() => setActiveTab("followers")}
               className="text-left hover:opacity-80"
             >
-              <strong>{followers.length}</strong>{" "}
+              <strong>{followersCount}</strong>{" "}
               <span className="text-muted-foreground">Followers</span>
             </button>
           </div>
@@ -580,13 +677,26 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
         </nav>
       </div>
       {activeTab === "posts" ? (
-        posts.length === 0 ? (
-        <p className="py-12 text-center text-muted-foreground">No posts yet</p>
-      ) : (
-        posts.map((post) => (
-          <PostCard key={post._id} post={post} allPosts={posts} />
-        ))
+        postsLoading && posts.length === 0 ? (
+          <div className="space-y-4 p-4">
+            <Skeleton className="h-40 w-full rounded-xl" />
+            <Skeleton className="h-40 w-full rounded-xl" />
+          </div>
+        ) : posts.length === 0 ? (
+          <p className="py-12 text-center text-muted-foreground">
+            No posts yet
+          </p>
+        ) : (
+          posts.map((post) => (
+            <PostCard key={post._id} post={post} allPosts={posts} />
+          ))
         )
+      ) : showGraphLoading ? (
+        <div className="space-y-3 p-4">
+          <Skeleton className="h-16 w-full rounded-xl" />
+          <Skeleton className="h-16 w-full rounded-xl" />
+          <Skeleton className="h-16 w-full rounded-xl" />
+        </div>
       ) : tabUsers.length === 0 ? (
         <p className="py-12 text-center text-muted-foreground">
           {activeTab === "followers"
@@ -611,7 +721,11 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
 
               return (
                 <li key={id} className="flex items-center gap-3 px-4 py-3">
-                  <Link href={`/profile/${id}`} className="shrink-0">
+                  <ProfileLink
+                    userId={id}
+                    seed={profileSeedFrom(member)}
+                    className="shrink-0"
+                  >
                     <PresenceAvatar
                       userId={id}
                       size={48}
@@ -619,15 +733,16 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
                       fallback={memberName}
                       verified={member.isVerified}
                     />
-                  </Link>
+                  </ProfileLink>
                   <div className="min-w-0 flex-1">
-                    <Link
-                      href={`/profile/${id}`}
+                    <ProfileLink
+                      userId={id}
+                      seed={profileSeedFrom(member)}
                       className="flex items-center gap-1 font-semibold hover:underline"
                     >
                       <span className="truncate">{memberName}</span>
                       {member.isVerified && <VerifiedBadge size={14} />}
-                    </Link>
+                    </ProfileLink>
                     {member.nickName ? (
                       <p className="truncate text-sm text-muted-foreground">
                         {formatNickHandle(member.nickName)}

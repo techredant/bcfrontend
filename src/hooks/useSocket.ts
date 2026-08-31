@@ -91,7 +91,7 @@ export function useSocket(clerkId?: string | null) {
 
     const onPostUpdated = (post: Post) => {
       if (!isPostVisibleToViewer(post, clerkId)) {
-        // Other users: hide when blocked/pending. Owner keeps blocked with banner.
+        // Other users: hide when blocked. Owner keeps blocked with banner.
         const authorId = String(post.userId || post.user?.clerkId || "");
         if (!(clerkId && authorId === String(clerkId))) {
           removePost(post._id);
@@ -260,7 +260,12 @@ export function useSocket(clerkId?: string | null) {
             window.focus();
             return;
           }
-          if (data) handleNotificationDataRedirect(router, data);
+          if (data) {
+            handleNotificationDataRedirect(router, {
+              ...data,
+              type: incoming.type ?? data.type,
+            });
+          }
         },
       });
     };

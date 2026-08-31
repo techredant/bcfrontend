@@ -1,5 +1,12 @@
 import { API_PUBLIC_URL } from "@/constants/api";
+import { buildApiHeaders } from "@/lib/api-headers";
 import type { OnboardingMeta } from "@/lib/onboarding";
+
+/** Browser hits the Next.js proxy (same origin). Server still uses the API host. */
+function authUrl(path: "/api/auth/google" | "/api/auth/me"): string {
+  if (typeof window !== "undefined") return path;
+  return `${API_PUBLIC_URL}${path}`;
+}
 
 export type AuthSessionUser = {
   clerkId: string;
@@ -23,14 +30,29 @@ export type GoogleAuthResponse = {
   isNewUser: boolean;
 };
 
+export function unreachableApiError(err: unknown): Error {
+  const msg = err instanceof Error ? err.message : String(err);
+  if (/failed to fetch|networkerror|load failed/i.test(msg)) {
+    return new Error(
+      `Can't reach the API at ${API_PUBLIC_URL}. Check that the server is up and allows this site.`,
+    );
+  }
+  return err instanceof Error ? err : new Error(msg || "Request failed");
+}
+
 export async function exchangeGoogleIdToken(
   idToken: string,
 ): Promise<GoogleAuthResponse> {
-  const res = await fetch(`${API_PUBLIC_URL}/api/auth/google`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ idToken }),
-  });
+  let res: Response;
+  try {
+    res = await fetch(authUrl("/api/auth/google"), {
+      method: "POST",
+      headers: buildApiHeaders(null, { "Content-Type": "application/json" }),
+      body: JSON.stringify({ idToken }),
+    });
+  } catch (err) {
+    throw unreachableApiError(err);
+  }
 
   const data = (await res.json().catch(() => ({}))) as GoogleAuthResponse & {
     message?: string;

@@ -12,10 +12,16 @@ type IncomingCallMeta = {
   callerImage?: string;
 };
 
+function isMissedCallNotification(data: NotificationData): boolean {
+  return data.type === "missed_call" || data.screen === "missed_call";
+}
+
 function showIncomingCallFromNotification(
   data: NotificationData,
   meta?: IncomingCallMeta,
 ) {
+  if (isMissedCallNotification(data)) return false;
+
   if (data.screen === "call_request" || data.type === "call_request") {
     dispatchIncomingCall({
       callId: String(data.callId || data.channelName || data.requestId || ""),
@@ -51,6 +57,16 @@ export function handleNotificationDataRedirect(
   data: NotificationData,
   meta?: IncomingCallMeta,
 ) {
+  if (isMissedCallNotification(data)) {
+    const channel = data.channelId || data.callId || data.entityId;
+    if (channel) {
+      router.push(streamChannelPath(String(channel)));
+    } else {
+      router.push("/notifications");
+    }
+    return;
+  }
+
   if (data.screen === "live" && data.callId) {
     router.push(`/live/${encodeURIComponent(String(data.callId))}`);
     return;

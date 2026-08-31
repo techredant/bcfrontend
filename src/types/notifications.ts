@@ -29,6 +29,14 @@ export type NotificationType =
   | "live_invite"
   | "live_reaction"
   | "verification_approved"
+  | "verification_submitted"
+  | "verification_payment_received"
+  | "verification_under_review"
+  | "verification_more_info"
+  | "verification_rejected"
+  | "verification_expiring"
+  | "verification_expired"
+  | "verification_renewal_available"
   | "payment_successful"
   | "security_alert"
   | "incoming_call"
@@ -182,6 +190,14 @@ export function notificationIcon(type?: string): string {
     case "connection":
       return "person-add";
     case "verification_approved":
+    case "verification_submitted":
+    case "verification_payment_received":
+    case "verification_under_review":
+    case "verification_more_info":
+    case "verification_rejected":
+    case "verification_expiring":
+    case "verification_expired":
+    case "verification_renewal_available":
       return "checkmark-circle";
     case "security_alert":
       return "shield";

@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { GoogleOAuthProvider } from "@react-oauth/google";
-import { API_PUBLIC_URL } from "@/constants/api";
+import { buildApiHeaders } from "@/lib/api-headers";
 import {
   clearStoredToken,
   getStoredToken,
@@ -20,6 +20,7 @@ import {
   exchangeGoogleIdToken,
   sessionUserToAuthUser,
   sessionUserToOnboardingMeta,
+  unreachableApiError,
   type AuthSessionUser,
 } from "@/lib/google-auth";
 import type { OnboardingMeta } from "@/lib/onboarding";
@@ -61,9 +62,14 @@ function AuthProviderInner({ children }: { children: ReactNode }) {
   );
 
   const hydrateFromToken = useCallback(async (token: string) => {
-    const res = await fetch(`${API_PUBLIC_URL}/api/auth/me`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    let res: Response;
+    try {
+      res = await fetch("/api/auth/me", {
+        headers: buildApiHeaders(token),
+      });
+    } catch (err) {
+      throw unreachableApiError(err);
+    }
     if (!res.ok) {
       clearStoredToken();
       setSessionUser(null);

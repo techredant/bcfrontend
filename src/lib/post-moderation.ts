@@ -11,15 +11,18 @@ export type AiModerationStatus =
   | "age_restricted"
   | "";
 
-const AUTHOR_ONLY = new Set([
+const AUTHOR_ONLY = new Set(["blocked"]);
+
+const PUBLIC = new Set([
+  "approved",
+  "limited",
+  "age_restricted",
   "pending",
   "processing",
   "review",
   "failed",
-  "blocked",
+  "",
 ]);
-
-const PUBLIC = new Set(["approved", "limited", "age_restricted", ""]);
 
 export function postModerationStatus(post: Post): AiModerationStatus {
   const raw = post.moderation;
@@ -59,7 +62,7 @@ export function creatorModerationBanner(
   return null;
 }
 
-/** Keep creator pending/review posts when a refresh omits them. */
+/** Keep creator blocked posts when a refresh omits them. */
 export function mergeFeedPreservingOwnModeration(
   incoming: Post[],
   existing: Post[],

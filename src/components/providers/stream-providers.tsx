@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { useTheme } from "next-themes";
+import { appearanceIsDark } from "@/constants/appearance-themes";
 import { Chat } from "stream-chat-react";
 import { StreamChat } from "stream-chat";
 import { STREAM_API_KEY } from "@/constants/api";
@@ -70,7 +71,7 @@ function RtcReadyBridge({
 
 export function StreamProviders({ children }: StreamProvidersProps) {
   const { userId, isLoaded } = useAuth();
-  const { resolvedTheme } = useTheme();
+  const { theme, resolvedTheme } = useTheme();
   const userDetails = useUserStore((s) => s.userDetails);
   const [chatClient, setChatClient] = useState<StreamChat | null>(null);
   const [rtcReady, setRtcReady] = useState(false);
@@ -168,9 +169,9 @@ export function StreamProviders({ children }: StreamProvidersProps) {
   };
 
   const chatTheme =
-    resolvedTheme === "light"
-      ? "str-chat__theme-light"
-      : "str-chat__theme-dark";
+    appearanceIsDark(theme, resolvedTheme)
+      ? "str-chat__theme-dark"
+      : "str-chat__theme-light";
 
   const inner = userId ? (
     <AgoraRtcProvider userId={userId}>

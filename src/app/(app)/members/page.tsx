@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useAuth } from "@/providers/auth-provider";
 import {
   fetchMembersBundle,
@@ -14,6 +13,8 @@ import { useUserStore } from "@/stores/userStore";
 import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { Button } from "@/components/ui/button";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
+import { ProfileLink } from "@/components/profile/profile-link";
+import { profileSeedFrom } from "@/lib/profile-cache";
 import type { AppUser } from "@/types/user";
 
 type FilterKey = "all" | "following" | "discover";
@@ -200,7 +201,11 @@ export default function MembersPage() {
                 key={id}
                 className="flex items-center gap-3 px-4 py-3"
               >
-                <Link href={id ? `/profile/${id}` : "#"} className="shrink-0">
+                <ProfileLink
+                  userId={id}
+                  seed={profileSeedFrom(m)}
+                  className="shrink-0"
+                >
                   <PresenceAvatar
                     userId={id}
                     size={44}
@@ -208,15 +213,16 @@ export default function MembersPage() {
                     fallback={name}
                     verified={m.isVerified}
                   />
-                </Link>
+                </ProfileLink>
                 <div className="min-w-0 flex-1">
-                  <Link
-                    href={id ? `/profile/${id}` : "#"}
+                  <ProfileLink
+                    userId={id}
+                    seed={profileSeedFrom(m)}
                     className="flex items-center gap-1 font-semibold hover:underline"
                   >
                     {name}
                     {m.isVerified && <VerifiedBadge size={14} />}
-                  </Link>
+                  </ProfileLink>
                   {m.nickName && (
                     <p className="text-sm text-muted-foreground">
                       {formatNickHandle(m.nickName)}

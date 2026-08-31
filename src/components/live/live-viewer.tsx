@@ -22,6 +22,10 @@ import { LiveGuestStrip } from "@/components/live/live-guest-strip";
 import { MarketLiveProductRail } from "@/components/market/market-live-product-rail";
 import { useLiveStage } from "@/hooks/use-live-stage";
 import {
+  formatCountdown,
+  useLiveTimeLimit,
+} from "@/hooks/use-live-time-limit";
+import {
   productFromLiveCustom,
   STREAM_KIND_MARKET,
   type MarketLiveProduct,
@@ -162,6 +166,7 @@ function LiveCallUI({
     myImage,
     joined,
   });
+  const timeLimit = useLiveTimeLimit(call);
 
   const hangup = async () => {
     if (isCallCreator(call, myUserId)) {
@@ -172,7 +177,7 @@ function LiveCallUI({
     onLeave();
   };
 
-  if (endedAt != null || callingState === CallingState.LEFT) {
+  if (endedAt != null || stage.sessionEnded || callingState === CallingState.LEFT) {
     return (
       <div className="flex flex-col items-center justify-center gap-4 p-12 text-white">
         <Radio className="h-12 w-12 text-red-400" />
@@ -209,6 +214,15 @@ function LiveCallUI({
     <div className="flex min-h-0 flex-1 flex-col bg-black">
       <div className="relative flex min-h-0 flex-1 flex-col">
         <StreamConnectionOverlay />
+        {timeLimit.endingSoon && timeLimit.msRemaining != null ? (
+          <div className="pointer-events-none absolute left-0 right-0 top-0 z-20 flex justify-center px-4 pt-3">
+            <div className="rounded-full bg-amber-500/90 px-4 py-1.5 text-xs font-semibold text-black shadow-lg">
+              {isHost
+                ? `This session ends in ${formatCountdown(timeLimit.msRemaining)}`
+                : `Ends in ${formatCountdown(timeLimit.msRemaining)}`}
+            </div>
+          </div>
+        ) : null}
         <LiveVideoStage isHost={isHost} hostUserId={hostUserId} />
         <LiveGuestStrip
           guests={stage.miniParticipants}
