@@ -30,7 +30,7 @@ type ModerationCase = {
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ||
-  "https://cast-api-zeta.vercel.app";
+  "https://castapi-production.up.railway.app";
 
 function authHeaders(): HeadersInit {
   if (typeof window === "undefined") return {};

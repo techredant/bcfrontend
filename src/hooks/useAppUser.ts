@@ -5,9 +5,14 @@ import { useAuth, useUser } from "@/providers/auth-provider";
 import { apiGet } from "@/lib/api";
 import { CACHE_TTL, setCached, shouldRefetchOnFocus } from "@/lib/stale-fetch";
 import { useUserStore } from "@/stores/userStore";
+import { shouldLockFeedToHome } from "@/lib/onboarding";
 import type { AppUser, Level } from "@/types/user";
 
 function deriveInitialLevel(user: AppUser): Level {
+  // Non-personal and non-Kenya personal accounts are locked to National Home.
+  if (shouldLockFeedToHome(user.accountType, user.country)) {
+    return { type: "home", value: user.home || "Home" };
+  }
   if (user.home) return { type: "home", value: user.home };
   if (user.county) return { type: "county", value: user.county };
   if (user.constituency)
@@ -38,6 +43,11 @@ export function useAppUser() {
       setUserDetails(data);
       if (!currentLevel) {
         setCurrentLevel(deriveInitialLevel(data));
+      } else if (
+        shouldLockFeedToHome(data.accountType, data.country) &&
+        currentLevel.type !== "home"
+      ) {
+        setCurrentLevel({ type: "home", value: data.home || "Home" });
       }
     } catch (err) {
       console.error("Failed to load user:", err);

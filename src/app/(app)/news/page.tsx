@@ -1,62 +1,62 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Newspaper } from "lucide-react";
 import { useAuth } from "@/providers/auth-provider";
-import { apiGet } from "@/lib/api";
-import { useUserStore } from "@/stores/userStore";
-import { PostCard } from "@/components/feed/post-card";
+import { apiGet, apiPost } from "@/lib/api";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { Post } from "@/types/post";
 
-function isNewsPost(post: Post) {
-  const accountType =
-    (post.user as { accountType?: string } | undefined)?.accountType ??
-    (post.accountType as string | undefined);
-  return Boolean(accountType && accountType !== "Personal Account");
+type NewsStory = {
+  _id: string;
+  headline: string;
+  status: string;
+  categorySlugs?: string[];
+  locationLabel?: string;
+  sourceCount?: number;
+  alertLevel?: string;
+  summary?: string;
+  updatedAt?: string;
+  followed?: boolean;
+};
+
+type FeedResponse = {
+  stories: NewsStory[];
+  nextCursor?: string | null;
+  hasMore?: boolean;
+};
+
+const TABS = [
+  { id: "forYou", label: "For You" },
+  { id: "following", label: "Following" },
+  { id: "global", label: "Global" },
+  { id: "country", label: "My Country" },
+  { id: "area", label: "My Area" },
+  { id: "trending", label: "Trending" },
+] as const;
+
+function statusLabel(status: string) {
+  return status.replace(/_/g, " ");
 }
 
 export default function NewsPage() {
-  const { getToken, userId } = useAuth();
-  const userDetails = useUserStore((s) => s.userDetails);
-  const viewerId = userDetails?.clerkId ?? userId ?? null;
-  const currentLevel = useUserStore((s) => s.currentLevel);
-  const [posts, setPosts] = useState<Post[]>([]);
+  const { getToken } = useAuth();
+  const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("forYou");
+  const [stories, setStories] = useState<NewsStory[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const levelLabel = useMemo(() => {
-    if (!currentLevel?.value || currentLevel.value.toLowerCase() === "home") {
-      return "National";
-    }
-    return currentLevel.value;
-  }, [currentLevel?.value]);
-
   const load = useCallback(async () => {
-    if (!currentLevel?.type || !currentLevel?.value) {
-      setPosts([]);
-      setLoading(false);
-      return;
-    }
-
     setLoading(true);
     try {
       const token = await getToken();
-      const params = new URLSearchParams({
-        levelType: currentLevel.type,
-        levelValue: currentLevel.value,
-        page: "1",
-        limit: "30",
-      });
-      if (viewerId) params.set("viewerId", viewerId);
-      const data = await apiGet<Post[]>(`/api/posts?${params.toString()}`, token);
-      setPosts((Array.isArray(data) ? data : []).filter(isNewsPost));
+      const data = await apiGet<FeedResponse>(`/api/news/feed?tab=${tab}&limit=30`, token);
+      setStories(Array.isArray(data?.stories) ? data.stories : []);
     } catch (err) {
-      console.error("News fetch error:", err);
-      setPosts([]);
+      console.error("News feed:", err);
+      setStories([]);
     } finally {
       setLoading(false);
     }
-  }, [currentLevel?.type, currentLevel?.value, getToken, viewerId]);
+  }, [getToken, tab]);
 
   useEffect(() => {
     void load();
@@ -64,7 +64,7 @@ export default function NewsPage() {
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-20 bg-background/80 backdrop-blur-md">
         <div className="flex items-center gap-3 px-4 py-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <Newspaper className="h-5 w-5" />
@@ -72,40 +72,75 @@ export default function NewsPage() {
           <div>
             <h1 className="text-xl font-bold">News</h1>
             <p className="text-sm text-muted-foreground">
-              Updates from organizations, media, and public offices in {levelLabel}
+              Clustered stories from independent sources — not ranked by likes
             </p>
           </div>
         </div>
+        <nav className="flex overflow-x-auto">
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id)}
+              className={`flex-1 whitespace-nowrap border-b-2 px-3 py-3 text-sm font-bold ${
+                tab === item.id
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground"
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
       </header>
 
       {loading ? (
         <div className="space-y-4 p-4">
-          {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="space-y-3 rounded-2xl p-3">
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-11 w-11 rounded-full" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-3.5 w-32 rounded-full" />
-                  <Skeleton className="h-3 w-24 rounded-full" />
-                </div>
-              </div>
-              <Skeleton className="h-20 w-full rounded-xl" />
-            </div>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-32 w-full rounded-2xl" />
           ))}
         </div>
-      ) : posts.length === 0 ? (
-        <div className="mx-4 my-16 rounded-3xl bg-muted/30 px-6 py-12 text-center">
-          <Newspaper className="mx-auto h-10 w-10 text-muted-foreground/70" />
-          <p className="mt-3 text-lg font-semibold">No news for this level yet</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            News appears here from non-personal accounts such as organizations,
-            media, and public offices.
-          </p>
-        </div>
+      ) : stories.length === 0 ? (
+        <p className="p-8 text-center text-sm text-muted-foreground">
+          No stories in this feed yet.
+        </p>
       ) : (
-        posts.map((post) => (
-          <PostCard key={post._id} post={post} allPosts={posts} />
-        ))
+        <div className="space-y-3 p-4">
+          {stories.map((story) => (
+            <article
+              key={story._id}
+              className="rounded-2xl border border-border bg-card p-4"
+            >
+              <p className="text-xs font-bold uppercase tracking-wide text-primary">
+                {story.alertLevel === "critical"
+                  ? "Critical"
+                  : story.categorySlugs?.[0]?.replace(/_/g, " ") || "News"}
+              </p>
+              <h2 className="mt-1 text-lg font-bold">{story.headline}</h2>
+              <p className="mt-1 text-xs font-medium capitalize text-muted-foreground">
+                {statusLabel(story.status)}
+                {story.locationLabel ? ` · ${story.locationLabel}` : ""}
+                {` · ${story.sourceCount ?? 0} sources`}
+              </p>
+              {story.summary ? (
+                <p className="mt-2 text-sm leading-relaxed">{story.summary}</p>
+              ) : null}
+              <button
+                type="button"
+                className="mt-3 text-sm font-semibold text-primary"
+                onClick={() => {
+                  void (async () => {
+                    const token = await getToken();
+                    await apiPost(`/api/news/stories/${story._id}/follow`, {}, token);
+                    void load();
+                  })();
+                }}
+              >
+                {story.followed ? "Following" : "Follow story"}
+              </button>
+            </article>
+          ))}
+        </div>
       )}
     </>
   );

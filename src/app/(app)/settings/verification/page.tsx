@@ -1,19 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { apiGet, apiPost } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-
-type PlanPricing = {
-  amount?: number;
-  maxAmount?: number;
-  displayUsd?: number;
-  displayUsdMax?: number;
-  durationDays?: number;
-};
 
 type VerificationPlan = {
   type: string;
@@ -22,40 +14,47 @@ type VerificationPlan = {
   description?: string;
   currency?: string;
   amount?: number;
-  maxAmount?: number;
   displayUsd?: number;
-  displayUsdMax?: number;
   features?: string[];
   requirements?: string[];
-  pricing?: Record<string, PlanPricing>;
+};
+
+type PaymentInstructions = {
+  bankName?: string;
+  paybill?: string;
+  accountNumber?: string;
+  amount?: number;
+  currency?: string;
+  reference?: string;
+  message?: string;
+};
+
+type VerificationApplication = {
+  applicationId?: string;
+  _id?: string;
+  status?: string;
+  paymentStatus?: string;
+  paymentReference?: string;
+  submittedTransactionRef?: string;
+  paymentClarification?: string;
+  paymentInstructions?: PaymentInstructions | null;
+  amount?: number;
+  currency?: string;
+  paymentMethod?: string;
 };
 
 type VerificationStatus = {
   status?: string;
-  plan?: string;
   isVerified?: boolean;
   verificationType?: string;
+  verificationStatus?: string;
   canApply?: boolean;
+  activeRequest?: VerificationApplication | null;
 };
 
-function formatMoney(
-  amount?: number,
-  maxAmount?: number,
-  currency = "KES",
-  displayUsd?: number,
-  displayUsdMax?: number,
-) {
-  if (!amount || amount <= 0) return `${currency} —`;
-  const primary =
-    maxAmount != null
-      ? `${currency} ${amount.toLocaleString()}–${maxAmount.toLocaleString()}`
-      : `${currency} ${amount.toLocaleString()}`;
-  if (!displayUsd) return primary;
-  const usd =
-    displayUsdMax != null
-      ? `≈ $${displayUsd.toLocaleString()}–${displayUsdMax.toLocaleString()} USD`
-      : `≈ $${displayUsd.toLocaleString()} USD`;
-  return `${primary} · ${usd}`;
+function formatMoney(amount?: number, currency = "KES") {
+  if (amount == null) return `${currency} —`;
+  return `${currency} ${Number(amount).toLocaleString()}`;
 }
 
 export default function VerificationSettingsPage() {
@@ -63,48 +62,93 @@ export default function VerificationSettingsPage() {
   const [status, setStatus] = useState<VerificationStatus | null>(null);
   const [plans, setPlans] = useState<VerificationPlan[]>([]);
   const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!userId) return;
-    const load = async () => {
-      try {
-        const token = await getToken();
-        const [s, p] = await Promise.all([
-          apiGet<VerificationStatus>(
-            `/api/verification/status/${userId}`,
-            token,
-          ),
-          apiGet<{ plans?: VerificationPlan[] }>(
-            "/api/verification/plans",
-            token,
-          ),
-        ]);
-        setStatus(s);
-        setPlans(p.plans ?? []);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    void load();
+    setLoading(true);
+    try {
+      const token = await getToken();
+      const [s, p] = await Promise.all([
+        apiGet<VerificationStatus>("/api/verification/me", token),
+        apiGet<{ plans?: VerificationPlan[] }>("/api/verification/plans", token),
+      ]);
+      setStatus(s);
+      setPlans(p.plans ?? []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   }, [userId, getToken]);
 
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const request = status?.activeRequest;
+  const instructions = request?.paymentInstructions;
+  const showImBank =
+    request?.status === "pending_payment" &&
+    (request.paymentMethod === "im_bank" || Boolean(instructions));
+
   const apply = async (planType: string) => {
-    const token = await getToken();
-    await apiPost(
-      "/api/verification/apply",
-      {
-        clerkId: userId,
-        verificationType: planType,
-        billingCycle: "yearly",
-        type: planType,
-      },
-      token,
-    );
-    alert(
-      "Continue verification in the Broadcast app to complete identity details and pay with M-Pesa (KES) or card (USD).",
-    );
+    setBusy(true);
+    setError("");
+    try {
+      const token = await getToken();
+      await apiPost(
+        "/api/verification/apply",
+        {
+          clerkId: userId,
+          verificationType: planType,
+          legalName: "Member",
+          reason: "Requesting Broadcast verification for this authentic account.",
+        },
+        token,
+      );
+      setMessage("");
+      await load();
+    } catch (err: unknown) {
+      setError(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          "Unable to start application",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitPayment = async () => {
+    const applicationId = request?.applicationId || request?._id;
+    if (!applicationId) {
+      setError("Application not found");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      const token = await getToken();
+      const res = await apiPost<{ message?: string }>(
+        "/api/verification/payment/submit-reference",
+        { applicationId },
+        token,
+      );
+      setMessage(
+        res.message ||
+          "Payment submitted. Your payment will be reviewed before your verification application proceeds.",
+      );
+      await load();
+    } catch (err: unknown) {
+      setError(
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          "Unable to submit payment",
+      );
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -119,8 +163,9 @@ export default function VerificationSettingsPage() {
       </header>
       <div className="space-y-4 p-4">
         <p className="text-sm text-muted-foreground">
-          Verification confirms who an account is after review. It does not buy
-          fame, followers, or preferential feed ranking.
+          Verification confirms who an account is after review. Paying the fee does
+          not buy fame, followers, or a verified badge. Kenya payments use I&M Bank
+          PayBill and are reviewed by Broadcast — they are not confirmed automatically.
         </p>
         {loading ? (
           <p className="text-muted-foreground">Loading…</p>
@@ -131,22 +176,67 @@ export default function VerificationSettingsPage() {
               <span className="font-semibold text-foreground">
                 {status?.isVerified
                   ? `Verified${status.verificationType ? ` (${status.verificationType})` : ""}`
-                  : status?.status ?? "Not verified"}
+                  : request?.paymentStatus === "payment_submitted"
+                    ? "Payment submitted for review"
+                    : request?.status ?? status?.verificationStatus ?? "Not verified"}
               </span>
             </p>
-            <p className="text-xs text-muted-foreground">
-              Kenya: pay with M-Pesa (KES). Elsewhere: pay by card in USD via
-              Stripe. Complete the full application in the Broadcast app —
-              identity details and payment are handled there.
-            </p>
-            <div className="space-y-3">
-              {plans.map((plan) => {
-                const yearly = plan.pricing?.yearly;
-                return (
-                  <div
-                    key={plan.type}
-                    className="rounded-xl border border-border p-4"
-                  >
+            {error ? <p className="text-sm text-destructive">{error}</p> : null}
+            {message ? <p className="text-sm text-foreground">{message}</p> : null}
+            {request?.paymentClarification ? (
+              <p className="text-sm text-amber-700">{request.paymentClarification}</p>
+            ) : null}
+
+            {showImBank && (
+              <div className="space-y-3 rounded-xl border border-border p-4">
+                <h2 className="text-lg font-bold">Pay for Verification</h2>
+                <p className="font-semibold">{instructions?.bankName || "I&M Bank"}</p>
+                <p className="text-sm text-muted-foreground">
+                  {instructions?.message ||
+                    "Pay using these details. Use the BroadCast reference when you pay, then tap I've made the payment. Broadcast matches the PayBill payment to that reference — it is not confirmed automatically."}
+                </p>
+                <dl className="space-y-2 text-sm">
+                  <div>
+                    <dt className="text-muted-foreground">PayBill</dt>
+                    <dd className="text-lg font-semibold">{instructions?.paybill}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Account Number</dt>
+                    <dd className="text-lg font-semibold">{instructions?.accountNumber}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Verification Fee</dt>
+                    <dd className="text-lg font-semibold">
+                      {formatMoney(
+                        instructions?.amount ?? request.amount,
+                        instructions?.currency ?? request.currency ?? "KES",
+                      )}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-muted-foreground">Reference</dt>
+                    <dd className="text-lg font-semibold">
+                      {instructions?.reference || request.paymentReference}
+                    </dd>
+                  </div>
+                </dl>
+                <Button disabled={busy} onClick={() => void submitPayment()}>
+                  I&apos;ve made the payment
+                </Button>
+              </div>
+            )}
+
+            {request?.paymentStatus === "payment_submitted" && (
+              <p className="text-sm">
+                Payment submitted. Your payment will be reviewed before your
+                verification application proceeds.
+              </p>
+            )}
+
+            {status?.canApply !== false && !request && (
+              <div className="space-y-3">
+                {plans.map((plan) => (
+                  <div key={plan.type} className="rounded-xl border border-border p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="font-semibold">{plan.label}</p>
@@ -154,35 +244,21 @@ export default function VerificationSettingsPage() {
                           {plan.meaning || plan.description}
                         </p>
                         <p className="mt-2 text-sm font-medium">
-                          {formatMoney(
-                            yearly?.amount ?? plan.amount,
-                            yearly?.maxAmount ?? plan.maxAmount,
-                            plan.currency ?? "KES",
-                            yearly?.displayUsd ?? plan.displayUsd,
-                            yearly?.displayUsdMax ?? plan.displayUsdMax,
-                          )}
-                          /yr
+                          {formatMoney(plan.amount, plan.currency ?? "KES")}
                         </p>
                       </div>
                       <Button
                         size="sm"
-                        disabled={status?.isVerified || status?.canApply === false}
-                        onClick={() => apply(plan.type)}
+                        disabled={busy || status?.isVerified}
+                        onClick={() => void apply(plan.type)}
                       >
                         Apply
                       </Button>
                     </div>
-                    {plan.requirements && plan.requirements.length > 0 ? (
-                      <ul className="mt-3 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
-                        {plan.requirements.map((item) => (
-                          <li key={item}>{item}</li>
-                        ))}
-                      </ul>
-                    ) : null}
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>

@@ -3,6 +3,7 @@
 import { useUserStore } from "@/stores/userStore";
 import type { Level } from "@/types/user";
 import { cn } from "@/lib/utils";
+import { isPersonalAccount, hasKenyaFeedLevels } from "@/lib/onboarding";
 
 const LEVEL_LABELS: Record<string, string> = {
   home: "National",
@@ -15,19 +16,26 @@ export function LevelSwitcher({ variant = "tabs" }: { variant?: "tabs" | "pills"
   const userDetails = useUserStore((s) => s.userDetails);
   const currentLevel = useUserStore((s) => s.currentLevel);
   const setCurrentLevel = useUserStore((s) => s.setCurrentLevel);
+  const showKenyaLevels =
+    isPersonalAccount(userDetails?.accountType) &&
+    hasKenyaFeedLevels(userDetails?.country);
 
   const options: Level[] = [];
   if (userDetails?.home)
     options.push({ type: "home", value: userDetails.home });
-  if (userDetails?.county)
-    options.push({ type: "county", value: userDetails.county });
-  if (userDetails?.constituency)
-    options.push({
-      type: "constituency",
-      value: userDetails.constituency,
-    });
-  if (userDetails?.ward)
-    options.push({ type: "ward", value: userDetails.ward });
+  else options.push({ type: "home", value: "Home" });
+
+  if (showKenyaLevels) {
+    if (userDetails?.county)
+      options.push({ type: "county", value: userDetails.county });
+    if (userDetails?.constituency)
+      options.push({
+        type: "constituency",
+        value: userDetails.constituency,
+      });
+    if (userDetails?.ward)
+      options.push({ type: "ward", value: userDetails.ward });
+  }
 
   if (options.length === 0) return null;
 

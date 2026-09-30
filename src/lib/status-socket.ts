@@ -9,7 +9,7 @@ export function getStatusSocket() {
   if (!socket) {
     socket = io(
       process.env.NEXT_PUBLIC_API_URL?.replace(/\/api$/, "") ||
-        "https://cast-api-zeta.vercel.app",
+        "https://castapi-production.up.railway.app",
       {
         path: "/socket.io",
         transports: ["websocket", "polling"],

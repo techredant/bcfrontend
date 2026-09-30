@@ -37,6 +37,7 @@ function feedParams(
   if (filters.minPrice) params.minPrice = filters.minPrice;
   if (filters.maxPrice) params.maxPrice = filters.maxPrice;
   if (filters.county) params.county = filters.county;
+  if (filters.country) params.country = filters.country;
   if (filters.verifiedOnly) params.verifiedOnly = "true";
   if (filters.userId) params.userId = filters.userId;
   return params;
@@ -70,13 +71,27 @@ export async function fetchSellerListings(
   return res.products ?? [];
 }
 
-export async function fetchPromoted(): Promise<MarketplaceProduct[]> {
-  const products = await apiGet<MarketplaceProduct[]>("/api/products/promoted");
+export async function fetchPromoted(
+  country?: string | null,
+): Promise<MarketplaceProduct[]> {
+  const qs = country
+    ? `?country=${encodeURIComponent(country)}`
+    : "";
+  const products = await apiGet<MarketplaceProduct[]>(
+    `/api/products/promoted${qs}`,
+  );
   return filterPublicMarketplaceProducts(products ?? []);
 }
 
-export async function fetchTrending(): Promise<MarketplaceProduct[]> {
-  const products = await apiGet<MarketplaceProduct[]>("/api/products/trending");
+export async function fetchTrending(
+  country?: string | null,
+): Promise<MarketplaceProduct[]> {
+  const qs = country
+    ? `?country=${encodeURIComponent(country)}`
+    : "";
+  const products = await apiGet<MarketplaceProduct[]>(
+    `/api/products/trending${qs}`,
+  );
   return filterPublicMarketplaceProducts(products ?? []);
 }
 

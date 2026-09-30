@@ -1,65 +1,37 @@
-import iebc from "@/assets/data/iebc.json";
+import { shouldLockFeedToHome } from "@/lib/onboarding";
 
 export function levelRoomName(levelType: string, levelValue: string) {
   return `level-${levelType}-${levelValue || "all"}`;
 }
 
-type County = {
-  name: string;
-  constituencies?: Array<{
-    name: string;
-    wards?: Array<{ name: string }>;
-  }>;
-};
-
-const counties = (iebc as { counties?: County[] }).counties ?? [];
-
 /** Must match backend `getFeedRoomsForViewer` so live socket events match the REST feed. */
 export function getFeedRoomsForViewer(
   levelType: string,
   levelValue: string,
+  options?: { accountType?: string | null; country?: string | null },
 ): string[] {
   const rooms = new Set<string>();
 
-  if (!levelType) return [];
+  // Non-personal / non-Kenya accounts stay on National Home rooms only.
+  const lockHome = shouldLockFeedToHome(options?.accountType, options?.country);
+  const effectiveType =
+    lockHome && levelType !== "home" ? "home" : levelType;
+  const effectiveValue =
+    effectiveType === "home" && levelType !== "home"
+      ? "Home"
+      : levelValue;
 
-  if (levelType === "organization") {
-    rooms.add(levelRoomName("organization", levelValue));
+  if (!effectiveType) return [];
+
+  if (effectiveType === "organization") {
+    rooms.add(levelRoomName("organization", effectiveValue));
     return [...rooms];
   }
 
-  rooms.add(levelRoomName(levelType, levelValue));
+  rooms.add(levelRoomName(effectiveType, effectiveValue));
 
-  switch (levelType) {
-    case "home":
-      rooms.add(levelRoomName("home", "all"));
-      break;
-
-    case "county": {
-      const county = counties.find((c) => c.name === levelValue);
-      for (const constituency of county?.constituencies ?? []) {
-        rooms.add(levelRoomName("constituency", constituency.name));
-      }
-      break;
-    }
-
-    case "constituency": {
-      for (const county of counties) {
-        const constituency = county.constituencies?.find(
-          (c) => c.name === levelValue,
-        );
-        if (constituency) {
-          for (const ward of constituency.wards ?? []) {
-            rooms.add(levelRoomName("ward", ward.name));
-          }
-          break;
-        }
-      }
-      break;
-    }
-
-    default:
-      break;
+  if (effectiveType === "home") {
+    rooms.add(levelRoomName("home", "all"));
   }
 
   return [...rooms];

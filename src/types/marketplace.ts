@@ -55,6 +55,7 @@ export type ProductFilters = {
   minPrice?: string;
   maxPrice?: string;
   county?: string | null;
+  country?: string | null;
   verifiedOnly?: boolean;
   sort?: SortOption;
   userId?: string;

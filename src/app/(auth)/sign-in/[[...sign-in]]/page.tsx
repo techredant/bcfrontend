@@ -77,7 +77,13 @@ function GoogleSignInButton() {
       ) : (
         <GoogleLogin
           onSuccess={onSuccess}
-          onError={() => setError("Google sign-in was cancelled or failed.")}
+          onError={() => {
+            const origin =
+              typeof window !== "undefined" ? window.location.origin : "this site";
+            setError(
+              `Google rejected this site (${origin}). In Google Cloud, open the Web client and add that exact URL under Authorized JavaScript origins.`,
+            );
+          }}
           useOneTap={false}
           theme="outline"
           size="large"

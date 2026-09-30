@@ -7,6 +7,7 @@ export type ProfileUserFields = {
   firstName?: string | null;
   lastName?: string | null;
   companyName?: string | null;
+  country?: string | null;
   county?: string | null;
   constituency?: string | null;
   ward?: string | null;
@@ -14,6 +15,7 @@ export type ProfileUserFields = {
   pendingFirstName?: string | null;
   pendingLastName?: string | null;
   pendingCompanyName?: string | null;
+  pendingCountry?: string | null;
   pendingCounty?: string | null;
   pendingConstituency?: string | null;
   pendingWard?: string | null;
@@ -33,6 +35,8 @@ export function hasPendingProfileFields(user?: ProfileUserFields | null): boolea
       (user.pendingCompanyName &&
         norm(user.pendingCompanyName) !== norm(user.companyName)) ||
       (user.pendingCounty && norm(user.pendingCounty) !== norm(user.county)) ||
+      (user.pendingCountry &&
+        norm(user.pendingCountry) !== norm(user.country)) ||
       (user.pendingConstituency &&
         norm(user.pendingConstituency) !== norm(user.constituency)) ||
       (user.pendingWard && norm(user.pendingWard) !== norm(user.ward)),

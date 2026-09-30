@@ -15,6 +15,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { formatNickHandle } from "@/lib/utils";
+import { hasKenyaFeedLevels } from "@/lib/onboarding";
 
 type PollTab = "active" | "trending" | "closed";
 
@@ -406,14 +407,22 @@ function PollCommentsDialog({
 export default function PollsPage() {
   const { getToken, userId } = useAuth();
   const currentLevel = useUserStore((s) => s.currentLevel);
+  const userCountry = useUserStore((s) => s.userDetails?.country);
   const [tab, setTab] = useState<PollTab>("active");
   const [polls, setPolls] = useState<Poll[]>([]);
   const [loading, setLoading] = useState(true);
   const [voteBusy, setVoteBusy] = useState<string | null>(null);
   const [commentsPoll, setCommentsPoll] = useState<Poll | null>(null);
 
-  const levelType = currentLevel?.type ?? "home";
-  const levelValue = currentLevel?.value ?? "Kenya";
+  const country = (userCountry ?? "").trim();
+  const kenya =
+    !country ||
+    hasKenyaFeedLevels(country) ||
+    country.toUpperCase() === "KE";
+  const levelType = kenya ? currentLevel?.type ?? "home" : "national";
+  const levelValue = kenya
+    ? currentLevel?.value ?? "Home"
+    : country || "Kenya";
 
   const tabs = useMemo(
     (): { key: PollTab; label: string }[] => [
@@ -435,6 +444,7 @@ export default function PollsPage() {
         tab,
         limit: "30",
       });
+      if (country) params.set("country", country);
       const path =
         tab === "trending"
           ? `/api/polls/trending?${params.toString()}`
@@ -447,7 +457,7 @@ export default function PollsPage() {
     } finally {
       setLoading(false);
     }
-  }, [getToken, levelType, levelValue, tab, userId]);
+  }, [country, getToken, levelType, levelValue, tab, userId]);
 
   useEffect(() => {
     void load();

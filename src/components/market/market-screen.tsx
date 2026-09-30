@@ -24,12 +24,14 @@ import {
   MARKET_CATEGORIES,
 } from "@/lib/marketplace-api";
 import type { MarketplaceProduct, ProductFilters } from "@/types/marketplace";
+import { useUserStore } from "@/stores/userStore";
 
 function productHref(id: string) {
   return `/market/${id}`;
 }
 
 export function MarketScreen() {
+  const viewerCountry = useUserStore((s) => s.userDetails?.country?.trim() || undefined);
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [filters, setFilters] = useState<ProductFilters>({ sort: "relevance" });
@@ -44,6 +46,7 @@ export function MarketScreen() {
     ...filters,
     q: searchText.trim() || undefined,
     category: selectedCategory ?? filters.category ?? undefined,
+    country: viewerCountry,
   };
 
   const {
@@ -60,9 +63,12 @@ export function MarketScreen() {
   const loadHighlights = useCallback(async () => {
     try {
       const data = await fetchWithCache(
-        "market:highlights",
+        "market:highlights:" + (viewerCountry || "all"),
         async () => {
-          const [p, t] = await Promise.all([fetchPromoted(), fetchTrending()]);
+          const [p, t] = await Promise.all([
+            fetchPromoted(viewerCountry),
+            fetchTrending(viewerCountry),
+          ]);
           return { promoted: p, trending: t };
         },
         { ttl: CACHE_TTL.marketHighlights },
@@ -72,13 +78,17 @@ export function MarketScreen() {
     } catch {
       /* optional sections */
     }
-  }, []);
+  }, [viewerCountry]);
 
   useEffect(() => {
     void initialLoad();
     void loadHighlights();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    void loadHighlights();
+  }, [loadHighlights]);
 
   useEffect(() => {
     if (skipFilterReloadRef.current) {
@@ -90,7 +100,7 @@ export function MarketScreen() {
     }, 400);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchText, selectedCategory, JSON.stringify(filters)]);
+  }, [searchText, selectedCategory, viewerCountry, JSON.stringify(filters)]);
 
   useEffect(() => {
     const el = loadMoreRef.current;

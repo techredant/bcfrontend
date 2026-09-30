@@ -7,7 +7,7 @@ import { FiMap, FiMessageCircle, FiMoreVertical } from "react-icons/fi";
 import { IoHomeOutline, IoMicCircleOutline, IoRadioOutline } from "react-icons/io5";
 import { FaFlag, FaMapPin, FaRobot } from "react-icons/fa";
 import { cn } from "@/lib/utils";
-import { isPersonalAccount } from "@/lib/onboarding";
+import { isPersonalAccount, hasKenyaFeedLevels } from "@/lib/onboarding";
 import { useUserStore } from "@/stores/userStore";
 import type { Level } from "@/types/user";
 
@@ -41,7 +41,9 @@ export function FeedFloatingActions() {
   const [open, setOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
 
-  const isPersonal = isPersonalAccount(userDetails?.accountType);
+  const showKenyaLevels =
+    isPersonalAccount(userDetails?.accountType) &&
+    hasKenyaFeedLevels(userDetails?.country);
 
   useEffect(() => {
     const onScroll = () => {
@@ -140,19 +142,19 @@ export function FeedFloatingActions() {
         key: "county",
         label: "County",
         icon: <FiMap size={18} className="shrink-0 text-white" />,
-        show: isPersonal,
+        show: showKenyaLevels,
       },
       {
         key: "constituency",
         label: "Constituency",
         icon: <FaFlag size={15} className="shrink-0 text-white" />,
-        show: isPersonal,
+        show: showKenyaLevels,
       },
       {
         key: "ward",
         label: "Ward",
         icon: <FaMapPin size={15} className="shrink-0 text-white" />,
-        show: isPersonal,
+        show: showKenyaLevels,
       },
       {
         key: "chat",
@@ -181,7 +183,7 @@ export function FeedFloatingActions() {
     ];
 
     return raw.filter((action) => action.show);
-  }, [isPersonal]);
+  }, [showKenyaLevels]);
 
   return (
     <>

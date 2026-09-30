@@ -52,6 +52,19 @@ export function isPersonalAccount(accountType?: string) {
   return accountType === "Personal Account";
 }
 
+/** IEBC county / constituency / ward feeds exist only for Kenya. */
+export function hasKenyaFeedLevels(country?: string | null) {
+  return (country ?? "").trim().toLowerCase() === "kenya";
+}
+
+/** Non-personal and non-Kenya personal accounts stay on National Home only. */
+export function shouldLockFeedToHome(
+  accountType?: string | null,
+  country?: string | null,
+) {
+  return !isPersonalAccount(accountType ?? undefined) || !hasKenyaFeedLevels(country);
+}
+
 export function resolveOnboardingRoute(
   isSignedIn: boolean,
   meta: OnboardingMeta,

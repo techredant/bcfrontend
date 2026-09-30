@@ -8,6 +8,7 @@ export type AppUser = {
   image?: string;
   accountType?: string;
   companyName?: string;
+  country?: string;
   home?: string;
   county?: string;
   constituency?: string;
@@ -34,6 +35,7 @@ export type AppUser = {
   pendingFirstName?: string;
   pendingLastName?: string;
   pendingCompanyName?: string;
+  pendingCountry?: string;
   pendingCounty?: string;
   pendingConstituency?: string;
   pendingWard?: string;

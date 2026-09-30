@@ -39,6 +39,8 @@ function socketOptions() {
 export function useSocket(clerkId?: string | null) {
   const socketRef = useRef<Socket | null>(null);
   const currentLevel = useUserStore((s) => s.currentLevel);
+  const accountType = useUserStore((s) => s.userDetails?.accountType);
+  const country = useUserStore((s) => s.userDetails?.country);
   const prependPost = useFeedStore((s) => s.prependPost);
   const updatePost = useFeedStore((s) => s.updatePost);
   const removePost = useFeedStore((s) => s.removePost);
@@ -68,6 +70,7 @@ export function useSocket(clerkId?: string | null) {
     const rooms = getFeedRoomsForViewer(
       currentLevel.type,
       currentLevel.value,
+      { accountType, country },
     );
 
     const joinAll = () => {
@@ -207,7 +210,7 @@ export function useSocket(clerkId?: string | null) {
       socket.off("post:moderation", onPostModeration);
       socket.off("deletePost", onDeletePost);
     };
-  }, [currentLevel, clerkId, prependPost, updatePost, removePost]);
+  }, [currentLevel, clerkId, accountType, country, prependPost, updatePost, removePost]);
 
   useEffect(() => {
     const socket = socketRef.current;
