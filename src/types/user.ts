@@ -6,6 +6,7 @@ export type AppUser = {
   lastName?: string;
   nickName?: string;
   image?: string;
+  coverImage?: string;
   accountType?: string;
   companyName?: string;
   country?: string;
@@ -24,6 +25,7 @@ export type AppUser = {
     | "official"
     | string;
   role?: "user" | "admin";
+  accountStatus?: "active" | "restricted" | "suspended" | "banned" | "deleted" | string;
   followers?: string[];
   following?: string[];
   followersCount?: number;

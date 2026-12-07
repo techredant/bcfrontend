@@ -13,6 +13,7 @@ import { useUserStore } from "@/stores/userStore";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ProfileLocationFields } from "@/components/profile/profile-location-fields";
+import { MediaEditorDialog } from "@/components/media/media-editor-dialog";
 import type { AppUser } from "@/types/user";
 
 type Props = {
@@ -50,6 +51,7 @@ export function EditProfileDialog({
   const [ward, setWard] = useState("");
   const [imagePreview, setImagePreview] = useState("");
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [editorFile, setEditorFile] = useState<File | null>(null);
   const prevOpenRef = useRef(false);
 
   const accountType = userDetails.accountType ?? "Personal Account";
@@ -83,6 +85,11 @@ export function EditProfileDialog({
 
   const pickImage = (file: File | undefined) => {
     if (!file) return;
+    setEditorFile(file);
+  };
+
+  const applyCroppedAvatar = (file: File) => {
+    setEditorFile(null);
     setImageFile(file);
     setImagePreview(URL.createObjectURL(file));
   };
@@ -153,10 +160,10 @@ export function EditProfileDialog({
         companyName: !isPersonal ? companyName.trim() : "",
         ...(isPersonal
           ? {
-              county: county.trim(),
-              constituency: constituency.trim(),
-              ward: ward.trim(),
-            }
+            county: county.trim(),
+            constituency: constituency.trim(),
+            ward: ward.trim(),
+          }
           : {}),
         image: finalImage || undefined,
         nickName: userDetails.nickName,
@@ -207,135 +214,144 @@ export function EditProfileDialog({
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-full max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl outline-none">
-          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card px-4 py-3">
-            <Dialog.Title className="text-lg font-bold">
-              Edit profile
-            </Dialog.Title>
-            <Dialog.Close asChild>
-              <Button variant="ghost" size="icon" type="button">
-                <X className="h-5 w-5" />
-              </Button>
-            </Dialog.Close>
-          </div>
-
-          <div className="space-y-4 p-4">
-            <div className="flex flex-col items-center gap-2">
-              <label className="cursor-pointer">
-                <Avatar className="h-24 w-24 border-2 border-border">
-                  <AvatarImage src={imagePreview} alt={displayName} />
-                  <AvatarFallback className="text-2xl">
-                    {displayName[0]?.toUpperCase() ?? "?"}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="mt-2 flex items-center justify-center gap-1 text-xs text-muted-foreground">
-                  <Camera className="h-3.5 w-3.5" />
-                  Change photo
-                </span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => pickImage(e.target.files?.[0])}
-                />
-              </label>
+    <>
+      <MediaEditorDialog
+        file={editorFile}
+        open={Boolean(editorFile)}
+        lockedAspect={1}
+        onClose={() => setEditorFile(null)}
+        onConfirm={applyCroppedAvatar}
+      />
+      <Dialog.Root open={open} onOpenChange={onOpenChange}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm" />
+          <Dialog.Content className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-full max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl outline-none">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card px-4 py-3">
+              <Dialog.Title className="text-lg font-bold">
+                Edit profile
+              </Dialog.Title>
+              <Dialog.Close asChild>
+                <Button variant="ghost" size="icon" type="button">
+                  <X className="h-5 w-5" />
+                </Button>
+              </Dialog.Close>
             </div>
 
-            <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 opacity-80">
-              <p className="text-[11px] text-muted-foreground">
-                Account type (locked)
-              </p>
-              <p className="text-sm font-semibold">{accountType}</p>
-            </div>
-
-            {isPersonal ? (
-              <>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                    First name
+            <div className="space-y-4 p-4">
+              <div className="flex flex-col items-center gap-2">
+                <label className="cursor-pointer">
+                  <Avatar className="h-24 w-24 border-2 border-border">
+                    <AvatarImage src={imagePreview} alt={displayName} />
+                    <AvatarFallback className="text-2xl">
+                      {displayName[0]?.toUpperCase() ?? "?"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="mt-2 flex items-center justify-center gap-1 text-xs text-muted-foreground">
+                    <Camera className="h-3.5 w-3.5" />
+                    Change photo
                   </span>
                   <input
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => pickImage(e.target.files?.[0])}
+                  />
+                </label>
+              </div>
+
+              <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 opacity-80">
+                <p className="text-[11px] text-muted-foreground">
+                  Account type (locked)
+                </p>
+                <p className="text-sm font-semibold">{accountType}</p>
+              </div>
+
+              {isPersonal ? (
+                <>
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                      First name
+                    </span>
+                    <input
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      disabled={textUpdatePending}
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                      Last name
+                    </span>
+                    <input
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      disabled={textUpdatePending}
+                      className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
+                    />
+                  </label>
+
+                  <ProfileLocationFields
+                    county={county}
+                    constituency={constituency}
+                    ward={ward}
+                    onCountyChange={setCounty}
+                    onConstituencyChange={setConstituency}
+                    onWardChange={setWard}
+                    disabled={textUpdatePending}
+                  />
+                </>
+              ) : (
+                <label className="block">
+                  <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                    Company name
+                  </span>
+                  <input
+                    value={companyName}
+                    onChange={(e) => setCompanyName(e.target.value)}
                     disabled={textUpdatePending}
                     className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
                   />
                 </label>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Last name
-                  </span>
-                  <input
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    disabled={textUpdatePending}
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
-                  />
-                </label>
+              )}
 
-                <ProfileLocationFields
-                  county={county}
-                  constituency={constituency}
-                  ward={ward}
-                  onCountyChange={setCounty}
-                  onConstituencyChange={setConstituency}
-                  onWardChange={setWard}
-                  disabled={textUpdatePending}
-                />
-              </>
-            ) : (
-              <label className="block">
-                <span className="mb-1 block text-xs font-medium text-muted-foreground">
-                  Company name
-                </span>
-                <input
-                  value={companyName}
-                  onChange={(e) => setCompanyName(e.target.value)}
-                  disabled={textUpdatePending}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
-                />
-              </label>
-            )}
+              <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 opacity-80">
+                <p className="text-[11px] text-muted-foreground">
+                  Nickname (cannot be changed)
+                </p>
+                <p className="text-sm font-semibold">
+                  {userDetails.nickName ?? "—"}
+                </p>
+              </div>
 
-            <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 opacity-80">
-              <p className="text-[11px] text-muted-foreground">
-                Nickname (cannot be changed)
-              </p>
-              <p className="text-sm font-semibold">
-                {userDetails.nickName ?? "—"}
-              </p>
+              <div className="flex gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  className="flex-1"
+                  disabled={
+                    loading || (textUpdatePending && !hasImageChanges())
+                  }
+                  onClick={() => void handleSave()}
+                >
+                  {loading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    "Save"
+                  )}
+                </Button>
+              </div>
             </div>
-
-            <div className="flex gap-2 pt-2">
-              <Button
-                type="button"
-                variant="outline"
-                className="flex-1"
-                onClick={() => onOpenChange(false)}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="button"
-                className="flex-1"
-                disabled={
-                  loading || (textUpdatePending && !hasImageChanges())
-                }
-                onClick={() => void handleSave()}
-              >
-                {loading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  "Save"
-                )}
-              </Button>
-            </div>
-          </div>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </>
   );
 }

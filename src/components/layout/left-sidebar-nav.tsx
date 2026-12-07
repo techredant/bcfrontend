@@ -12,6 +12,7 @@ import {
   ShoppingCart,
   Images,
   Users,
+  UsersRound,
   Radio,
   Mic2,
   Settings,
@@ -20,6 +21,9 @@ import {
   Megaphone,
   Newspaper,
   ListChecks,
+  TrendingUp,
+  Search,
+  Flag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { panelCard, panelCardHover } from "@/components/layout/panel-card-styles";
@@ -44,11 +48,14 @@ const navGroups: NavGroup[] = [
     title: "Community",
     items: [
       { href: "/home", label: "Home", icon: Home },
+      { href: "/trends", label: "Trends", icon: TrendingUp },
       { href: "/messages", label: "Chat", icon: MessageCircle },
       { href: "/status", label: "Status", icon: Clock },
       { href: "/news", label: "News", icon: Newspaper },
+      { href: "/search", label: "Search", icon: Search },
       { href: "/polls", label: "Polls", icon: ListChecks },
       { href: "/members", label: "Members", icon: Users },
+      { href: "/groups", label: "Groups", icon: UsersRound },
       { href: "/market", label: "Market", icon: ShoppingCart },
       { href: "/advertiser", label: "Promote", icon: Megaphone },
       { href: "/media", label: "Media", icon: Images },
@@ -65,6 +72,7 @@ const navGroups: NavGroup[] = [
     title: "Account",
     items: [
       { href: "/notifications", label: "Notifications", icon: Bell },
+      { href: "/reports", label: "My Reports", icon: Flag },
       { href: "/settings", label: "Settings", icon: Settings },
     ],
   },

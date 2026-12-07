@@ -1,4 +1,5 @@
 import { apiPost } from "@/lib/api";
+import { preferredLanguageTag } from "@/lib/preferences";
 
 export type PostTranslation = {
   translated: boolean;
@@ -9,6 +10,8 @@ export type PostTranslation = {
 const cache = new Map<string, PostTranslation>();
 
 export function viewerLanguageTag(): string {
+  const saved = preferredLanguageTag();
+  if (saved) return saved;
   if (typeof navigator === "undefined") return "en";
   return navigator.language || "en";
 }

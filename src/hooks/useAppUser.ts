@@ -9,15 +9,7 @@ import { shouldLockFeedToHome } from "@/lib/onboarding";
 import type { AppUser, Level } from "@/types/user";
 
 function deriveInitialLevel(user: AppUser): Level {
-  // Non-personal and non-Kenya personal accounts are locked to National Home.
-  if (shouldLockFeedToHome(user.accountType, user.country)) {
-    return { type: "home", value: user.home || "Home" };
-  }
-  if (user.home) return { type: "home", value: user.home };
-  if (user.county) return { type: "county", value: user.county };
-  if (user.constituency)
-    return { type: "constituency", value: user.constituency };
-  return { type: "ward", value: user.ward || "ward" };
+  return { type: "home", value: user.home || "Home" };
 }
 
 export function useAppUser() {

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/providers/auth-provider";
 import { formatDistanceToNow } from "date-fns";
-import { X } from "lucide-react";
+import { Heart, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { apiGet, apiPost } from "@/lib/api";
 import { cn, formatNickHandle } from "@/lib/utils";
@@ -11,14 +11,35 @@ import { useUserStore } from "@/stores/userStore";
 import { useFeedStore } from "@/stores/feedStore";
 import { PresenceAvatar } from "@/components/presence/presence-avatar";
 import { Button } from "@/components/ui/button";
+import { MentionPicker, type MentionListTab } from "@/components/feed/mention-picker";
+import { useChatContacts } from "@/hooks/useChatContacts";
+import { applyMentionSelection, extractMentionQuery, insertMention } from "@/lib/mention-utils";
 import type { Post } from "@/types/post";
+import type { AppUser } from "@/types/user";
 
 const PAGE_SIZE = 5;
+
+type CommentReply = {
+  _id: string;
+  text: string;
+  userId?: string;
+  createdAt?: string;
+  likes?: string[];
+  user?: {
+    clerkId?: string;
+    firstName?: string;
+    lastName?: string;
+    nickName?: string;
+    image?: string;
+  };
+};
 
 type Comment = {
   _id: string;
   text: string;
   createdAt?: string;
+  likes?: string[];
+  replies?: CommentReply[];
   user?: {
     clerkId?: string;
     firstName?: string;
@@ -52,6 +73,12 @@ export function CommentModal({ post, open, onOpenChange }: CommentModalProps) {
   const [hasMore, setHasMore] = useState(false);
   const [text, setText] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [replyTo, setReplyTo] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const { following, followers, loading: contactsLoading } = useChatContacts();
+  const userDetails = useUserStore((s) => s.userDetails);
+  const mentionQuery = extractMentionQuery(replyTo ? replyText : text);
+  const [mentionTab, setMentionTab] = useState<MentionListTab>("following");
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
 
@@ -107,6 +134,44 @@ export function CommentModal({ post, open, onOpenChange }: CommentModalProps) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [open, hasMore, loading, loadingMore, page, loadComments, comments.length]);
+
+  const likeComment = async (comment: Comment) => {
+    if (!clerkId) return;
+    try {
+      const token = await getToken();
+      const updated = await apiPost<Comment>(`/api/comments/${comment._id}/like`, {}, token);
+      setComments((prev) => prev.map((item) => (item._id === comment._id ? { ...item, ...updated } : item)));
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const submitReply = async (commentId: string) => {
+    if (!clerkId || !replyText.trim()) return;
+    setSubmitting(true);
+    try {
+      const token = await getToken();
+      const updated = await apiPost<Comment>(
+        `/api/comments/${commentId}/replies`,
+        { text: replyText.trim(), userName: userDetails?.nickName || userDetails?.firstName },
+        token,
+      );
+      setComments((prev) => prev.map((item) => (item._id === commentId ? { ...item, ...updated } : item)));
+      setReplyText("");
+      setReplyTo(null);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const pickMention = (member: AppUser) => {
+    const apply = (prev: string) =>
+      applyMentionSelection(prev, member.nickName ?? "") ?? insertMention(prev, member.nickName ?? "");
+    if (replyTo) setReplyText(apply);
+    else setText(apply);
+  };
 
   const handleSubmit = async () => {
     if (!clerkId || !text.trim()) return;
@@ -176,13 +241,63 @@ export function CommentModal({ post, open, onOpenChange }: CommentModalProps) {
                       <p className="mt-0.5 whitespace-pre-wrap text-sm">
                         {c.text}
                       </p>
-                      {c.createdAt && (
-                        <time className="mt-1 block text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(c.createdAt), {
-                            addSuffix: true,
-                          })}
-                        </time>
-                      )}
+                      <div className="mt-1 flex items-center gap-3 text-xs text-muted-foreground">
+                        {c.createdAt && (
+                          <time>
+                            {formatDistanceToNow(new Date(c.createdAt), {
+                              addSuffix: true,
+                            })}
+                          </time>
+                        )}
+                        <button type="button" onClick={() => void likeComment(c)} className="inline-flex items-center gap-1">
+                          <Heart
+                            className={cn(
+                              "h-3.5 w-3.5",
+                              clerkId && c.likes?.includes(clerkId) && "fill-red-500 text-red-500",
+                            )}
+                          />
+                          {c.likes?.length ?? 0}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReplyTo(c._id);
+                            setReplyText("");
+                          }}
+                        >
+                          Reply
+                        </button>
+                      </div>
+                      {c.replies && c.replies.length > 0 ? (
+                        <ul className="mt-2 space-y-2 border-l border-border pl-3">
+                          {c.replies.map((reply) => (
+                            <li key={reply._id}>
+                              <p className="text-sm font-semibold">
+                                {reply.user
+                                  ? `${reply.user.firstName ?? ""} ${reply.user.lastName ?? ""}`.trim() ||
+                                    reply.user.nickName ||
+                                    "Member"
+                                  : "Member"}
+                              </p>
+                              <p className="text-sm">{reply.text}</p>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : null}
+                      {replyTo === c._id ? (
+                        <div className="mt-2 flex gap-2">
+                          <textarea
+                            value={replyText}
+                            onChange={(event) => setReplyText(event.target.value)}
+                            rows={2}
+                            placeholder="Write a reply…"
+                            className="min-h-[40px] flex-1 resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none"
+                          />
+                          <Button size="sm" disabled={submitting || !replyText.trim()} onClick={() => void submitReply(c._id)}>
+                            Reply
+                          </Button>
+                        </div>
+                      ) : null}
                     </div>
                   </li>
                 ))}
@@ -200,6 +315,21 @@ export function CommentModal({ post, open, onOpenChange }: CommentModalProps) {
             )}
           </div>
 
+          {mentionQuery !== null ? (
+            <div className="border-t border-border px-4 pt-3">
+              <MentionPicker
+                followers={followers}
+                following={following}
+                followersCount={userDetails?.followersCount}
+                followingCount={userDetails?.followingCount}
+                selectedTab={mentionTab}
+                onTabChange={setMentionTab}
+                query={mentionQuery}
+                loading={contactsLoading}
+                onSelect={pickMention}
+              />
+            </div>
+          ) : null}
           <div className="border-t border-border p-4">
             <div className="flex gap-2">
               <textarea

@@ -1,15 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import {
   MapPin,
+  UsersRound,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "@/providers/auth-provider";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { apiPost } from "@/lib/api";
 import { cn, formatNickHandle } from "@/lib/utils";
-import { formatPostLevel, getPoliticalColors } from "@/constants/political-theme";
+import { getPoliticalColors, postLevelLocationLabel } from "@/constants/political-theme";
 import { appearanceIsDark } from "@/constants/appearance-themes";
 import { useUserStore } from "@/stores/userStore";
 import {
@@ -37,7 +40,6 @@ import {
 } from "@/components/feed/moderation-media-blur";
 import { creatorModerationBanner } from "@/lib/post-moderation";
 import { useSharePost } from "@/hooks/use-share-post";
-import { LikeBubbles } from "@/components/feed/like-bubbles";
 import { CommentModal } from "@/components/feed/comment-modal";
 import { MediaViewerModal } from "@/components/feed/media-viewer-modal";
 import { PostMediaTile } from "@/components/feed/post-media-tile";
@@ -187,14 +189,23 @@ function CollapsiblePostBody({
   );
 }
 
+function topicLabel(topic: string) {
+  if (topic === "tech") return "Tech Kenya";
+  if (topic === "community") return "Nairobi Community";
+  if (topic === "developers") return "Developers";
+  if (topic === "startups") return "Startups";
+  return topic;
+}
+
 export function PostCard({ post, variant = "default", allPosts }: PostCardProps) {
   const { theme, resolvedTheme } = useTheme();
   const { getToken, userId } = useAuth();
   const userDetails = useUserStore((s) => s.userDetails);
+  const currentLevel = useUserStore((s) => s.currentLevel);
   const clerkId = userDetails?.clerkId ?? userId;
   const updatePost = useFeedStore((s) => s.updatePost);
+  const prependPost = useFeedStore((s) => s.prependPost);
   const { handleRecite, handleRecast, incrementViews } = useSharePost();
-  const [likeBurst, setLikeBurst] = useState(0);
   const [liked, setLiked] = useState(
     () =>
       Boolean(post.likedByMe) ||
@@ -220,23 +231,29 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
   const civic = getPoliticalColors(appearanceIsDark(theme, resolvedTheme));
   const isOwner = Boolean(
     clerkId &&
-      (post.user?.clerkId === clerkId || post.userId === clerkId),
+    (post.user?.clerkId === clerkId || post.userId === clerkId),
   );
   const creatorBanner = creatorModerationBanner(post, clerkId);
-  const postLevelLabel = formatPostLevel(post.levelValue, post.levelType);
+  const postLevelLabel = postLevelLocationLabel({
+    postLevelType: post.levelType,
+    postLevelValue: post.levelValue,
+    viewerType: currentLevel?.type,
+    viewerValue: currentLevel?.value,
+    posterCountry: post.user?.country,
+  });
   const rootPostId =
     (postType === "recast" || postType === "recite") && post.originalPostId
       ? String(post.originalPostId)
       : post._id;
   const alreadyRecasted = Boolean(
     clerkId &&
-      (reposted ||
-        feedPosts.some(
-          (p) =>
-            p.type === "recast" &&
-            p.userId === clerkId &&
-            String(p.originalPostId || "") === String(rootPostId),
-        )),
+    (reposted ||
+      feedPosts.some(
+        (p) =>
+          p.type === "recast" &&
+          p.userId === clerkId &&
+          String(p.originalPostId || "") === String(rootPostId),
+      )),
   );
   const blurSensitiveMedia =
     shouldBlurModerationMedia(post.moderationPublic?.state) ||
@@ -248,15 +265,15 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
     publicModState !== "under_review" &&
     Boolean(
       post.moderationPublic?.notice ||
-        (publicModState &&
-          ["warned", "limited", "removed", "hidden"].includes(publicModState)),
+      (publicModState &&
+        ["warned", "limited", "removed", "hidden"].includes(publicModState)),
     ) &&
     !(blurSensitiveMedia && hasFeedMedia && !isRecitePost);
 
   useEffect(() => {
     setLiked(
       Boolean(post.likedByMe) ||
-        Boolean(clerkId && (post.likes ?? []).includes(clerkId)),
+      Boolean(clerkId && (post.likes ?? []).includes(clerkId)),
     );
     setLikeCount(post.likesCount ?? post.likes?.length ?? 0);
   }, [post._id, post.likes, post.likesCount, post.likedByMe, clerkId]);
@@ -284,6 +301,9 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
     const wasLiked = liked;
     const nextLiked = !wasLiked;
     const nextCount = Math.max(0, likeCount + (wasLiked ? -1 : 1));
+    const nextLikes = wasLiked
+      ? (post.likes ?? []).filter((id) => id !== clerkId)
+      : [...(post.likes ?? []), clerkId];
 
     setLiked(nextLiked);
     setLikeCount(nextCount);
@@ -291,11 +311,8 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
       ...post,
       likedByMe: nextLiked,
       likesCount: nextCount,
+      likes: nextLikes,
     });
-
-    if (!wasLiked) {
-      setLikeBurst((n) => n + 1);
-    }
 
     try {
       const token = await getToken();
@@ -310,7 +327,12 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
       const resolvedCount = updated.likesCount ?? updated.likes?.length ?? nextCount;
       setLiked(resolvedLiked);
       setLikeCount(resolvedCount);
-      updatePost(updated);
+      updatePost({
+        ...post,
+        likedByMe: resolvedLiked,
+        likesCount: resolvedCount,
+        likes: Array.isArray(updated.likes) ? updated.likes : nextLikes,
+      });
     } catch (err) {
       console.error(err);
       setLiked(wasLiked);
@@ -353,6 +375,33 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
     return hasCurrentPost ? postsWithMedia : [post, ...postsWithMedia];
   }, [allPosts, post]);
 
+  const shareGroupToHome = async () => {
+    if (!clerkId || post.groupLabel?.privacy !== "public" || !post.groupId) return;
+    try {
+      const token = await getToken();
+      const created = await apiPost<Post>(
+        "/api/posts",
+        {
+          userId: clerkId,
+          type: "recast",
+          originalPostId: post._id,
+          shareToHome: true,
+          caption: post.caption || "",
+          levelType: currentLevel?.type || post.levelType || "home",
+          levelValue: currentLevel?.value || post.levelValue || "Home",
+        },
+        token,
+      );
+      prependPost(created);
+      toast.success("Shared to Home");
+    } catch (err) {
+      console.error(err);
+      toast.error("This group doesn't allow sharing to Home");
+    }
+  };
+
+  const groupName = post.groupId ? post.groupLabel?.name?.trim() : "";
+
   return (
     <>
       <motion.article
@@ -364,6 +413,31 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
           isHome ? "py-1.5 hover:bg-muted/30" : "py-2 hover:bg-accent/20",
         )}
       >
+        {groupName ? (
+          <div className="mb-1 flex items-center justify-between gap-2 px-4">
+            <Link
+              href={`/groups/${post.groupId}`}
+              className="inline-flex min-w-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"
+            >
+              <UsersRound className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{groupName}</span>
+              {post.topic ? (
+                <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
+                  {topicLabel(post.topic)}
+                </span>
+              ) : null}
+            </Link>
+            {post.groupLabel?.privacy === "public" ? (
+              <button
+                type="button"
+                onClick={() => void shareGroupToHome()}
+                className="shrink-0 text-[11px] font-semibold text-muted-foreground hover:text-foreground"
+              >
+                Share to Home
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         <div className="flex items-center gap-1.5 px-4">
           <ProfileLink
             userId={profileId}
@@ -453,7 +527,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
         ) : null}
 
         {post.availability === "unavailable" &&
-        post.moderationPublic?.state === "removed" ? (
+          post.moderationPublic?.state === "removed" ? (
           <p className="px-4 pt-3 text-sm text-muted-foreground">
             This post is no longer available.
           </p>
@@ -511,13 +585,13 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                           fit="cover"
                           rounded
                           className={cn(
-                            "overflow-hidden rounded-xl border border-border/40",
+                            "overflow-hidden rounded-xl",
                             post.media!.length === 1 &&
-                              "aspect-[4/3] max-h-[420px]",
+                            "aspect-[4/3] max-h-[420px]",
                             post.media!.length > 1 &&
-                              (isLastRowSingle
-                                ? "aspect-[2/1] max-h-[280px]"
-                                : "aspect-square"),
+                            (isLastRowSingle
+                              ? "aspect-[2/1] max-h-[280px]"
+                              : "aspect-square"),
                           )}
                           onClick={() => {
                             setMediaIndex(i);
@@ -541,7 +615,7 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                 {post.media!.slice(0, MAX_FEED_MEDIA_TILES).map((url, i, tiles) => {
                   const overflow =
                     i === MAX_FEED_MEDIA_TILES - 1 &&
-                    post.media!.length > MAX_FEED_MEDIA_TILES
+                      post.media!.length > MAX_FEED_MEDIA_TILES
                       ? post.media!.length - MAX_FEED_MEDIA_TILES
                       : 0;
                   const isLastRowSingle =
@@ -560,13 +634,13 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
                         fit="cover"
                         rounded
                         className={cn(
-                          "overflow-hidden rounded-xl border border-border/40",
+                          "overflow-hidden rounded-xl",
                           post.media!.length === 1 &&
-                            "aspect-[4/3] max-h-[420px]",
+                          "aspect-[4/3] max-h-[420px]",
                           post.media!.length > 1 &&
-                            (isLastRowSingle
-                              ? "aspect-[2/1] max-h-[280px]"
-                              : "aspect-square"),
+                          (isLastRowSingle
+                            ? "aspect-[2/1] max-h-[280px]"
+                            : "aspect-square"),
                         )}
                         onClick={() => {
                           setMediaIndex(i);
@@ -588,73 +662,64 @@ export function PostCard({ post, variant = "default", allPosts }: PostCardProps)
 
         <div className="mt-1 flex justify-center px-4">
           <div className="flex items-center gap-5 sm:gap-6">
-          <ActionItem
-                onClick={() => {
-                  setCommentPost(post);
-                  setCommentsOpen(true);
-                }}
-              >
-                <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <PostCommentIcon />
-                  <ActionCount count={post.commentCount} />
-                </div>
-              </ActionItem>
-
-              <ActionItem onClick={openReciteModal} active={recited}>
-                <div
-                  className={cn(
-                    "flex flex-row items-center gap-1",
-                    recited ? "text-primary" : "text-muted-foreground",
-                  )}
-                >
-                  <PostReciteIcon active={recited} activeColor={civic.chipText} />
-                  <ActionCount count={quoteCount} />
-                </div>
-              </ActionItem>
-
-              <ActionItem
-                onClick={() => void onRecast()}
-                disabled={alreadyRecasted || recastLoading}
-                active={alreadyRecasted}
-              >
-                <div
-                  className={cn(
-                    "flex flex-row items-center gap-1",
-                    alreadyRecasted ? "text-primary" : "text-muted-foreground",
-                  )}
-                >
-                  <PostRecastIcon active={alreadyRecasted} activeColor={civic.chipText} />
-                  <ActionCount count={recastCount} />
-                </div>
-              </ActionItem>
-
-              <div className="relative overflow-visible">
-                <ActionItem onClick={() => void handleLike()} active={liked}>
-                  <div className="relative flex flex-row items-center gap-1">
-                    <LikeBubbles burstKey={likeBurst} />
-                    <motion.span
-                      key={liked ? "liked" : "unliked"}
-                      initial={{ scale: 1 }}
-                      animate={{ scale: liked ? [1, 1.35, 1] : 1 }}
-                      transition={{ duration: 0.35, ease: "easeOut" }}
-                      className="relative flex flex-row items-center gap-1"
-                    >
-                      <PostLikeIcon active={liked} />
-                      <ActionCount
-                        count={likeCount}
-                        className={liked ? "text-[#E0245E]" : undefined}
-                      />
-                    </motion.span>
-                  </div>
-                </ActionItem>
+            <ActionItem
+              onClick={() => {
+                setCommentPost(post);
+                setCommentsOpen(true);
+              }}
+            >
+              <div className="flex flex-row items-center gap-1 text-muted-foreground">
+                <PostCommentIcon />
+                <ActionCount count={post.commentCount} />
               </div>
+            </ActionItem>
 
-              <ActionItem disabled>
-                <div className="flex flex-row items-center gap-1 text-muted-foreground">
-                  <PostViewIcon />
-                  <ActionCount count={post.views} />
-                </div>
-              </ActionItem>
+            <ActionItem onClick={openReciteModal} active={recited}>
+              <div
+                className={cn(
+                  "flex flex-row items-center gap-1",
+                  recited ? "text-primary" : "text-muted-foreground",
+                )}
+              >
+                <PostReciteIcon active={recited} activeColor={civic.chipText} />
+                <ActionCount count={quoteCount} />
+              </div>
+            </ActionItem>
+
+            <ActionItem
+              onClick={() => void onRecast()}
+              disabled={alreadyRecasted || recastLoading}
+              active={alreadyRecasted}
+            >
+              <div
+                className={cn(
+                  "flex flex-row items-center gap-1",
+                  alreadyRecasted ? "text-primary" : "text-muted-foreground",
+                )}
+              >
+                <PostRecastIcon active={alreadyRecasted} activeColor={civic.chipText} />
+                <ActionCount count={recastCount} />
+              </div>
+            </ActionItem>
+
+            <ActionItem onClick={() => void handleLike()} active={liked}>
+              <div
+                className={cn(
+                  "flex flex-row items-center gap-1",
+                  liked ? "text-[#E0245E]" : "text-muted-foreground",
+                )}
+              >
+                <PostLikeIcon active={liked} />
+                <ActionCount count={likeCount} />
+              </div>
+            </ActionItem>
+
+            <ActionItem disabled>
+              <div className="flex flex-row items-center gap-1 text-muted-foreground">
+                <PostViewIcon />
+                <ActionCount count={post.views} />
+              </div>
+            </ActionItem>
           </div>
         </div>
       </motion.article>

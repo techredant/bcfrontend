@@ -32,7 +32,7 @@ type FeedState = {
 };
 
 function stripDeleted(posts: Post[], deleted: Record<string, true>) {
-  return posts.filter((p) => p._id && !deleted[p._id]);
+  return posts.filter((p) => p._id && !deleted[p._id] && !p.groupId);
 }
 
 function dropFromLevelCache(
@@ -71,7 +71,7 @@ export const useFeedStore = create<FeedState>((set, get) => ({
       return { posts: merged };
     }),
   prependPost: (post) => {
-    if (!post?._id || get().deletedPostIds[post._id]) return;
+    if (!post?._id || post.groupId || get().deletedPostIds[post._id]) return;
     set((s) => ({
       posts: [
         normalizePost(post),
@@ -80,6 +80,12 @@ export const useFeedStore = create<FeedState>((set, get) => ({
     }));
   },
   replacePost: (tempId, post) => {
+    if (post?.groupId) {
+      set((s) => ({
+        posts: s.posts.filter((p) => p._id !== tempId),
+      }));
+      return;
+    }
     if (post?._id && get().deletedPostIds[post._id]) {
       set((s) => ({
         posts: s.posts.filter((p) => p._id !== tempId && p._id !== post._id),

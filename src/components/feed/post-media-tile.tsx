@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Play } from "lucide-react";
 import { isVideoMedia, resolveMediaUrl, viewerMediaUrl } from "@/lib/media-utils";
+import { videoAutoplayPreference } from "@/lib/preferences";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -28,6 +29,7 @@ export function PostMediaTile({
   const [displaySrc, setDisplaySrc] = useState(fullSrc);
   const [failed, setFailed] = useState(false);
   const isCover = fit === "cover";
+  const autoplay = videoAutoplayPreference() !== "off";
 
   useEffect(() => {
     setDisplaySrc(viewerMediaUrl(src));
@@ -47,7 +49,7 @@ export function PostMediaTile({
       type="button"
       onClick={onClick}
       className={cn(
-        "relative w-full cursor-zoom-in overflow-hidden bg-black text-left",
+        "relative w-full cursor-zoom-in overflow-hidden text-left",
         isCover ? "block h-full" : "flex min-h-[180px] items-center justify-center bg-muted/40",
         rounded && "rounded-xl",
         className,
@@ -61,7 +63,7 @@ export function PostMediaTile({
             muted
             playsInline
             loop
-            autoPlay
+            autoPlay={autoplay}
             preload="metadata"
             className={mediaClass}
           />

@@ -4,7 +4,12 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useChatContext } from "stream-chat-react";
 import { useAuth } from "@/providers/auth-provider";
-import { Pencil, Phone, Video } from "lucide-react";
+import { ImagePlus, Pencil, Phone, Video } from "lucide-react";
+import { toast } from "sonner";
+import axios from "axios";
+import { api } from "@/lib/api";
+import { uploadMediaFile } from "@/lib/media-upload";
+import { MediaEditorDialog } from "@/components/media/media-editor-dialog";
 import {
   fetchMembersBundle,
   getMembersBundleCached,
@@ -54,8 +59,8 @@ type ProfileViewProps = {
   isOwnProfile?: boolean;
 };
 
-type ProfileTab = "posts" | "following" | "followers" | "connections";
-type GraphTab = Exclude<ProfileTab, "posts">;
+type ProfileTab = "posts" | "saved" | "following" | "followers" | "connections";
+type GraphTab = "following" | "followers" | "connections";
 
 function displayName(user: AppUser) {
   const full = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
@@ -83,6 +88,10 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   const { refreshUser } = useAppUser();
   const [user, setUser] = useState<AppUser | null>(null);
   const [posts, setPosts] = useState<Post[]>([]);
+  const [savedPosts, setSavedPosts] = useState<Post[]>([]);
+  const [savedLoading, setSavedLoading] = useState(false);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const [members, setMembers] = useState<AppUser[]>([]);
   const [myFollowing, setMyFollowing] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState<ProfileTab>("posts");
@@ -232,9 +241,70 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
   }, [loadGraphTab]);
 
   useEffect(() => {
-    if (activeTab === "posts") return;
+    if (activeTab === "posts" || activeTab === "saved") return;
     void loadGraphTab(activeTab);
   }, [activeTab, loadGraphTab]);
+
+  useEffect(() => {
+    if (activeTab !== "saved" || !isOwnProfile) return;
+    let cancelled = false;
+    setSavedLoading(true);
+    void (async () => {
+      try {
+        const token = await getToken();
+        const data = await api.get<{ posts?: Post[] }>("/api/posts/saved", {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (!cancelled) setSavedPosts(data.data.posts ?? []);
+      } catch (err) {
+        console.error(err);
+        if (!cancelled) setSavedPosts([]);
+      } finally {
+        if (!cancelled) setSavedLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, getToken, isOwnProfile]);
+
+  const saveCover = async (file: File) => {
+    setCoverFile(null);
+    try {
+      const token = await getToken();
+      const url = await uploadMediaFile(file, { token, resourceType: "image" });
+      if (!url) throw new Error("Upload failed");
+      const res = await api.post<{ user?: AppUser }>(
+        "/api/users/create-user",
+        {
+          clerkId: displayUser.clerkId,
+          firstName: displayUser.firstName,
+          lastName: displayUser.lastName,
+          companyName: displayUser.companyName,
+          nickName: displayUser.nickName,
+          image: displayUser.image,
+          accountType: displayUser.accountType,
+          country: displayUser.country,
+          county: displayUser.county,
+          constituency: displayUser.constituency,
+          ward: displayUser.ward,
+          coverImage: url,
+        },
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} },
+      );
+      if (res.data.user) {
+        setUser(res.data.user);
+        if (isOwnProfile) setUserDetails(res.data.user);
+      }
+      toast.success("Cover updated");
+    } catch (err) {
+      console.error(err);
+      const message = axios.isAxiosError(err)
+        ? (err.response?.data as { message?: string })?.message
+        : null;
+      toast.error(message || "Could not update cover");
+    }
+  };
 
   useEffect(() => {
     if (!meId || isOwnProfile) return;
@@ -459,6 +529,9 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
     followers.filter((id) => following.includes(id)).length;
   const tabs: { key: ProfileTab; label: string; count: number }[] = [
     { key: "posts", label: "Posts", count: posts.length },
+    ...(isOwnProfile
+      ? [{ key: "saved" as const, label: "Saved", count: savedPosts.length }]
+      : []),
     { key: "connections", label: "Connections", count: connectionsCount },
     { key: "followers", label: "Followers", count: followersCount },
     { key: "following", label: "Following", count: followingCount },
@@ -469,7 +542,7 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
       : activeTab === "followers"
         ? followersList
         : connectionsList;
-  const graphTab = activeTab === "posts" ? null : activeTab;
+  const graphTab = activeTab === "posts" || activeTab === "saved" ? null : activeTab;
   const graphTabUsers = graphTab ? graphUsers[graphTab] : undefined;
   const tabUsers = graphTabUsers ?? joinedTabUsers;
   const graphTabLoading = Boolean(
@@ -491,7 +564,42 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
           }}
         />
       )}
-      <div className="relative h-48 bg-linear-to-br from-primary/30 via-violet-900/20 to-background" />
+      <div className="relative h-48 bg-linear-to-br from-primary/30 via-violet-900/20 to-background">
+        {displayUser.coverImage ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={displayUser.coverImage} alt="" className="h-full w-full object-cover" />
+        ) : null}
+        {isOwnProfile ? (
+          <>
+            <input
+              ref={coverInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) setCoverFile(file);
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => coverInputRef.current?.click()}
+              className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-black/60 px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              <ImagePlus className="h-3.5 w-3.5" />
+              Cover
+            </button>
+          </>
+        ) : null}
+      </div>
+      <MediaEditorDialog
+        file={coverFile}
+        open={Boolean(coverFile)}
+        lockedAspect={2.4}
+        onClose={() => setCoverFile(null)}
+        onConfirm={(file) => void saveCover(file)}
+      />
       <div className="px-4 pb-4">
         <div className="-mt-16 flex items-end justify-between">
           <div className="relative">
@@ -676,7 +784,19 @@ export function ProfileView({ clerkId, isOwnProfile }: ProfileViewProps) {
           ))}
         </nav>
       </div>
-      {activeTab === "posts" ? (
+      {activeTab === "saved" && isOwnProfile ? (
+        savedLoading ? (
+          <div className="space-y-4 p-4">
+            <Skeleton className="h-40 w-full rounded-xl" />
+          </div>
+        ) : savedPosts.length === 0 ? (
+          <p className="py-12 text-center text-muted-foreground">No saved posts yet</p>
+        ) : (
+          savedPosts.map((post) => (
+            <PostCard key={post._id} post={post} allPosts={savedPosts} />
+          ))
+        )
+      ) : activeTab === "posts" ? (
         postsLoading && posts.length === 0 ? (
           <div className="space-y-4 p-4">
             <Skeleton className="h-40 w-full rounded-xl" />

@@ -69,7 +69,7 @@ export function useFeed() {
         const raw = Array.isArray(data) ? data : [];
         const deleted = useFeedStore.getState().deletedPostIds;
         const list = raw.filter(
-          (p) => !deleted[p._id] && isPostVisibleToViewer(p, viewerId),
+          (p) => !p.groupId && !deleted[p._id] && isPostVisibleToViewer(p, viewerId),
         );
 
         if (replace || isFirst) {

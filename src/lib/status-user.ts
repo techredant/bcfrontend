@@ -20,6 +20,7 @@ export type StatusDocument = {
   media?: string[];
   backgroundColor?: string;
   views?: StatusViewRow[];
+  likes?: string[];
   createdAt?: string;
 };
 

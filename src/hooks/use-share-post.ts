@@ -5,6 +5,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { toast } from "sonner";
 import { api, apiPost } from "@/lib/api";
 import { buildOptimisticSharePost, isTempPostId } from "@/lib/build-share-post";
+import { publishGroupPost } from "@/lib/community-groups";
 import { useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
 import type { Post } from "@/types/post";
@@ -126,7 +127,8 @@ export function useSharePost() {
         quote: trimmed,
       });
 
-      prependPost(optimistic);
+      const inGroup = Boolean(sourcePost.groupId);
+      if (!inGroup) prependPost(optimistic);
 
       const payload = {
         userId: clerkId,
@@ -147,6 +149,11 @@ export function useSharePost() {
       try {
         const token = await getToken();
         const created = await apiPost<Post>("/api/posts", payload, token);
+        if (inGroup || created.groupId) {
+          publishGroupPost(created.groupId ? created : { ...created, groupId: sourcePost.groupId });
+          toast.success("Recited in the group");
+          return true;
+        }
         if (
           await discardIfShareWasDeleted(
             tempId,
@@ -167,7 +174,7 @@ export function useSharePost() {
         return true;
       } catch (err) {
         console.error(err);
-        removePost(tempId);
+        if (!inGroup) removePost(tempId);
         toast.error("Could not publish recite");
         return false;
       }
@@ -221,7 +228,8 @@ export function useSharePost() {
         quote: text || null,
       });
 
-      prependPost(optimistic);
+      const inGroup = Boolean(sourcePost.groupId);
+      if (!inGroup) prependPost(optimistic);
 
       const payload = {
         userId: clerkId,
@@ -241,6 +249,11 @@ export function useSharePost() {
       try {
         const token = await getToken();
         const created = await apiPost<Post>("/api/posts", payload, token);
+        if (inGroup || created.groupId) {
+          publishGroupPost(created.groupId ? created : { ...created, groupId: sourcePost.groupId });
+          toast.success("Recasted in the group");
+          return true;
+        }
         if (
           await discardIfShareWasDeleted(
             tempId,
@@ -260,7 +273,7 @@ export function useSharePost() {
         return true;
       } catch (err) {
         console.error(err);
-        removePost(tempId);
+        if (!inGroup) removePost(tempId);
         const axiosMessage =
           typeof err === "object" &&
           err !== null &&

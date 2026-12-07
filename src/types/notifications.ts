@@ -68,6 +68,7 @@ export type NotificationData = {
   notificationId?: string;
   requestId?: string;
   channelName?: string;
+  groupId?: string;
 };
 
 export type AppNotification = {

@@ -1,9 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useClerk, useUser } from "@/providers/auth-provider";
+import { useAuth, useClerk, useUser } from "@/providers/auth-provider";
 import { Pencil, ShieldCheck, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
+import { apiPost } from "@/lib/api";
+import {
+  APP_LANGUAGES,
+  preferredLanguageTag,
+  setPreferredLanguageTag,
+  setVideoAutoplayPreference,
+  videoAutoplayPreference,
+  type VideoAutoplay,
+} from "@/lib/preferences";
 import { useUserStore } from "@/stores/userStore";
 import { useAppUser } from "@/hooks/useAppUser";
 import { accountDisplayName, accountNickname } from "@/lib/account-display";
@@ -18,10 +28,19 @@ import { Button } from "@/components/ui/button";
 
 export default function SettingsPage() {
   const { signOut } = useClerk();
+  const { getToken } = useAuth();
   const { user: clerkUser } = useUser();
   const userDetails = useUserStore((s) => s.userDetails);
   const { refreshUser } = useAppUser();
   const [editOpen, setEditOpen] = useState(false);
+  const [language, setLanguage] = useState("");
+  const [autoplay, setAutoplay] = useState<VideoAutoplay>("always");
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    setLanguage(preferredLanguageTag());
+    setAutoplay(videoAutoplayPreference());
+  }, []);
   const name = accountDisplayName(userDetails, clerkUser);
   const nickname = accountNickname(userDetails, clerkUser);
 
@@ -98,6 +117,38 @@ export default function SettingsPage() {
             Appearance
           </h2>
           <AppearancePicker />
+          <label className="mt-4 block text-sm font-semibold">
+            App language
+            <select
+              value={language}
+              onChange={(event) => {
+                setLanguage(event.target.value);
+                setPreferredLanguageTag(event.target.value);
+              }}
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+            >
+              {APP_LANGUAGES.map((item) => (
+                <option key={item.tag || "device"} value={item.tag}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="mt-4 block text-sm font-semibold">
+            Video autoplay
+            <select
+              value={autoplay}
+              onChange={(event) => {
+                const next = event.target.value as VideoAutoplay;
+                setAutoplay(next);
+                setVideoAutoplayPreference(next);
+              }}
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+            >
+              <option value="always">On</option>
+              <option value="off">Off</option>
+            </select>
+          </label>
         </section>
 
         <section className="p-4">
@@ -132,19 +183,57 @@ export default function SettingsPage() {
             <div>
               <p className="font-semibold">Moderation &amp; standing</p>
               <p className="text-sm text-muted-foreground">
+                {userDetails?.accountStatus
+                  ? `Standing: ${userDetails.accountStatus}. `
+                  : ""}
                 View warnings on your content and appeal if eligible
               </p>
             </div>
           </Link>
         </section>
 
-        <section className="p-4">
+        <section className="space-y-2 p-4">
+          <h2 className="mb-3 text-sm font-semibold text-muted-foreground">Support</h2>
+          <Link href="/settings/help" className="block text-sm font-semibold text-primary">
+            Help
+          </Link>
+          <Link href="/settings/about" className="block text-sm font-semibold text-primary">
+            About
+          </Link>
+        </section>
+
+        <section className="space-y-2 p-4">
           <Button
             variant="destructive"
             className="w-full"
             onClick={() => signOut({ redirectUrl: "/sign-in" })}
           >
             Sign out
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full"
+            disabled={deleting}
+            onClick={() => {
+              const ok = window.confirm(
+                "Delete your Broadcast account? This cannot be undone.",
+              );
+              if (!ok) return;
+              setDeleting(true);
+              void (async () => {
+                try {
+                  const token = await getToken();
+                  await apiPost("/api/users/delete-account", {}, token);
+                  await signOut({ redirectUrl: "/sign-in" });
+                } catch (err) {
+                  console.error(err);
+                  toast.error("Could not delete account");
+                  setDeleting(false);
+                }
+              })();
+            }}
+          >
+            {deleting ? "Deleting…" : "Delete account"}
           </Button>
         </section>
       </div>

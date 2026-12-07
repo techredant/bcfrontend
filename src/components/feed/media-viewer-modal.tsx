@@ -30,7 +30,7 @@ import {
   viewerMediaUrl,
 } from "@/lib/media-utils";
 import { cn, formatNickHandle } from "@/lib/utils";
-import { formatPostLevel } from "@/constants/political-theme";
+import { postLevelLocationLabel } from "@/constants/political-theme";
 import { getPostBody } from "@/components/feed/post-body";
 import { MentionText } from "@/components/feed/mention-text";
 import {
@@ -63,6 +63,7 @@ export function MediaViewerModal({
 }: Props) {
   const { getToken, userId } = useAuth();
   const userDetails = useUserStore((s) => s.userDetails);
+  const currentLevel = useUserStore((s) => s.currentLevel);
   const clerkId = userDetails?.clerkId ?? userId;
   const updateFeedPost = useFeedStore((s) => s.updatePost);
   const feedPosts = useFeedStore((s) => s.posts);
@@ -132,12 +133,18 @@ export function MediaViewerModal({
   const activeAuthor = activePost?.user;
   const activeAuthorName = activeAuthor
     ? `${activeAuthor.firstName ?? ""} ${activeAuthor.lastName ?? ""}`.trim() ||
-      activeAuthor.companyName ||
-      activeAuthor.nickName ||
-      "Member"
+    activeAuthor.companyName ||
+    activeAuthor.nickName ||
+    "Member"
     : "Member";
   const activeProfileId = activeAuthor?.clerkId;
-  const activeLevel = formatPostLevel(activePost?.levelValue, activePost?.levelType);
+  const activeLevel = postLevelLocationLabel({
+    postLevelType: activePost?.levelType,
+    postLevelValue: activePost?.levelValue,
+    viewerType: currentLevel?.type,
+    viewerValue: currentLevel?.value,
+    posterCountry: activePost?.user?.country,
+  });
   const activeLikes = activePost?.likes ?? [];
   const activeLiked = Boolean(clerkId && activeLikes.includes(clerkId));
   const recastCount =
@@ -168,7 +175,16 @@ export function MediaViewerModal({
     const optimisticLikes = wasLiked
       ? activeLikes.filter((id) => id !== clerkId)
       : [...activeLikes, clerkId];
-    applyPostUpdate({ ...activePost, likes: optimisticLikes });
+    const optimisticCount = Math.max(
+      0,
+      (activePost.likesCount ?? activeLikes.length) + (wasLiked ? -1 : 1),
+    );
+    applyPostUpdate({
+      ...activePost,
+      likes: optimisticLikes,
+      likesCount: optimisticCount,
+      likedByMe: !wasLiked,
+    });
 
     try {
       const token = await getToken();
@@ -177,7 +193,17 @@ export function MediaViewerModal({
         { userId: clerkId },
         token,
       );
-      applyPostUpdate(updated);
+      const resolvedLiked =
+        updated.likedByMe ??
+        Boolean(clerkId && (updated.likes ?? []).includes(clerkId));
+      const resolvedCount =
+        updated.likesCount ?? updated.likes?.length ?? optimisticCount;
+      applyPostUpdate({
+        ...activePost,
+        likedByMe: resolvedLiked,
+        likesCount: resolvedCount,
+        likes: Array.isArray(updated.likes) ? updated.likes : optimisticLikes,
+      });
     } catch (err) {
       console.error(err);
       applyPostUpdate(activePost);
@@ -190,20 +216,20 @@ export function MediaViewerModal({
   const activeRecited = Boolean(activeEngagement?.recited);
   const activeRootId =
     activePost &&
-    (activePost.type === "recast" || activePost.type === "recite") &&
-    activePost.originalPostId
+      (activePost.type === "recast" || activePost.type === "recite") &&
+      activePost.originalPostId
       ? String(activePost.originalPostId)
       : activePost?._id;
   const activeReposted = Boolean(
     activeEngagement?.reposted ||
-      (clerkId &&
-        activeRootId &&
-        feedPosts.some(
-          (p) =>
-            p.type === "recast" &&
-            p.userId === clerkId &&
-            String(p.originalPostId || "") === String(activeRootId),
-        )),
+    (clerkId &&
+      activeRootId &&
+      feedPosts.some(
+        (p) =>
+          p.type === "recast" &&
+          p.userId === clerkId &&
+          String(p.originalPostId || "") === String(activeRootId),
+      )),
   );
 
   const openReciteForActivePost = () => {
@@ -327,299 +353,299 @@ export function MediaViewerModal({
 
   return (
     <>
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-70 bg-black/90 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
-        <Dialog.Content
-          className="fixed inset-0 z-70 flex flex-col outline-none"
-          onWheel={handleWheel}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-        >
-          <div className="flex items-center justify-between px-4 py-3">
-            <Dialog.Title className="text-sm font-medium text-white/90">
-              {canNavigatePosts
-                ? `Post ${postIndex + 1} / ${postsWithMedia.length} · ${index + 1} / ${resolved.length}`
-                : hasMultiple
-                  ? `${index + 1} / ${resolved.length}`
-                  : "Media"}
-            </Dialog.Title>
-            <Dialog.Close asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="text-white hover:bg-white/10"
-                aria-label="Close"
-              >
-                <X className="h-5 w-5" />
-              </Button>
-            </Dialog.Close>
-          </div>
-
-          <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6">
-            {canNavigatePosts && (
-              <div className="pointer-events-none absolute top-2 z-10 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white/80">
-                Scroll up/down for posts
-              </div>
-            )}
-
-            {hasMultiple && (
-              <button
-                type="button"
-                onClick={goPrev}
-                className="absolute left-2 z-10 rounded-full bg-black/50 p-2 text-white hover:bg-black/70"
-                aria-label="Previous"
-              >
-                <ChevronLeft className="h-6 w-6" />
-              </button>
-            )}
-
-            <div className="relative h-full w-full">
-              <div
-                key={`${activePost?._id ?? "single"}-${index}`}
-                className={cn(
-                  "flex h-full min-h-0 max-h-full max-w-full items-center justify-center transition-all duration-300 ease-out",
-                  verticalDirection === "up" && "animate-in slide-in-from-bottom-8 fade-in-0",
-                  verticalDirection === "down" && "animate-in slide-in-from-top-8 fade-in-0",
-                )}
-              >
-                {displaySrc && isVideoMedia(displaySrc) ? (
-                  <video
-                    key={displaySrc}
-                    src={displaySrc}
-                    controls
-                    autoPlay
-                    className="max-h-[calc(100vh-8rem)] max-w-full rounded-lg object-contain"
-                  />
-                ) : displaySrc && isAudioMedia(displaySrc) ? (
-                  <audio
-                    key={displaySrc}
-                    src={displaySrc}
-                    controls
-                    autoPlay
-                    className="w-full max-w-md"
-                  />
-                ) : displaySrc ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    key={displaySrc}
-                    src={displaySrc}
-                    alt=""
-                    onError={() => {
-                      if (!current) return;
-                      const full = viewerMediaUrl(current);
-                      if (displaySrc !== full) setFallbackSrc(full);
-                    }}
-                    className="h-full max-h-[calc(100vh-8rem)] w-full max-w-full object-contain"
-                  />
-                ) : (
-                  <p className="text-sm text-white/70">Media unavailable</p>
-                )}
-              </div>
-
-              {activePost ? (
-                <>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-black/85 via-black/35 to-transparent" />
-
-                  <aside className="absolute bottom-5 left-4 right-24 max-w-2xl text-white sm:left-8 sm:right-32">
-                    <ShareAttribution post={activePost} tone="overlay" />
-                    <div className="flex items-center gap-3">
-                      <Link
-                        href={activeProfileId ? `/profile/${activeProfileId}` : "#"}
-                        onClick={() => onOpenChange(false)}
-                        className="shrink-0"
-                      >
-                        <PresenceAvatar
-                          userId={activeProfileId}
-                          size={44}
-                          image={activeAuthor?.image}
-                          fallback={activeAuthorName}
-                          verified={activeAuthor?.isVerified}
-                        />
-                      </Link>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1">
-                          <Link
-                            href={activeProfileId ? `/profile/${activeProfileId}` : "#"}
-                            onClick={() => onOpenChange(false)}
-                            className="truncate font-bold drop-shadow hover:underline"
-                          >
-                            {activeAuthorName}
-                          </Link>
-                          <PresenceLiveLabel userId={activeProfileId} />
-                          <PresenceAudioLabel userId={activeProfileId} />
-                          {activeAuthor?.isVerified && <VerifiedBadge size={14} />}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1 text-xs text-white/70">
-                          {activeAuthor?.nickName ? (
-                            <span>{formatNickHandle(activeAuthor.nickName)}</span>
-                          ) : null}
-                          {activePost.createdAt ? (
-                            <span>
-                              {activeAuthor?.nickName ? "· " : ""}
-                              {formatDistanceToNow(new Date(activePost.createdAt), {
-                                addSuffix: false,
-                              })}
-                            </span>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-
-                    {activeLevel ? (
-                      <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white/85 backdrop-blur">
-                        <MapPin className="h-3 w-3" />
-                        {activeLevel}
-                      </div>
-                    ) : null}
-
-                    {activeShown ? (
-                      <div className="mt-2">
-                        <p className="line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-white drop-shadow">
-                          <MentionText
-                            text={activeShown}
-                            mentions={activePost?.mentions}
-                            mentionClassName="font-bold text-sky-300 hover:underline"
-                          />
-                        </p>
-                        {activeTranslation?.translated && activeTranslation.sourceName ? (
-                          <PostTranslationBlock
-                            original={activeBody}
-                            sourceName={activeTranslation.sourceName}
-                            mentions={activePost?.mentions}
-                            actionColor="#6CB4EE"
-                            overlay
-                          />
-                        ) : null}
-                      </div>
-                    ) : null}
-                  </aside>
-
-                  <div className="absolute bottom-10 right-3 z-20 flex flex-col items-center gap-3 text-white sm:right-6">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!activePost) return;
-                        onOpenChange(false);
-                        window.setTimeout(() => onComment?.(activePost), 0);
-                      }}
-                      className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostCommentIcon size={22} className="text-white" />
-                      </span>
-                      <span className="text-xs font-bold">{activePost.commentCount ?? 0}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={openReciteForActivePost}
-                      className={cn(
-                        "flex flex-col items-center gap-1 rounded-full drop-shadow hover:scale-105",
-                        activeRecited ? "text-primary" : "text-white",
-                      )}
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostReciteIcon
-                          size={22}
-                          active={activeRecited}
-                          className={!activeRecited ? "text-white" : undefined}
-                        />
-                      </span>
-                      <span className="text-xs font-bold">{quoteCount}</span>
-                    </button>
-                    <button
-                      type="button"
-                      disabled={activeReposted || recastLoading}
-                      onClick={() => void onRecastActivePost()}
-                      className={cn(
-                        "flex flex-col items-center gap-1 rounded-full drop-shadow hover:scale-105 disabled:opacity-50",
-                        activeReposted ? "text-primary" : "text-white",
-                      )}
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostRecastIcon
-                          size={22}
-                          active={activeReposted}
-                          className={!activeReposted ? "text-white" : undefined}
-                        />
-                      </span>
-                      <span className="text-xs font-bold">{recastCount}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleLikeActivePost()}
-                      className={cn(
-                        "flex flex-col items-center gap-1 rounded-full drop-shadow hover:scale-105",
-                        activeLiked ? "text-[#E0245E]" : "text-white",
-                      )}
-                    >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostLikeIcon
-                          size={22}
-                          active={activeLiked}
-                          className={!activeLiked ? "text-white" : undefined}
-                        />
-                      </span>
-                      <span className="text-xs font-bold">{activeLikes.length}</span>
-                    </button>
-                    <div className="flex flex-col items-center gap-1 rounded-full text-white/70 drop-shadow">
-                      <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
-                        <PostViewIcon size={22} className="text-white" />
-                      </span>
-                      <span className="text-xs font-bold">{activePost.views ?? 0}</span>
-                    </div>
-                  </div>
-                </>
-              ) : null}
+      <Dialog.Root open={open} onOpenChange={onOpenChange}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-70 bg-black/90 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+          <Dialog.Content
+            className="fixed inset-0 z-70 flex flex-col outline-none"
+            onWheel={handleWheel}
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+          >
+            <div className="flex items-center justify-between px-4 py-3">
+              <Dialog.Title className="text-sm font-medium text-white/90">
+                {canNavigatePosts
+                  ? `Post ${postIndex + 1} / ${postsWithMedia.length} · ${index + 1} / ${resolved.length}`
+                  : hasMultiple
+                    ? `${index + 1} / ${resolved.length}`
+                    : "Media"}
+              </Dialog.Title>
+              <Dialog.Close asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-white hover:bg-white/10"
+                  aria-label="Close"
+                >
+                  <X className="h-5 w-5" />
+                </Button>
+              </Dialog.Close>
             </div>
 
-            {hasMultiple && (
-              <button
-                type="button"
-                onClick={goNext}
-                className="absolute right-20 z-10 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 sm:right-24"
-                aria-label="Next"
-              >
-                <ChevronRight className="h-6 w-6" />
-              </button>
-            )}
-          </div>
+            <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 pb-6">
+              {canNavigatePosts && (
+                <div className="pointer-events-none absolute top-2 z-10 rounded-full bg-black/45 px-3 py-1 text-xs font-medium text-white/80">
+                  Scroll up/down for posts
+                </div>
+              )}
 
-          {hasMultiple && (
-            <div className="flex justify-center gap-1.5 pb-4">
-              {resolved.map((_, i) => (
+              {hasMultiple && (
                 <button
-                  key={i}
                   type="button"
-                  onClick={() => setIndex(i)}
+                  onClick={goPrev}
+                  className="absolute left-2 z-10 rounded-full bg-black/50 p-2 text-white hover:bg-black/70"
+                  aria-label="Previous"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+              )}
+
+              <div className="relative h-full w-full">
+                <div
+                  key={`${activePost?._id ?? "single"}-${index}`}
                   className={cn(
-                    "h-2 w-2 rounded-full transition-colors",
-                    i === index ? "bg-white" : "bg-white/35",
+                    "flex h-full min-h-0 max-h-full max-w-full items-center justify-center transition-all duration-300 ease-out",
+                    verticalDirection === "up" && "animate-in slide-in-from-bottom-8 fade-in-0",
+                    verticalDirection === "down" && "animate-in slide-in-from-top-8 fade-in-0",
                   )}
-                  aria-label={`View image ${i + 1}`}
-                />
-              ))}
-            </div>
-          )}
+                >
+                  {displaySrc && isVideoMedia(displaySrc) ? (
+                    <video
+                      key={displaySrc}
+                      src={displaySrc}
+                      controls
+                      autoPlay
+                      className="max-h-[calc(100vh-8rem)] max-w-full rounded-lg object-contain"
+                    />
+                  ) : displaySrc && isAudioMedia(displaySrc) ? (
+                    <audio
+                      key={displaySrc}
+                      src={displaySrc}
+                      controls
+                      autoPlay
+                      className="w-full max-w-md"
+                    />
+                  ) : displaySrc ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={displaySrc}
+                      src={displaySrc}
+                      alt=""
+                      onError={() => {
+                        if (!current) return;
+                        const full = viewerMediaUrl(current);
+                        if (displaySrc !== full) setFallbackSrc(full);
+                      }}
+                      className="h-full max-h-[calc(100vh-8rem)] w-full max-w-full object-contain"
+                    />
+                  ) : (
+                    <p className="text-sm text-white/70">Media unavailable</p>
+                  )}
+                </div>
 
-          {canNavigatePosts && (
-            <div className="pb-4 text-center text-xs text-white/45">
-              Use wheel, swipe up/down, or arrow keys to change posts
-            </div>
-          )}
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+                {activePost ? (
+                  <>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-linear-to-t from-black/85 via-black/35 to-transparent" />
 
-    {activePost ? (
-      <ReciteModal
-        open={reciteOpen}
-        onOpenChange={setReciteOpen}
-        post={activePost}
-        loading={reciteLoading}
-        onSubmit={onReciteSubmit}
-      />
-    ) : null}
+                    <aside className="absolute bottom-5 left-4 right-24 max-w-2xl text-white sm:left-8 sm:right-32">
+                      <ShareAttribution post={activePost} tone="overlay" />
+                      <div className="flex items-center gap-3">
+                        <Link
+                          href={activeProfileId ? `/profile/${activeProfileId}` : "#"}
+                          onClick={() => onOpenChange(false)}
+                          className="shrink-0"
+                        >
+                          <PresenceAvatar
+                            userId={activeProfileId}
+                            size={44}
+                            image={activeAuthor?.image}
+                            fallback={activeAuthorName}
+                            verified={activeAuthor?.isVerified}
+                          />
+                        </Link>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1">
+                            <Link
+                              href={activeProfileId ? `/profile/${activeProfileId}` : "#"}
+                              onClick={() => onOpenChange(false)}
+                              className="truncate font-bold drop-shadow hover:underline"
+                            >
+                              {activeAuthorName}
+                            </Link>
+                            <PresenceLiveLabel userId={activeProfileId} />
+                            <PresenceAudioLabel userId={activeProfileId} />
+                            {activeAuthor?.isVerified && <VerifiedBadge size={14} />}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1 text-xs text-white/70">
+                            {activeAuthor?.nickName ? (
+                              <span>{formatNickHandle(activeAuthor.nickName)}</span>
+                            ) : null}
+                            {activePost.createdAt ? (
+                              <span>
+                                {activeAuthor?.nickName ? "· " : ""}
+                                {formatDistanceToNow(new Date(activePost.createdAt), {
+                                  addSuffix: false,
+                                })}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                      </div>
+
+                      {activeLevel ? (
+                        <div className="mt-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/35 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-white/85 backdrop-blur">
+                          <MapPin className="h-3 w-3" />
+                          {activeLevel}
+                        </div>
+                      ) : null}
+
+                      {activeShown ? (
+                        <div className="mt-2">
+                          <p className="line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-white drop-shadow">
+                            <MentionText
+                              text={activeShown}
+                              mentions={activePost?.mentions}
+                              mentionClassName="font-bold text-sky-300 hover:underline"
+                            />
+                          </p>
+                          {activeTranslation?.translated && activeTranslation.sourceName ? (
+                            <PostTranslationBlock
+                              original={activeBody}
+                              sourceName={activeTranslation.sourceName}
+                              mentions={activePost?.mentions}
+                              actionColor="#6CB4EE"
+                              overlay
+                            />
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </aside>
+
+                    <div className="absolute bottom-10 right-3 z-20 flex flex-col items-center gap-3 text-white sm:right-6">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!activePost) return;
+                          onOpenChange(false);
+                          window.setTimeout(() => onComment?.(activePost), 0);
+                        }}
+                        className="flex flex-col items-center gap-1 rounded-full text-white drop-shadow hover:scale-105"
+                      >
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                          <PostCommentIcon size={22} className="text-white" />
+                        </span>
+                        <span className="text-xs font-bold">{activePost.commentCount ?? 0}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={openReciteForActivePost}
+                        className={cn(
+                          "flex flex-col items-center gap-1 rounded-full drop-shadow hover:scale-105",
+                          activeRecited ? "text-primary" : "text-white",
+                        )}
+                      >
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                          <PostReciteIcon
+                            size={22}
+                            active={activeRecited}
+                            className={!activeRecited ? "text-white" : undefined}
+                          />
+                        </span>
+                        <span className="text-xs font-bold">{quoteCount}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={activeReposted || recastLoading}
+                        onClick={() => void onRecastActivePost()}
+                        className={cn(
+                          "flex flex-col items-center gap-1 rounded-full drop-shadow hover:scale-105 disabled:opacity-50",
+                          activeReposted ? "text-primary" : "text-white",
+                        )}
+                      >
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                          <PostRecastIcon
+                            size={22}
+                            active={activeReposted}
+                            className={!activeReposted ? "text-white" : undefined}
+                          />
+                        </span>
+                        <span className="text-xs font-bold">{recastCount}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleLikeActivePost()}
+                        className={cn(
+                          "flex flex-col items-center gap-1 rounded-full drop-shadow hover:scale-105",
+                          activeLiked ? "text-[#E0245E]" : "text-white",
+                        )}
+                      >
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                          <PostLikeIcon
+                            size={22}
+                            active={activeLiked}
+                            className={!activeLiked ? "text-white" : undefined}
+                          />
+                        </span>
+                        <span className="text-xs font-bold">{activeLikes.length}</span>
+                      </button>
+                      <div className="flex flex-col items-center gap-1 rounded-full text-white/70 drop-shadow">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-black/45 backdrop-blur">
+                          <PostViewIcon size={22} className="text-white" />
+                        </span>
+                        <span className="text-xs font-bold">{activePost.views ?? 0}</span>
+                      </div>
+                    </div>
+                  </>
+                ) : null}
+              </div>
+
+              {hasMultiple && (
+                <button
+                  type="button"
+                  onClick={goNext}
+                  className="absolute right-20 z-10 rounded-full bg-black/50 p-2 text-white hover:bg-black/70 sm:right-24"
+                  aria-label="Next"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+              )}
+            </div>
+
+            {hasMultiple && (
+              <div className="flex justify-center gap-1.5 pb-4">
+                {resolved.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setIndex(i)}
+                    className={cn(
+                      "h-2 w-2 rounded-full transition-colors",
+                      i === index ? "bg-white" : "bg-white/35",
+                    )}
+                    aria-label={`View image ${i + 1}`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {canNavigatePosts && (
+              <div className="pb-4 text-center text-xs text-white/45">
+                Use wheel, swipe up/down, or arrow keys to change posts
+              </div>
+            )}
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+
+      {activePost ? (
+        <ReciteModal
+          open={reciteOpen}
+          onOpenChange={setReciteOpen}
+          post={activePost}
+          loading={reciteLoading}
+          onSubmit={onReciteSubmit}
+        />
+      ) : null}
     </>
   );
 }

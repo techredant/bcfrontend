@@ -18,6 +18,8 @@ type MentionPickerProps = {
   query?: string | null;
   loading?: boolean;
   className?: string;
+  followingCount?: number;
+  followersCount?: number;
 };
 
 export function MentionPicker({
@@ -29,6 +31,8 @@ export function MentionPicker({
   query = null,
   loading = false,
   className,
+  followingCount,
+  followersCount,
 }: MentionPickerProps) {
   const tabUsers = selectedTab === "following" ? following : followers;
   const visibleUsers = filterMentionCandidates(tabUsers, query, 50);
@@ -47,13 +51,13 @@ export function MentionPicker({
       <div className="flex gap-2 px-3.5 pb-2">
         <MentionTabChip
           label="Following"
-          count={following.length}
+          count={followingCount ?? following.length}
           selected={selectedTab === "following"}
           onClick={() => onTabChange("following")}
         />
         <MentionTabChip
           label="Followers"
-          count={followers.length}
+          count={followersCount ?? followers.length}
           selected={selectedTab === "followers"}
           onClick={() => onTabChange("followers")}
         />

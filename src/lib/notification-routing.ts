@@ -101,6 +101,11 @@ export function handleNotificationDataRedirect(
     return;
   }
 
+  if (data.screen === "group" && data.groupId) {
+    router.push(`/groups/${encodeURIComponent(String(data.groupId))}`);
+    return;
+  }
+
   if (data.screen === "post" || data.screen === "mention" || data.screen === "activity") {
     router.push("/home");
     return;

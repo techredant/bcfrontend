@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { Search } from "lucide-react";
 import { apiGet } from "@/lib/api";
@@ -14,6 +15,7 @@ import type { AppUser } from "@/types/user";
 
 export default function SearchPage() {
   const { getToken } = useAuth();
+  const searchParams = useSearchParams();
   const searchQuery = useUiStore((s) => s.searchQuery);
   const setSearchQuery = useUiStore((s) => s.setSearchQuery);
   const [results, setResults] = useState<AppUser[]>([]);
@@ -45,6 +47,13 @@ export default function SearchPage() {
     },
     [getToken],
   );
+
+  useEffect(() => {
+    const q = searchParams.get("q") ?? "";
+    if (!q) return;
+    setSearchQuery(q);
+    void runSearch(q);
+  }, [runSearch, searchParams, setSearchQuery]);
 
   return (
     <>

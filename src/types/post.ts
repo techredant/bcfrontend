@@ -7,6 +7,7 @@ export type PostAuthor = {
   isVerified?: boolean;
   verificationType?: string;
   companyName?: string;
+  country?: string;
 };
 
 export type PostMention = {
@@ -62,5 +63,15 @@ export type Post = {
   interactionsDisabled?: boolean;
   distributionLimited?: boolean;
   availability?: string;
+  /** Set only for posts that belong to a community group. */
+  groupId?: string | null;
+  /** Optional topic chosen when the group post was created. */
+  topic?: "tech" | "community" | "developers" | "startups" | null;
+  groupLabel?: {
+    id?: string;
+    name?: string;
+    image?: string;
+    privacy?: string;
+  } | null;
   [key: string]: unknown;
 };

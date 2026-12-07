@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import {
   Search,
@@ -71,14 +72,14 @@ const suggestedVoices: SuggestedVoice[] = [
 ];
 
 const LEVEL_TYPE_LABELS: Record<string, string> = {
-  home: "National",
+  home: "Home",
   county: "County",
   constituency: "Constituency",
   ward: "Ward",
 };
 
 const LEVEL_SUBTITLES: Record<string, string> = {
-  home: "Posts and live rooms tuned to national level",
+  home: "Posts and live rooms on Home",
   county: "Posts and live rooms tuned to this county",
   constituency: "Posts and live rooms tuned to this constituency",
   ward: "Posts and live rooms tuned to this ward",
@@ -140,6 +141,7 @@ export function RightPanel() {
   const [spaceCalls, setSpaceCalls] = useState<RtcCall[]>([]);
   const searchQuery = useUiStore((s) => s.searchQuery);
   const setSearchQuery = useUiStore((s) => s.setSearchQuery);
+  const router = useRouter();
   const client = useStreamVideoClient();
   const { rtcReady } = useStreamStatus();
 
@@ -250,16 +252,31 @@ export function RightPanel() {
                 Broadcast desk
               </span>
             </div>
-            <div className="flex items-center gap-2 px-3 pb-2.5">
+            <form
+              className="flex items-center gap-2 px-3 pb-2.5"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const q = searchQuery.trim();
+                if (!q) {
+                  router.push("/search");
+                  return;
+                }
+                if (q.startsWith("#")) {
+                  router.push(`/trends?q=${encodeURIComponent(q.replace(/^#/, ""))}`);
+                  return;
+                }
+                router.push(`/search?q=${encodeURIComponent(q)}`);
+              }}
+            >
               <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
               <input
                 type="search"
-                placeholder="Debates, wards, leaders…"
+                placeholder="People, or #topics"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
               />
-            </div>
+            </form>
           </div>
         </div>
 
@@ -445,7 +462,7 @@ export function RightPanel() {
               liveTrends.slice(0, 6).map((item) => (
                 <li key={item.key}>
                   <Link
-                    href={`/home?trend=${encodeURIComponent(item.key)}`}
+                    href={`/trends/${encodeURIComponent(item.key)}`}
                     className="group mx-2 block rounded-xl px-3 py-3 transition-colors hover:bg-accent/30"
                   >
                     <div className="mb-1.5 flex items-center gap-2">

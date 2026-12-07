@@ -67,7 +67,7 @@ export default function MediaPage() {
         `/api/posts/media?${params.toString()}`,
         token,
       );
-      const list = Array.isArray(data) ? data : [];
+      const list = (Array.isArray(data) ? data : []).filter((post) => !post.groupId);
       setPosts((prev) =>
         sortMediaPostsNewestFirst(mergeMediaPosts(list, feedMedia.length ? feedMedia : prev)),
       );

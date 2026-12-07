@@ -6,6 +6,7 @@ import { Heart, ListChecks, Lock, MessageCircle, Send, Share2, X } from "lucide-
 import { useAuth } from "@/providers/auth-provider";
 import { toast } from "sonner";
 import { apiGet, apiPost } from "@/lib/api";
+import { translatePostText, viewerLanguageTag } from "@/lib/translate-post";
 import { useUserStore } from "@/stores/userStore";
 import {
   PresenceAvatar,
@@ -108,6 +109,43 @@ function PollCard({
 }) {
   const name = creatorName(poll);
   const hasResults = poll.hasVoted || poll.status === "closed";
+  const [question, setQuestion] = useState(poll.question);
+  const [options, setOptions] = useState(poll.options);
+  const [original, setOriginal] = useState(true);
+  const [translating, setTranslating] = useState(false);
+
+  useEffect(() => {
+    setQuestion(poll.question);
+    setOptions(poll.options);
+    setOriginal(true);
+  }, [poll]);
+
+  const toggleTranslation = async () => {
+    if (!original) {
+      setQuestion(poll.question);
+      setOptions(poll.options);
+      setOriginal(true);
+      return;
+    }
+    setTranslating(true);
+    try {
+      const target = viewerLanguageTag();
+      const questionResult = await translatePostText(poll.question, target);
+      const optionResults = await Promise.all(
+        poll.options.map((option) => translatePostText(option.text, target)),
+      );
+      if (questionResult.translated) setQuestion(questionResult.text);
+      setOptions(
+        poll.options.map((option, index) => ({
+          ...option,
+          text: optionResults[index]?.translated ? optionResults[index].text : option.text,
+        })),
+      );
+      setOriginal(false);
+    } finally {
+      setTranslating(false);
+    }
+  };
 
   return (
     <article className=" px-4 py-4 ">
@@ -138,7 +176,7 @@ function PollCard({
           </div>
 
           <div className="mt-2 flex items-start justify-between gap-3">
-            <h2 className="text-[15px] font-bold leading-snug">{poll.question}</h2>
+            <h2 className="text-[15px] font-bold leading-snug">{question}</h2>
             {poll.verifiedOnly ? (
               <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-[11px] font-bold text-primary">
                 <Lock className="h-3 w-3" />
@@ -148,7 +186,7 @@ function PollCard({
           </div>
 
           <div className="mt-3 space-y-2">
-            {poll.options.map((option) => {
+            {options.map((option) => {
               const selected = poll.myVoteOptionId === option._id;
               const percent = option.percent ?? 0;
               return (
@@ -181,6 +219,15 @@ function PollCard({
               );
             })}
           </div>
+
+          <button
+            type="button"
+            disabled={translating}
+            onClick={() => void toggleTranslation()}
+            className="mt-2 text-xs font-semibold text-primary disabled:opacity-50"
+          >
+            {translating ? "Translating…" : original ? "Translate" : "Show original"}
+          </button>
 
           <div className="mt-3 flex items-center gap-4 text-sm text-muted-foreground">
             <span>{poll.totalVotes} {poll.totalVotes === 1 ? "vote" : "votes"}</span>
@@ -404,6 +451,144 @@ function PollCommentsDialog({
   );
 }
 
+function CreatePollDialog({
+  open,
+  onOpenChange,
+  levelType,
+  levelValue,
+  onCreated,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  levelType: string;
+  levelValue: string;
+  onCreated: () => void;
+}) {
+  const { getToken } = useAuth();
+  const [question, setQuestion] = useState("");
+  const [options, setOptions] = useState(["", ""]);
+  const [hours, setHours] = useState(24);
+  const [anonymous, setAnonymous] = useState(false);
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [posting, setPosting] = useState(false);
+
+  const submit = async () => {
+    const trimmed = options.map((item) => item.trim()).filter(Boolean);
+    if (!question.trim() || trimmed.length < 2) {
+      toast.error("Add a question and at least two options");
+      return;
+    }
+    setPosting(true);
+    try {
+      const token = await getToken();
+      await apiPost(
+        "/api/polls",
+        {
+          question: question.trim(),
+          options: trimmed.slice(0, 4),
+          levelType,
+          levelValue,
+          expiresAt: new Date(Date.now() + hours * 60 * 60 * 1000).toISOString(),
+          isAnonymous: anonymous,
+          verifiedOnly,
+        },
+        token,
+      );
+      setQuestion("");
+      setOptions(["", ""]);
+      onOpenChange(false);
+      onCreated();
+      toast.success("Poll posted");
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not create poll");
+    } finally {
+      setPosting(false);
+    }
+  };
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/50" />
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-50 w-full max-w-md -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-card p-4 shadow-xl outline-none">
+          <Dialog.Title className="text-lg font-bold">New poll</Dialog.Title>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {levelType} · {levelValue}
+          </p>
+          <textarea
+            value={question}
+            onChange={(event) => setQuestion(event.target.value)}
+            placeholder="Ask a question"
+            rows={3}
+            className="mt-3 w-full resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none"
+          />
+          <div className="mt-3 space-y-2">
+            {options.map((option, index) => (
+              <input
+                key={index}
+                value={option}
+                onChange={(event) =>
+                  setOptions((prev) => prev.map((item, i) => (i === index ? event.target.value : item)))
+                }
+                placeholder={`Option ${index + 1}`}
+                className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none"
+              />
+            ))}
+          </div>
+          {options.length < 4 ? (
+            <button
+              type="button"
+              className="mt-2 text-sm font-semibold text-primary"
+              onClick={() => setOptions((prev) => [...prev, ""])}
+            >
+              Add option
+            </button>
+          ) : null}
+          <label className="mt-3 block text-xs font-semibold text-muted-foreground">
+            Ends in
+            <select
+              value={hours}
+              onChange={(event) => setHours(Number(event.target.value))}
+              className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm"
+            >
+              <option value={6}>6 hours</option>
+              <option value={24}>1 day</option>
+              <option value={72}>3 days</option>
+              <option value={168}>7 days</option>
+            </select>
+          </label>
+          <label className="mt-3 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={anonymous} onChange={(event) => setAnonymous(event.target.checked)} />
+            Anonymous votes
+          </label>
+          <label className="mt-2 flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              checked={verifiedOnly}
+              onChange={(event) => setVerifiedOnly(event.target.checked)}
+            />
+            Verified voters only
+          </label>
+          <div className="mt-4 flex justify-end gap-2">
+            <button type="button" className="rounded-full px-3 py-1.5 text-sm" onClick={() => onOpenChange(false)}>
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={posting}
+              onClick={() => void submit()}
+              className="rounded-full bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
+            >
+              {posting ? "Posting…" : "Post poll"}
+            </button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 export default function PollsPage() {
   const { getToken, userId } = useAuth();
   const currentLevel = useUserStore((s) => s.currentLevel);
@@ -413,6 +598,7 @@ export default function PollsPage() {
   const [loading, setLoading] = useState(true);
   const [voteBusy, setVoteBusy] = useState<string | null>(null);
   const [commentsPoll, setCommentsPoll] = useState<Poll | null>(null);
+  const [createOpen, setCreateOpen] = useState(false);
 
   const country = (userCountry ?? "").trim();
   const kenya =
@@ -508,12 +694,19 @@ export default function PollsPage() {
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary">
             <ListChecks className="h-5 w-5" />
           </span>
-          <div>
+          <div className="min-w-0 flex-1">
             <h1 className="text-xl font-bold">Polls</h1>
             <p className="text-sm text-muted-foreground">
               Vote on active community questions in {levelValue}
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setCreateOpen(true)}
+            className="rounded-full bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground"
+          >
+            New poll
+          </button>
         </div>
 
         <nav className="flex ">
@@ -573,6 +766,14 @@ export default function PollsPage() {
           />
         ))
       )}
+
+      <CreatePollDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        levelType={levelType}
+        levelValue={levelValue}
+        onCreated={() => void load()}
+      />
 
       <PollCommentsDialog
         poll={commentsPoll}

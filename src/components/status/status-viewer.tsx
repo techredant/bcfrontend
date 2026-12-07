@@ -10,8 +10,9 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth, useUser } from "@/providers/auth-provider";
 import { useChatContext } from "stream-chat-react";
-import { CheckCircle2, Eye, Loader2, Send, X } from "lucide-react";
-import { apiGet, apiPut } from "@/lib/api";
+import { CheckCircle2, Eye, Flag, Heart, Loader2, Send, X } from "lucide-react";
+import { apiGet, apiPost, apiPut } from "@/lib/api";
+import { toast } from "sonner";
 import { sendStoryReplyToChat } from "@/lib/stream-story";
 import {
   displayNameFromView,
@@ -74,6 +75,8 @@ export function StatusViewer() {
   const [sendingReply, setSendingReply] = useState(false);
   const [dmTarget, setDmTarget] = useState<StatusViewRow | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reporting, setReporting] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -95,7 +98,7 @@ export function StatusViewer() {
     !isStoryOwner &&
     String(viewerId) !== String(userId);
 
-  const overlayBlocksPlayback = viewsOpen || replyFocused || playbackPaused;
+  const overlayBlocksPlayback = viewsOpen || replyFocused || playbackPaused || reportOpen;
 
   const viewCount = current?.views?.length ?? 0;
 
@@ -395,6 +398,46 @@ export function StatusViewer() {
     posts: feedPosts,
   });
 
+  const liked = Boolean(viewerId && current.likes?.includes(viewerId));
+
+  const toggleLike = async () => {
+    if (!viewerId || !current?._id) return;
+    try {
+      const token = await getToken();
+      const updated = await apiPut<StatusDocument>(
+        `/api/status/${current._id}/like`,
+        { userId: viewerId },
+        token,
+      );
+      setStatuses((prev) =>
+        prev.map((item) =>
+          item._id === current._id
+            ? { ...item, likes: updated.likes ?? item.likes }
+            : item,
+        ),
+      );
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not react");
+    }
+  };
+
+  const submitReport = async (reason: string) => {
+    if (!current?._id) return;
+    setReporting(true);
+    try {
+      const token = await getToken();
+      await apiPost(`/api/status/${current._id}/report`, { reason }, token);
+      setReportOpen(false);
+      toast.success("Report submitted");
+    } catch (err) {
+      console.error(err);
+      toast.error("Could not report this status");
+    } finally {
+      setReporting(false);
+    }
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-black text-white">
       <div className="absolute left-2 right-14 top-3 z-20 flex items-center gap-2.5">
@@ -425,19 +468,44 @@ export function StatusViewer() {
         </div>
       </div>
 
-      {isStoryOwner && (
-        <button
-          type="button"
-          onClick={() => {
-            setViewsOpen(true);
-            setPlaybackPaused(true);
-          }}
-          className="absolute bottom-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/55 px-3.5 py-2"
-        >
-          <Eye className="h-[18px] w-[18px]" />
-          <span className="text-sm font-medium">{viewCount}</span>
-        </button>
-      )}
+      <div className="absolute bottom-12 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+        {!isStoryOwner ? (
+          <>
+            <button
+              type="button"
+              onClick={() => void toggleLike()}
+              className="flex items-center gap-1.5 rounded-full bg-black/55 px-3.5 py-2"
+              aria-label="React"
+            >
+              <Heart className={cn("h-[18px] w-[18px]", liked && "fill-red-500 text-red-500")} />
+              <span className="text-sm font-medium">{current.likes?.length ?? 0}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setReportOpen(true);
+                setPlaybackPaused(true);
+              }}
+              className="flex items-center gap-1.5 rounded-full bg-black/55 px-3.5 py-2"
+              aria-label="Report"
+            >
+              <Flag className="h-[18px] w-[18px]" />
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setViewsOpen(true);
+              setPlaybackPaused(true);
+            }}
+            className="flex items-center gap-1.5 rounded-full bg-black/55 px-3.5 py-2"
+          >
+            <Eye className="h-[18px] w-[18px]" />
+            <span className="text-sm font-medium">{viewCount}</span>
+          </button>
+        )}
+      </div>
 
       <div
         className="relative flex flex-1 touch-pan-y items-center justify-center"
@@ -615,8 +683,20 @@ export function StatusViewer() {
                             </AvatarFallback>
                           </Avatar>
                         </PresenceAvatar>
-                        <span className="min-w-0 flex-1 truncate font-medium">
-                          {label}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium">{label}</span>
+                          {item.companyName &&
+                          item.companyName.trim() &&
+                          item.companyName.trim() !== label ? (
+                            <span className="block truncate text-xs text-muted-foreground">
+                              {item.companyName}
+                            </span>
+                          ) : null}
+                          {item.viewedAt ? (
+                            <span className="block text-[11px] text-muted-foreground">
+                              {new Date(item.viewedAt).toLocaleString()}
+                            </span>
+                          ) : null}
                         </span>
                         {selected && (
                           <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />
@@ -658,6 +738,38 @@ export function StatusViewer() {
                   <Send className="h-5 w-5" />
                 )}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {reportOpen && (
+        <div className="absolute inset-0 z-40 flex flex-col justify-end bg-black/50">
+          <button
+            type="button"
+            className="flex-1"
+            aria-label="Close report"
+            onClick={() => {
+              setReportOpen(false);
+              setPlaybackPaused(false);
+            }}
+          />
+          <div className="rounded-t-2xl bg-background p-4 text-foreground">
+            <h2 className="text-lg font-semibold">Report status</h2>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {["spam", "harassment", "hate", "violence", "misinformation", "nudity", "other"].map(
+                (reason) => (
+                  <button
+                    key={reason}
+                    type="button"
+                    disabled={reporting}
+                    onClick={() => void submitReport(reason)}
+                    className="rounded-xl border border-border px-3 py-2 text-left text-sm font-semibold capitalize"
+                  >
+                    {reason.replace("_", " ")}
+                  </button>
+                ),
+              )}
             </div>
           </div>
         </div>

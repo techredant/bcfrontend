@@ -35,6 +35,7 @@ export function CreateStatusInput() {
   const [showPalette, setShowPalette] = useState(false);
   const [media, setMedia] = useState<MediaItem | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [audience, setAudience] = useState<"public" | "followers">("public");
 
   const galleryRef = useRef<HTMLInputElement>(null);
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -96,6 +97,7 @@ export function CreateStatusInput() {
           caption: caption.trim(),
           media: uploadedMedia,
           backgroundColor: TEXT_BACKGROUNDS[bgIndex],
+          audience,
         },
         token,
       );
@@ -221,6 +223,27 @@ export function CreateStatusInput() {
       )}
 
       <div className="bg-black/35 px-4 pb-6 pt-3">
+        <div className="mb-3 flex items-center justify-center gap-2 text-white">
+          <span className="text-xs font-semibold uppercase tracking-wide text-white/70">
+            Share with
+          </span>
+          {(["public", "followers"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setAudience(option)}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-bold",
+                audience === option ? "bg-white text-black" : "bg-white/15",
+              )}
+            >
+              {option === "public" ? "Public" : "Followers"}
+            </button>
+          ))}
+        </div>
+        <p className="mb-2 text-center text-[11px] text-white/70">
+          {audience === "public" ? "Anyone on Broadcast" : "Only people who follow you"}
+        </p>
         {error && (
           <p className="mb-2 text-center text-sm text-red-200">{error}</p>
         )}

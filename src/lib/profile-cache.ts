@@ -102,8 +102,12 @@ export async function fetchProfilePosts(
         `/api/posts/${clerkId}${qs ? `?${qs}` : ""}`,
         token,
       );
-      if (Array.isArray(feed)) return feed;
-      return Array.isArray(feed?.posts) ? feed.posts : [];
+      const list = Array.isArray(feed)
+        ? feed
+        : Array.isArray(feed?.posts)
+          ? feed.posts
+          : [];
+      return list.filter((post) => !post.groupId);
     },
     { ttl: CACHE_TTL.profilePosts, force: options?.force },
   );

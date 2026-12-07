@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { isPersonalAccount, hasKenyaFeedLevels } from "@/lib/onboarding";
 
 const LEVEL_LABELS: Record<string, string> = {
-  home: "National",
+  home: "Home",
   county: "County",
   constituency: "Constituency",
   ward: "Ward",
@@ -94,9 +94,11 @@ export function LevelSwitcher({ variant = "tabs" }: { variant?: "tabs" | "pills"
             <span className="block max-w-[140px] truncate">
               {label}
             </span>
-            <span className="mt-0.5 block truncate text-[11px] font-normal opacity-70">
-              {level.value}
-            </span>
+            {level.type !== "home" ? (
+              <span className="mt-0.5 block truncate text-[11px] font-normal opacity-70">
+                {level.value}
+              </span>
+            ) : null}
             {active && (
               <span className="absolute bottom-0 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-primary" />
             )}

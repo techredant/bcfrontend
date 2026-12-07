@@ -88,6 +88,7 @@ export function useSocket(clerkId?: string | null) {
     socket.on("connect", joinAll);
 
     const onNewPost = (post: Post) => {
+      if (post.groupId) return;
       if (!isPostVisibleToViewer(post, clerkId)) return;
       prependPost(post);
     };

@@ -1,6 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  FestiveVerificationRing,
+  FestiveVerificationSheet,
+  festiveVerificationActive,
+} from "@/components/verification/festive-verification";
 import Link from "next/link";
 import { useAuth, useUser } from "@/providers/auth-provider";
 import { Plus } from "lucide-react";
@@ -89,6 +94,7 @@ export default function StatusPage() {
 
   const [raw, setRaw] = useState<StatusDocument[]>([]);
   const [loading, setLoading] = useState(true);
+  const [festiveOpen, setFestiveOpen] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -158,6 +164,13 @@ export default function StatusPage() {
           </Link>
         </div>
       </header>
+
+      {festiveVerificationActive() ? (
+        <div className="flex gap-3 overflow-x-auto px-3 py-3">
+          <FestiveVerificationRing onOpen={() => setFestiveOpen(true)} />
+        </div>
+      ) : null}
+      <FestiveVerificationSheet open={festiveOpen} onClose={() => setFestiveOpen(false)} />
 
       <MyStatusRow group={myGroup} />
 
