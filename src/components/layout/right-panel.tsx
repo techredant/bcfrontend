@@ -12,8 +12,8 @@ import {
   Users,
   Flame,
   ChevronRight,
-  Sparkles,
 } from "lucide-react";
+import { apiGet } from "@/lib/api";
 import type { RtcCall } from "@/lib/rtc/rtc-call";
 import { useStreamVideoClient } from "@/lib/rtc";
 import { useStreamStatus } from "@/components/providers/stream-providers";
@@ -33,12 +33,13 @@ import { cn } from "@/lib/utils";
 
 const itemLift = panelItemHover;
 
-type AgendaItem = {
-  tag: string;
-  label: string;
-  category: "National" | "County" | "Debate";
-  posts: string;
-  heat: "hot" | "rising" | "steady";
+type LiveTrend = {
+  key: string;
+  title: string;
+  category: string;
+  place?: string;
+  authorCount?: number;
+  status?: string | null;
 };
 
 type SuggestedVoice = {
@@ -47,37 +48,6 @@ type SuggestedVoice = {
   initials: string;
   accent: string;
 };
-
-const agendaItems: AgendaItem[] = [
-  {
-    tag: "county-budget-2026",
-    label: "County budget hearings",
-    category: "National",
-    posts: "2.4K",
-    heat: "hot",
-  },
-  {
-    tag: "ward-development",
-    label: "Ward development funds",
-    category: "County",
-    posts: "1.8K",
-    heat: "rising",
-  },
-  {
-    tag: "town-hall-live",
-    label: "Live town hall Q&A",
-    category: "Debate",
-    posts: "956",
-    heat: "hot",
-  },
-  {
-    tag: "verified-voices",
-    label: "Verified community leaders",
-    category: "National",
-    posts: "712",
-    heat: "steady",
-  },
-];
 
 const suggestedVoices: SuggestedVoice[] = [
   {
@@ -112,18 +82,6 @@ const LEVEL_SUBTITLES: Record<string, string> = {
   county: "Posts and live rooms tuned to this county",
   constituency: "Posts and live rooms tuned to this constituency",
   ward: "Posts and live rooms tuned to this ward",
-};
-
-const categoryStyles: Record<AgendaItem["category"], { chip: string }> = {
-  National: {
-    chip: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  },
-  County: {
-    chip: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300",
-  },
-  Debate: {
-    chip: "bg-violet-500/15 text-violet-700 dark:text-violet-400",
-  },
 };
 
 function callTitle(call: RtcCall): string {
@@ -176,13 +134,30 @@ function SectionLabel({
 export function RightPanel() {
   const { userId } = useAuth();
   const currentLevel = useUserStore((s) => s.currentLevel);
+  const country = useUserStore((s) => s.userDetails?.country);
+  const [liveTrends, setLiveTrends] = useState<LiveTrend[]>([]);
+  const [liveCalls, setLiveCalls] = useState<RtcCall[]>([]);
+  const [spaceCalls, setSpaceCalls] = useState<RtcCall[]>([]);
   const searchQuery = useUiStore((s) => s.searchQuery);
   const setSearchQuery = useUiStore((s) => s.setSearchQuery);
   const client = useStreamVideoClient();
   const { rtcReady } = useStreamStatus();
 
-  const [liveCalls, setLiveCalls] = useState<RtcCall[]>([]);
-  const [spaceCalls, setSpaceCalls] = useState<RtcCall[]>([]);
+  useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams({ filter: country ? "local" : "worldwide" });
+    if (country) params.set("country", country);
+    void apiGet<{ trends?: LiveTrend[] }>(`/api/trends?${params.toString()}`)
+      .then((data) => {
+        if (!cancelled) setLiveTrends(data.trends ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setLiveTrends([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [country]);
 
   useEffect(() => {
     if (!client || !rtcReady) return;
@@ -462,54 +437,40 @@ export function RightPanel() {
             accent="text-amber-600 dark:text-amber-400"
           />
           <ul className="pb-1">
-            {agendaItems.map((item) => {
-              const style = categoryStyles[item.category];
-              return (
-                <li key={item.tag}>
+            {liveTrends.length === 0 ? (
+              <li className="px-4 py-5 text-sm text-muted-foreground">
+                No conversations in this view yet.
+              </li>
+            ) : (
+              liveTrends.slice(0, 6).map((item) => (
+                <li key={item.key}>
                   <Link
-                    href={`/home?trend=${encodeURIComponent(item.tag)}`}
+                    href={`/home?trend=${encodeURIComponent(item.key)}`}
                     className="group mx-2 block rounded-xl px-3 py-3 transition-colors hover:bg-accent/30"
                   >
                     <div className="mb-1.5 flex items-center gap-2">
-                      <span
-                        className={cn(
-                          "rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide",
-                          style.chip,
-                        )}
-                      >
+                      <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
                         {item.category}
                       </span>
-                      {item.heat === "hot" && (
-                        <span className="flex items-center gap-0.5 text-[10px] font-bold text-[#FE2C55]">
-                          <Flame className="h-3 w-3" />
-                          Hot
-                        </span>
-                      )}
-                      {item.heat === "rising" && (
+                      {item.status === "rising" ? (
                         <span className="flex items-center gap-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                          <Sparkles className="h-3 w-3" />
+                          <Flame className="h-3 w-3" />
                           Rising
                         </span>
-                      )}
+                      ) : null}
                     </div>
                     <p className="font-bold leading-snug group-hover:text-primary">
-                      {item.label}
+                      {item.title}
                     </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {item.posts} posts in the conversation
+                      {item.authorCount ?? 0} people
+                      {item.place ? ` · ${item.place}` : ""}
                     </p>
                   </Link>
                 </li>
-              );
-            })}
+              ))
+            )}
           </ul>
-          <Link
-            href="/home"
-            className="mx-3 mb-3 flex items-center justify-center gap-1 rounded-xl bg-muted/50 py-2.5 text-sm font-bold text-foreground transition-colors hover:bg-muted/80"
-          >
-            See more trends
-            <ChevronRight className="h-4 w-4" />
-          </Link>
         </section>
 
         {/* Voices */}
