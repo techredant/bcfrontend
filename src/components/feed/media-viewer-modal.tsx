@@ -33,6 +33,10 @@ import { cn, formatNickHandle } from "@/lib/utils";
 import { formatPostLevel } from "@/constants/political-theme";
 import { getPostBody } from "@/components/feed/post-body";
 import { MentionText } from "@/components/feed/mention-text";
+import {
+  PostTranslationBlock,
+  usePostTranslation,
+} from "@/components/feed/post-translation";
 import { ShareAttribution } from "@/components/feed/shared-post-content";
 import { useFeedStore } from "@/stores/feedStore";
 import { useUserStore } from "@/stores/userStore";
@@ -122,6 +126,9 @@ export function MediaViewerModal({
   const hasMultiple = resolved.length > 1;
   const canNavigatePosts = postsWithMedia.length > 1;
   const activeBody = activePost ? getPostBody(activePost) : "";
+  const activeTranslation = usePostTranslation(activeBody);
+  const activeShown =
+    activeTranslation?.translated ? activeTranslation.text : activeBody;
   const activeAuthor = activePost?.user;
   const activeAuthorName = activeAuthor
     ? `${activeAuthor.firstName ?? ""} ${activeAuthor.lastName ?? ""}`.trim() ||
@@ -466,14 +473,25 @@ export function MediaViewerModal({
                       </div>
                     ) : null}
 
-                    {activeBody ? (
-                      <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-white drop-shadow">
-                        <MentionText
-                          text={activeBody}
-                          mentions={activePost?.mentions}
-                          mentionClassName="font-bold text-sky-300 hover:underline"
-                        />
-                      </p>
+                    {activeShown ? (
+                      <div className="mt-2">
+                        <p className="line-clamp-4 whitespace-pre-wrap text-sm leading-relaxed text-white drop-shadow">
+                          <MentionText
+                            text={activeShown}
+                            mentions={activePost?.mentions}
+                            mentionClassName="font-bold text-sky-300 hover:underline"
+                          />
+                        </p>
+                        {activeTranslation?.translated && activeTranslation.sourceName ? (
+                          <PostTranslationBlock
+                            original={activeBody}
+                            sourceName={activeTranslation.sourceName}
+                            mentions={activePost?.mentions}
+                            actionColor="#6CB4EE"
+                            overlay
+                          />
+                        ) : null}
+                      </div>
                     ) : null}
                   </aside>
 

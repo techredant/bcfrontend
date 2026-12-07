@@ -22,6 +22,10 @@ import { ProfileLink } from "@/components/profile/profile-link";
 import { profileSeedFrom } from "@/lib/profile-cache";
 import { getPostBody } from "@/components/feed/post-body";
 import { MentionText } from "@/components/feed/mention-text";
+import {
+  PostTranslationBlock,
+  usePostTranslation,
+} from "@/components/feed/post-translation";
 import { ReciteModal } from "@/components/feed/recite-modal";
 import {
   SharedPostEmbed,
@@ -121,6 +125,8 @@ function CollapsiblePostBody({
   const [expanded, setExpanded] = useState(false);
   const textRef = useRef<HTMLParagraphElement>(null);
   const [showToggle, setShowToggle] = useState(false);
+  const translation = usePostTranslation(body);
+  const shown = translation?.translated ? translation.text : body;
 
   const measureClamp = useCallback(() => {
     const el = textRef.current;
@@ -134,11 +140,11 @@ function CollapsiblePostBody({
 
   useEffect(() => {
     setExpanded(false);
-  }, [body]);
+  }, [shown]);
 
   useEffect(() => {
     measureClamp();
-  }, [body, expanded, measureClamp]);
+  }, [shown, expanded, measureClamp]);
 
   useEffect(() => {
     const el = textRef.current;
@@ -157,7 +163,7 @@ function CollapsiblePostBody({
           !expanded && "line-clamp-4",
         )}
       >
-        <MentionText text={body} mentions={mentions} />
+        <MentionText text={shown} mentions={mentions} />
       </p>
       {showToggle ? (
         <button
@@ -168,6 +174,14 @@ function CollapsiblePostBody({
         >
           {expanded ? "Show less" : "Show more"}
         </button>
+      ) : null}
+      {translation?.translated && translation.sourceName ? (
+        <PostTranslationBlock
+          original={body}
+          sourceName={translation.sourceName}
+          mentions={mentions}
+          actionColor={accentColor}
+        />
       ) : null}
     </div>
   );
