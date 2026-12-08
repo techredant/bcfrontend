@@ -3,7 +3,8 @@
 import { useUserStore } from "@/stores/userStore";
 import type { Level } from "@/types/user";
 import { cn } from "@/lib/utils";
-import { isPersonalAccount, hasKenyaFeedLevels } from "@/lib/onboarding";
+import { isPersonalAccount, hasKenyaFeedLevels, hasEacFeedLevels } from "@/lib/onboarding";
+import { eacLabels } from "@/lib/eac-geo";
 
 const LEVEL_LABELS: Record<string, string> = {
   home: "Home",
@@ -19,6 +20,16 @@ export function LevelSwitcher({ variant = "tabs" }: { variant?: "tabs" | "pills"
   const showKenyaLevels =
     isPersonalAccount(userDetails?.accountType) &&
     hasKenyaFeedLevels(userDetails?.country);
+  const showEacLevels =
+    isPersonalAccount(userDetails?.accountType) &&
+    hasEacFeedLevels(userDetails?.country);
+  const eac = eacLabels(userDetails?.country);
+  const levelLabel = (type: string) => {
+    if (type === "admin1") return eac?.admin1 ?? "Area";
+    if (type === "admin2") return eac?.admin2 ?? "Area";
+    if (type === "admin3") return eac?.admin3 ?? "Area";
+    return LEVEL_LABELS[type] ?? type;
+  };
 
   const options: Level[] = [];
   if (userDetails?.home)
@@ -35,6 +46,13 @@ export function LevelSwitcher({ variant = "tabs" }: { variant?: "tabs" | "pills"
       });
     if (userDetails?.ward)
       options.push({ type: "ward", value: userDetails.ward });
+  } else if (showEacLevels) {
+    if (userDetails?.county)
+      options.push({ type: "admin1", value: userDetails.county });
+    if (userDetails?.constituency)
+      options.push({ type: "admin2", value: userDetails.constituency });
+    if (userDetails?.ward)
+      options.push({ type: "admin3", value: userDetails.ward });
   }
 
   if (options.length === 0) return null;
@@ -58,7 +76,7 @@ export function LevelSwitcher({ variant = "tabs" }: { variant?: "tabs" | "pills"
                   : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
               )}
             >
-              {LEVEL_LABELS[level.type] ?? level.type}
+              {levelLabel(level.type)}
             </button>
           );
         })}
@@ -76,7 +94,7 @@ export function LevelSwitcher({ variant = "tabs" }: { variant?: "tabs" | "pills"
         const active =
           currentLevel?.type === level.type &&
           currentLevel?.value === level.value;
-        const label = LEVEL_LABELS[level.type] ?? level.type;
+        const label = levelLabel(level.type);
         return (
           <button
             key={`${level.type}-${level.value}`}

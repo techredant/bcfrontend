@@ -1,0 +1,1903 @@
+{
+  "country": "Rwanda",
+  "iso": "RW",
+  "source": "Open Admin Data Rwanda (CC-BY-4.0): province, district, and sector. https://github.com/open-admin-data/rwanda-administrative-divisions",
+  "levels": [
+    {
+      "field": "county",
+      "levelType": "admin1",
+      "label": "Province"
+    },
+    {
+      "field": "constituency",
+      "levelType": "admin2",
+      "label": "District"
+    },
+    {
+      "field": "ward",
+      "levelType": "admin3",
+      "label": "Sector"
+    }
+  ],
+  "units": [
+    {
+      "name": "Eastern Province",
+      "code": "RW:eastern-province",
+      "children": [
+        {
+          "name": "Bugesera",
+          "code": "RW:eastern-province:bugesera",
+          "children": [
+            {
+              "name": "Gashora",
+              "code": "RW:eastern-province:bugesera:gashora"
+            },
+            {
+              "name": "Juru",
+              "code": "RW:eastern-province:bugesera:juru"
+            },
+            {
+              "name": "Kamabuye",
+              "code": "RW:eastern-province:bugesera:kamabuye"
+            },
+            {
+              "name": "Mareba",
+              "code": "RW:eastern-province:bugesera:mareba"
+            },
+            {
+              "name": "Mayange",
+              "code": "RW:eastern-province:bugesera:mayange"
+            },
+            {
+              "name": "Musenyi",
+              "code": "RW:eastern-province:bugesera:musenyi"
+            },
+            {
+              "name": "Mwogo",
+              "code": "RW:eastern-province:bugesera:mwogo"
+            },
+            {
+              "name": "Ngeruka",
+              "code": "RW:eastern-province:bugesera:ngeruka"
+            },
+            {
+              "name": "Ntarama",
+              "code": "RW:eastern-province:bugesera:ntarama"
+            },
+            {
+              "name": "Nyamata",
+              "code": "RW:eastern-province:bugesera:nyamata"
+            },
+            {
+              "name": "Nyarugenge",
+              "code": "RW:eastern-province:bugesera:nyarugenge"
+            },
+            {
+              "name": "Rilima",
+              "code": "RW:eastern-province:bugesera:rilima"
+            },
+            {
+              "name": "Ruhuha",
+              "code": "RW:eastern-province:bugesera:ruhuha"
+            },
+            {
+              "name": "Rweru",
+              "code": "RW:eastern-province:bugesera:rweru"
+            },
+            {
+              "name": "Shyara",
+              "code": "RW:eastern-province:bugesera:shyara"
+            }
+          ]
+        },
+        {
+          "name": "Gatsibo",
+          "code": "RW:eastern-province:gatsibo",
+          "children": [
+            {
+              "name": "Gasange",
+              "code": "RW:eastern-province:gatsibo:gasange"
+            },
+            {
+              "name": "Gatsibo",
+              "code": "RW:eastern-province:gatsibo:gatsibo"
+            },
+            {
+              "name": "Gitoki",
+              "code": "RW:eastern-province:gatsibo:gitoki"
+            },
+            {
+              "name": "Kabarore",
+              "code": "RW:eastern-province:gatsibo:kabarore"
+            },
+            {
+              "name": "Kageyo",
+              "code": "RW:eastern-province:gatsibo:kageyo"
+            },
+            {
+              "name": "Kiramuruzi",
+              "code": "RW:eastern-province:gatsibo:kiramuruzi"
+            },
+            {
+              "name": "Kiziguro",
+              "code": "RW:eastern-province:gatsibo:kiziguro"
+            },
+            {
+              "name": "Muhura",
+              "code": "RW:eastern-province:gatsibo:muhura"
+            },
+            {
+              "name": "Murambi",
+              "code": "RW:eastern-province:gatsibo:murambi"
+            },
+            {
+              "name": "Ngarama",
+              "code": "RW:eastern-province:gatsibo:ngarama"
+            },
+            {
+              "name": "Nyagihanga",
+              "code": "RW:eastern-province:gatsibo:nyagihanga"
+            },
+            {
+              "name": "Remera",
+              "code": "RW:eastern-province:gatsibo:remera"
+            },
+            {
+              "name": "Rugarama",
+              "code": "RW:eastern-province:gatsibo:rugarama"
+            },
+            {
+              "name": "Rwimbogo",
+              "code": "RW:eastern-province:gatsibo:rwimbogo"
+            }
+          ]
+        },
+        {
+          "name": "Kayonza",
+          "code": "RW:eastern-province:kayonza",
+          "children": [
+            {
+              "name": "Gahini",
+              "code": "RW:eastern-province:kayonza:gahini"
+            },
+            {
+              "name": "Kabare",
+              "code": "RW:eastern-province:kayonza:kabare"
+            },
+            {
+              "name": "Kabarondo",
+              "code": "RW:eastern-province:kayonza:kabarondo"
+            },
+            {
+              "name": "Mukarange",
+              "code": "RW:eastern-province:kayonza:mukarange"
+            },
+            {
+              "name": "Murama",
+              "code": "RW:eastern-province:kayonza:murama"
+            },
+            {
+              "name": "Murundi",
+              "code": "RW:eastern-province:kayonza:murundi"
+            },
+            {
+              "name": "Mwiri",
+              "code": "RW:eastern-province:kayonza:mwiri"
+            },
+            {
+              "name": "Ndego",
+              "code": "RW:eastern-province:kayonza:ndego"
+            },
+            {
+              "name": "Nyamirama",
+              "code": "RW:eastern-province:kayonza:nyamirama"
+            },
+            {
+              "name": "Rukara",
+              "code": "RW:eastern-province:kayonza:rukara"
+            },
+            {
+              "name": "Ruramira",
+              "code": "RW:eastern-province:kayonza:ruramira"
+            },
+            {
+              "name": "Rwinkwavu",
+              "code": "RW:eastern-province:kayonza:rwinkwavu"
+            }
+          ]
+        },
+        {
+          "name": "Kirehe",
+          "code": "RW:eastern-province:kirehe",
+          "children": [
+            {
+              "name": "Gahara",
+              "code": "RW:eastern-province:kirehe:gahara"
+            },
+            {
+              "name": "Gatore",
+              "code": "RW:eastern-province:kirehe:gatore"
+            },
+            {
+              "name": "Kigarama",
+              "code": "RW:eastern-province:kirehe:kigarama"
+            },
+            {
+              "name": "Kigina",
+              "code": "RW:eastern-province:kirehe:kigina"
+            },
+            {
+              "name": "Kirehe",
+              "code": "RW:eastern-province:kirehe:kirehe"
+            },
+            {
+              "name": "Mahama",
+              "code": "RW:eastern-province:kirehe:mahama"
+            },
+            {
+              "name": "Mpanga",
+              "code": "RW:eastern-province:kirehe:mpanga"
+            },
+            {
+              "name": "Musaza",
+              "code": "RW:eastern-province:kirehe:musaza"
+            },
+            {
+              "name": "Mushikiri",
+              "code": "RW:eastern-province:kirehe:mushikiri"
+            },
+            {
+              "name": "Nasho",
+              "code": "RW:eastern-province:kirehe:nasho"
+            },
+            {
+              "name": "Nyamugari",
+              "code": "RW:eastern-province:kirehe:nyamugari"
+            },
+            {
+              "name": "Nyarubuye",
+              "code": "RW:eastern-province:kirehe:nyarubuye"
+            }
+          ]
+        },
+        {
+          "name": "Ngoma",
+          "code": "RW:eastern-province:ngoma",
+          "children": [
+            {
+              "name": "Gashanda",
+              "code": "RW:eastern-province:ngoma:gashanda"
+            },
+            {
+              "name": "Jarama",
+              "code": "RW:eastern-province:ngoma:jarama"
+            },
+            {
+              "name": "Karembo",
+              "code": "RW:eastern-province:ngoma:karembo"
+            },
+            {
+              "name": "Kazo",
+              "code": "RW:eastern-province:ngoma:kazo"
+            },
+            {
+              "name": "Kibungo",
+              "code": "RW:eastern-province:ngoma:kibungo"
+            },
+            {
+              "name": "Mugesera",
+              "code": "RW:eastern-province:ngoma:mugesera"
+            },
+            {
+              "name": "Murama",
+              "code": "RW:eastern-province:ngoma:murama"
+            },
+            {
+              "name": "Mutenderi",
+              "code": "RW:eastern-province:ngoma:mutenderi"
+            },
+            {
+              "name": "Remera",
+              "code": "RW:eastern-province:ngoma:remera"
+            },
+            {
+              "name": "Rukira",
+              "code": "RW:eastern-province:ngoma:rukira"
+            },
+            {
+              "name": "Rukumberi",
+              "code": "RW:eastern-province:ngoma:rukumberi"
+            },
+            {
+              "name": "Rurenge",
+              "code": "RW:eastern-province:ngoma:rurenge"
+            },
+            {
+              "name": "Sake",
+              "code": "RW:eastern-province:ngoma:sake"
+            },
+            {
+              "name": "Zaza",
+              "code": "RW:eastern-province:ngoma:zaza"
+            }
+          ]
+        },
+        {
+          "name": "Nyagatare",
+          "code": "RW:eastern-province:nyagatare",
+          "children": [
+            {
+              "name": "Gatunda",
+              "code": "RW:eastern-province:nyagatare:gatunda"
+            },
+            {
+              "name": "Karama",
+              "code": "RW:eastern-province:nyagatare:karama"
+            },
+            {
+              "name": "Karangazi",
+              "code": "RW:eastern-province:nyagatare:karangazi"
+            },
+            {
+              "name": "Katabagemu",
+              "code": "RW:eastern-province:nyagatare:katabagemu"
+            },
+            {
+              "name": "Kiyombe",
+              "code": "RW:eastern-province:nyagatare:kiyombe"
+            },
+            {
+              "name": "Matimba",
+              "code": "RW:eastern-province:nyagatare:matimba"
+            },
+            {
+              "name": "Mimuri",
+              "code": "RW:eastern-province:nyagatare:mimuri"
+            },
+            {
+              "name": "Mukama",
+              "code": "RW:eastern-province:nyagatare:mukama"
+            },
+            {
+              "name": "Musheri",
+              "code": "RW:eastern-province:nyagatare:musheri"
+            },
+            {
+              "name": "Nyagatare",
+              "code": "RW:eastern-province:nyagatare:nyagatare"
+            },
+            {
+              "name": "Rukomo",
+              "code": "RW:eastern-province:nyagatare:rukomo"
+            },
+            {
+              "name": "Rwempasha",
+              "code": "RW:eastern-province:nyagatare:rwempasha"
+            },
+            {
+              "name": "Rwimiyaga",
+              "code": "RW:eastern-province:nyagatare:rwimiyaga"
+            },
+            {
+              "name": "Tabagwe",
+              "code": "RW:eastern-province:nyagatare:tabagwe"
+            }
+          ]
+        },
+        {
+          "name": "Rwamagana",
+          "code": "RW:eastern-province:rwamagana",
+          "children": [
+            {
+              "name": "Fumbwe",
+              "code": "RW:eastern-province:rwamagana:fumbwe"
+            },
+            {
+              "name": "Gahengeri",
+              "code": "RW:eastern-province:rwamagana:gahengeri"
+            },
+            {
+              "name": "Gishali",
+              "code": "RW:eastern-province:rwamagana:gishali"
+            },
+            {
+              "name": "Karenge",
+              "code": "RW:eastern-province:rwamagana:karenge"
+            },
+            {
+              "name": "Kigabiro",
+              "code": "RW:eastern-province:rwamagana:kigabiro"
+            },
+            {
+              "name": "Muhazi",
+              "code": "RW:eastern-province:rwamagana:muhazi"
+            },
+            {
+              "name": "Munyaga",
+              "code": "RW:eastern-province:rwamagana:munyaga"
+            },
+            {
+              "name": "Munyiginya",
+              "code": "RW:eastern-province:rwamagana:munyiginya"
+            },
+            {
+              "name": "Musha",
+              "code": "RW:eastern-province:rwamagana:musha"
+            },
+            {
+              "name": "Muyumbu",
+              "code": "RW:eastern-province:rwamagana:muyumbu"
+            },
+            {
+              "name": "Mwulire",
+              "code": "RW:eastern-province:rwamagana:mwulire"
+            },
+            {
+              "name": "Nyakaliro",
+              "code": "RW:eastern-province:rwamagana:nyakaliro"
+            },
+            {
+              "name": "Nzige",
+              "code": "RW:eastern-province:rwamagana:nzige"
+            },
+            {
+              "name": "Rubona",
+              "code": "RW:eastern-province:rwamagana:rubona"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kigali City",
+      "code": "RW:kigali-city",
+      "children": [
+        {
+          "name": "Gasabo",
+          "code": "RW:kigali-city:gasabo",
+          "children": [
+            {
+              "name": "Bumbogo",
+              "code": "RW:kigali-city:gasabo:bumbogo"
+            },
+            {
+              "name": "Gatsata",
+              "code": "RW:kigali-city:gasabo:gatsata"
+            },
+            {
+              "name": "Gikomero",
+              "code": "RW:kigali-city:gasabo:gikomero"
+            },
+            {
+              "name": "Gisozi",
+              "code": "RW:kigali-city:gasabo:gisozi"
+            },
+            {
+              "name": "Jabana",
+              "code": "RW:kigali-city:gasabo:jabana"
+            },
+            {
+              "name": "Jali",
+              "code": "RW:kigali-city:gasabo:jali"
+            },
+            {
+              "name": "Kacyiru",
+              "code": "RW:kigali-city:gasabo:kacyiru"
+            },
+            {
+              "name": "Kimihurura",
+              "code": "RW:kigali-city:gasabo:kimihurura"
+            },
+            {
+              "name": "Kimironko",
+              "code": "RW:kigali-city:gasabo:kimironko"
+            },
+            {
+              "name": "Kinyinya",
+              "code": "RW:kigali-city:gasabo:kinyinya"
+            },
+            {
+              "name": "Ndera",
+              "code": "RW:kigali-city:gasabo:ndera"
+            },
+            {
+              "name": "Nduba",
+              "code": "RW:kigali-city:gasabo:nduba"
+            },
+            {
+              "name": "Remera",
+              "code": "RW:kigali-city:gasabo:remera"
+            },
+            {
+              "name": "Rusororo",
+              "code": "RW:kigali-city:gasabo:rusororo"
+            },
+            {
+              "name": "Rutunga",
+              "code": "RW:kigali-city:gasabo:rutunga"
+            }
+          ]
+        },
+        {
+          "name": "Kicukiro",
+          "code": "RW:kigali-city:kicukiro",
+          "children": [
+            {
+              "name": "Gahanga",
+              "code": "RW:kigali-city:kicukiro:gahanga"
+            },
+            {
+              "name": "Gatenga",
+              "code": "RW:kigali-city:kicukiro:gatenga"
+            },
+            {
+              "name": "Gikondo",
+              "code": "RW:kigali-city:kicukiro:gikondo"
+            },
+            {
+              "name": "Kagarama",
+              "code": "RW:kigali-city:kicukiro:kagarama"
+            },
+            {
+              "name": "Kanombe",
+              "code": "RW:kigali-city:kicukiro:kanombe"
+            },
+            {
+              "name": "Kicukiro",
+              "code": "RW:kigali-city:kicukiro:kicukiro"
+            },
+            {
+              "name": "Kigarama",
+              "code": "RW:kigali-city:kicukiro:kigarama"
+            },
+            {
+              "name": "Masaka",
+              "code": "RW:kigali-city:kicukiro:masaka"
+            },
+            {
+              "name": "Niboye",
+              "code": "RW:kigali-city:kicukiro:niboye"
+            },
+            {
+              "name": "Nyarugunga",
+              "code": "RW:kigali-city:kicukiro:nyarugunga"
+            }
+          ]
+        },
+        {
+          "name": "Nyarugenge",
+          "code": "RW:kigali-city:nyarugenge",
+          "children": [
+            {
+              "name": "Gitega",
+              "code": "RW:kigali-city:nyarugenge:gitega"
+            },
+            {
+              "name": "Kanyinya",
+              "code": "RW:kigali-city:nyarugenge:kanyinya"
+            },
+            {
+              "name": "Kigali",
+              "code": "RW:kigali-city:nyarugenge:kigali"
+            },
+            {
+              "name": "Kimisagara",
+              "code": "RW:kigali-city:nyarugenge:kimisagara"
+            },
+            {
+              "name": "Mageregere",
+              "code": "RW:kigali-city:nyarugenge:mageregere"
+            },
+            {
+              "name": "Muhima",
+              "code": "RW:kigali-city:nyarugenge:muhima"
+            },
+            {
+              "name": "Nyakabanda",
+              "code": "RW:kigali-city:nyarugenge:nyakabanda"
+            },
+            {
+              "name": "Nyamirambo",
+              "code": "RW:kigali-city:nyarugenge:nyamirambo"
+            },
+            {
+              "name": "Nyarugenge",
+              "code": "RW:kigali-city:nyarugenge:nyarugenge"
+            },
+            {
+              "name": "Rwezamenyo",
+              "code": "RW:kigali-city:nyarugenge:rwezamenyo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Northern Province",
+      "code": "RW:northern-province",
+      "children": [
+        {
+          "name": "Burera",
+          "code": "RW:northern-province:burera",
+          "children": [
+            {
+              "name": "Bungwe",
+              "code": "RW:northern-province:burera:bungwe"
+            },
+            {
+              "name": "Butaro",
+              "code": "RW:northern-province:burera:butaro"
+            },
+            {
+              "name": "Cyanika",
+              "code": "RW:northern-province:burera:cyanika"
+            },
+            {
+              "name": "Cyeru",
+              "code": "RW:northern-province:burera:cyeru"
+            },
+            {
+              "name": "Gahunga",
+              "code": "RW:northern-province:burera:gahunga"
+            },
+            {
+              "name": "Gatebe",
+              "code": "RW:northern-province:burera:gatebe"
+            },
+            {
+              "name": "Gitovu",
+              "code": "RW:northern-province:burera:gitovu"
+            },
+            {
+              "name": "Kagogo",
+              "code": "RW:northern-province:burera:kagogo"
+            },
+            {
+              "name": "Kinoni",
+              "code": "RW:northern-province:burera:kinoni"
+            },
+            {
+              "name": "Kinyababa",
+              "code": "RW:northern-province:burera:kinyababa"
+            },
+            {
+              "name": "Kivuye",
+              "code": "RW:northern-province:burera:kivuye"
+            },
+            {
+              "name": "Nemba",
+              "code": "RW:northern-province:burera:nemba"
+            },
+            {
+              "name": "Rugarama",
+              "code": "RW:northern-province:burera:rugarama"
+            },
+            {
+              "name": "Rugengabari",
+              "code": "RW:northern-province:burera:rugengabari"
+            },
+            {
+              "name": "Ruhunde",
+              "code": "RW:northern-province:burera:ruhunde"
+            },
+            {
+              "name": "Rusarabuye",
+              "code": "RW:northern-province:burera:rusarabuye"
+            },
+            {
+              "name": "Rwerere",
+              "code": "RW:northern-province:burera:rwerere"
+            }
+          ]
+        },
+        {
+          "name": "Gakenke",
+          "code": "RW:northern-province:gakenke",
+          "children": [
+            {
+              "name": "Busengo",
+              "code": "RW:northern-province:gakenke:busengo"
+            },
+            {
+              "name": "Coko",
+              "code": "RW:northern-province:gakenke:coko"
+            },
+            {
+              "name": "Cyabingo",
+              "code": "RW:northern-province:gakenke:cyabingo"
+            },
+            {
+              "name": "Gakenke",
+              "code": "RW:northern-province:gakenke:gakenke"
+            },
+            {
+              "name": "Gashenyi",
+              "code": "RW:northern-province:gakenke:gashenyi"
+            },
+            {
+              "name": "Janja",
+              "code": "RW:northern-province:gakenke:janja"
+            },
+            {
+              "name": "Kamubuga",
+              "code": "RW:northern-province:gakenke:kamubuga"
+            },
+            {
+              "name": "Karambo",
+              "code": "RW:northern-province:gakenke:karambo"
+            },
+            {
+              "name": "Kivuruga",
+              "code": "RW:northern-province:gakenke:kivuruga"
+            },
+            {
+              "name": "Mataba",
+              "code": "RW:northern-province:gakenke:mataba"
+            },
+            {
+              "name": "Minazi",
+              "code": "RW:northern-province:gakenke:minazi"
+            },
+            {
+              "name": "Mugunga",
+              "code": "RW:northern-province:gakenke:mugunga"
+            },
+            {
+              "name": "Muhondo",
+              "code": "RW:northern-province:gakenke:muhondo"
+            },
+            {
+              "name": "Muyongwe",
+              "code": "RW:northern-province:gakenke:muyongwe"
+            },
+            {
+              "name": "Muzo",
+              "code": "RW:northern-province:gakenke:muzo"
+            },
+            {
+              "name": "Nemba",
+              "code": "RW:northern-province:gakenke:nemba"
+            },
+            {
+              "name": "Ruli",
+              "code": "RW:northern-province:gakenke:ruli"
+            },
+            {
+              "name": "Rusasa",
+              "code": "RW:northern-province:gakenke:rusasa"
+            },
+            {
+              "name": "Rushashi",
+              "code": "RW:northern-province:gakenke:rushashi"
+            }
+          ]
+        },
+        {
+          "name": "Gicumbi",
+          "code": "RW:northern-province:gicumbi",
+          "children": [
+            {
+              "name": "Bukure",
+              "code": "RW:northern-province:gicumbi:bukure"
+            },
+            {
+              "name": "Bwisige",
+              "code": "RW:northern-province:gicumbi:bwisige"
+            },
+            {
+              "name": "Byumba",
+              "code": "RW:northern-province:gicumbi:byumba"
+            },
+            {
+              "name": "Cyumba",
+              "code": "RW:northern-province:gicumbi:cyumba"
+            },
+            {
+              "name": "Giti",
+              "code": "RW:northern-province:gicumbi:giti"
+            },
+            {
+              "name": "Kageyo",
+              "code": "RW:northern-province:gicumbi:kageyo"
+            },
+            {
+              "name": "Kaniga",
+              "code": "RW:northern-province:gicumbi:kaniga"
+            },
+            {
+              "name": "Manyagiro",
+              "code": "RW:northern-province:gicumbi:manyagiro"
+            },
+            {
+              "name": "Miyove",
+              "code": "RW:northern-province:gicumbi:miyove"
+            },
+            {
+              "name": "Mukarange",
+              "code": "RW:northern-province:gicumbi:mukarange"
+            },
+            {
+              "name": "Muko",
+              "code": "RW:northern-province:gicumbi:muko"
+            },
+            {
+              "name": "Mutete",
+              "code": "RW:northern-province:gicumbi:mutete"
+            },
+            {
+              "name": "Nyamiyaga",
+              "code": "RW:northern-province:gicumbi:nyamiyaga"
+            },
+            {
+              "name": "Nyankenke",
+              "code": "RW:northern-province:gicumbi:nyankenke"
+            },
+            {
+              "name": "Rubaya",
+              "code": "RW:northern-province:gicumbi:rubaya"
+            },
+            {
+              "name": "Rukomo",
+              "code": "RW:northern-province:gicumbi:rukomo"
+            },
+            {
+              "name": "Rushaki",
+              "code": "RW:northern-province:gicumbi:rushaki"
+            },
+            {
+              "name": "Rutare",
+              "code": "RW:northern-province:gicumbi:rutare"
+            },
+            {
+              "name": "Ruvune",
+              "code": "RW:northern-province:gicumbi:ruvune"
+            },
+            {
+              "name": "Rwamiko",
+              "code": "RW:northern-province:gicumbi:rwamiko"
+            },
+            {
+              "name": "Shangasha",
+              "code": "RW:northern-province:gicumbi:shangasha"
+            }
+          ]
+        },
+        {
+          "name": "Musanze",
+          "code": "RW:northern-province:musanze",
+          "children": [
+            {
+              "name": "Busogo",
+              "code": "RW:northern-province:musanze:busogo"
+            },
+            {
+              "name": "Cyuve",
+              "code": "RW:northern-province:musanze:cyuve"
+            },
+            {
+              "name": "Gacaca",
+              "code": "RW:northern-province:musanze:gacaca"
+            },
+            {
+              "name": "Gashaki",
+              "code": "RW:northern-province:musanze:gashaki"
+            },
+            {
+              "name": "Gataraga",
+              "code": "RW:northern-province:musanze:gataraga"
+            },
+            {
+              "name": "Kimonyi",
+              "code": "RW:northern-province:musanze:kimonyi"
+            },
+            {
+              "name": "Kinigi",
+              "code": "RW:northern-province:musanze:kinigi"
+            },
+            {
+              "name": "Muhoza",
+              "code": "RW:northern-province:musanze:muhoza"
+            },
+            {
+              "name": "Muko",
+              "code": "RW:northern-province:musanze:muko"
+            },
+            {
+              "name": "Musanze",
+              "code": "RW:northern-province:musanze:musanze"
+            },
+            {
+              "name": "Nkotsi",
+              "code": "RW:northern-province:musanze:nkotsi"
+            },
+            {
+              "name": "Nyange",
+              "code": "RW:northern-province:musanze:nyange"
+            },
+            {
+              "name": "Remera",
+              "code": "RW:northern-province:musanze:remera"
+            },
+            {
+              "name": "Rwaza",
+              "code": "RW:northern-province:musanze:rwaza"
+            },
+            {
+              "name": "Shingiro",
+              "code": "RW:northern-province:musanze:shingiro"
+            }
+          ]
+        },
+        {
+          "name": "Rulindo",
+          "code": "RW:northern-province:rulindo",
+          "children": [
+            {
+              "name": "Base",
+              "code": "RW:northern-province:rulindo:base"
+            },
+            {
+              "name": "Burega",
+              "code": "RW:northern-province:rulindo:burega"
+            },
+            {
+              "name": "Bushoki",
+              "code": "RW:northern-province:rulindo:bushoki"
+            },
+            {
+              "name": "Buyoga",
+              "code": "RW:northern-province:rulindo:buyoga"
+            },
+            {
+              "name": "Cyinzuzi",
+              "code": "RW:northern-province:rulindo:cyinzuzi"
+            },
+            {
+              "name": "Cyungo",
+              "code": "RW:northern-province:rulindo:cyungo"
+            },
+            {
+              "name": "Kinihira",
+              "code": "RW:northern-province:rulindo:kinihira"
+            },
+            {
+              "name": "Kisaro",
+              "code": "RW:northern-province:rulindo:kisaro"
+            },
+            {
+              "name": "Masoro",
+              "code": "RW:northern-province:rulindo:masoro"
+            },
+            {
+              "name": "Mbogo",
+              "code": "RW:northern-province:rulindo:mbogo"
+            },
+            {
+              "name": "Murambi",
+              "code": "RW:northern-province:rulindo:murambi"
+            },
+            {
+              "name": "Ngoma",
+              "code": "RW:northern-province:rulindo:ngoma"
+            },
+            {
+              "name": "Ntarabana",
+              "code": "RW:northern-province:rulindo:ntarabana"
+            },
+            {
+              "name": "Rukozo",
+              "code": "RW:northern-province:rulindo:rukozo"
+            },
+            {
+              "name": "Rusiga",
+              "code": "RW:northern-province:rulindo:rusiga"
+            },
+            {
+              "name": "Shyrongi",
+              "code": "RW:northern-province:rulindo:shyrongi"
+            },
+            {
+              "name": "Tumba",
+              "code": "RW:northern-province:rulindo:tumba"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Southern Province",
+      "code": "RW:southern-province",
+      "children": [
+        {
+          "name": "Gisagara",
+          "code": "RW:southern-province:gisagara",
+          "children": [
+            {
+              "name": "Gikonko",
+              "code": "RW:southern-province:gisagara:gikonko"
+            },
+            {
+              "name": "Gishubi",
+              "code": "RW:southern-province:gisagara:gishubi"
+            },
+            {
+              "name": "Kansi",
+              "code": "RW:southern-province:gisagara:kansi"
+            },
+            {
+              "name": "Kibirizi",
+              "code": "RW:southern-province:gisagara:kibirizi"
+            },
+            {
+              "name": "Kigembe",
+              "code": "RW:southern-province:gisagara:kigembe"
+            },
+            {
+              "name": "Mamba",
+              "code": "RW:southern-province:gisagara:mamba"
+            },
+            {
+              "name": "Muganza",
+              "code": "RW:southern-province:gisagara:muganza"
+            },
+            {
+              "name": "Mugombwa",
+              "code": "RW:southern-province:gisagara:mugombwa"
+            },
+            {
+              "name": "Mukindo",
+              "code": "RW:southern-province:gisagara:mukindo"
+            },
+            {
+              "name": "Musha",
+              "code": "RW:southern-province:gisagara:musha"
+            },
+            {
+              "name": "Ndora",
+              "code": "RW:southern-province:gisagara:ndora"
+            },
+            {
+              "name": "Nyanza",
+              "code": "RW:southern-province:gisagara:nyanza"
+            },
+            {
+              "name": "Save",
+              "code": "RW:southern-province:gisagara:save"
+            }
+          ]
+        },
+        {
+          "name": "Huye",
+          "code": "RW:southern-province:huye",
+          "children": [
+            {
+              "name": "Gishamvu",
+              "code": "RW:southern-province:huye:gishamvu"
+            },
+            {
+              "name": "Huye",
+              "code": "RW:southern-province:huye:huye"
+            },
+            {
+              "name": "Karama",
+              "code": "RW:southern-province:huye:karama"
+            },
+            {
+              "name": "Kigoma",
+              "code": "RW:southern-province:huye:kigoma"
+            },
+            {
+              "name": "Kinazi",
+              "code": "RW:southern-province:huye:kinazi"
+            },
+            {
+              "name": "Maraba",
+              "code": "RW:southern-province:huye:maraba"
+            },
+            {
+              "name": "Mbazi",
+              "code": "RW:southern-province:huye:mbazi"
+            },
+            {
+              "name": "Mukura",
+              "code": "RW:southern-province:huye:mukura"
+            },
+            {
+              "name": "Ngoma",
+              "code": "RW:southern-province:huye:ngoma"
+            },
+            {
+              "name": "Ruhashya",
+              "code": "RW:southern-province:huye:ruhashya"
+            },
+            {
+              "name": "Rusatira",
+              "code": "RW:southern-province:huye:rusatira"
+            },
+            {
+              "name": "Rwaniro",
+              "code": "RW:southern-province:huye:rwaniro"
+            },
+            {
+              "name": "Simbi",
+              "code": "RW:southern-province:huye:simbi"
+            },
+            {
+              "name": "Tumba",
+              "code": "RW:southern-province:huye:tumba"
+            }
+          ]
+        },
+        {
+          "name": "Kamonyi",
+          "code": "RW:southern-province:kamonyi",
+          "children": [
+            {
+              "name": "Gacurabwenge",
+              "code": "RW:southern-province:kamonyi:gacurabwenge"
+            },
+            {
+              "name": "Karama",
+              "code": "RW:southern-province:kamonyi:karama"
+            },
+            {
+              "name": "Kayenzi",
+              "code": "RW:southern-province:kamonyi:kayenzi"
+            },
+            {
+              "name": "Kayumbu",
+              "code": "RW:southern-province:kamonyi:kayumbu"
+            },
+            {
+              "name": "Mugina",
+              "code": "RW:southern-province:kamonyi:mugina"
+            },
+            {
+              "name": "Musambira",
+              "code": "RW:southern-province:kamonyi:musambira"
+            },
+            {
+              "name": "Ngamba",
+              "code": "RW:southern-province:kamonyi:ngamba"
+            },
+            {
+              "name": "Nyamiyaga",
+              "code": "RW:southern-province:kamonyi:nyamiyaga"
+            },
+            {
+              "name": "Nyarubaka",
+              "code": "RW:southern-province:kamonyi:nyarubaka"
+            },
+            {
+              "name": "Rugarika",
+              "code": "RW:southern-province:kamonyi:rugarika"
+            },
+            {
+              "name": "Rukoma",
+              "code": "RW:southern-province:kamonyi:rukoma"
+            },
+            {
+              "name": "Runda",
+              "code": "RW:southern-province:kamonyi:runda"
+            }
+          ]
+        },
+        {
+          "name": "Muhanga",
+          "code": "RW:southern-province:muhanga",
+          "children": [
+            {
+              "name": "Cyeza",
+              "code": "RW:southern-province:muhanga:cyeza"
+            },
+            {
+              "name": "Kabacuzi",
+              "code": "RW:southern-province:muhanga:kabacuzi"
+            },
+            {
+              "name": "Kibangu",
+              "code": "RW:southern-province:muhanga:kibangu"
+            },
+            {
+              "name": "Kiyumba",
+              "code": "RW:southern-province:muhanga:kiyumba"
+            },
+            {
+              "name": "Muhanga",
+              "code": "RW:southern-province:muhanga:muhanga"
+            },
+            {
+              "name": "Mushishiro",
+              "code": "RW:southern-province:muhanga:mushishiro"
+            },
+            {
+              "name": "Nyabinoni",
+              "code": "RW:southern-province:muhanga:nyabinoni"
+            },
+            {
+              "name": "Nyamabuye",
+              "code": "RW:southern-province:muhanga:nyamabuye"
+            },
+            {
+              "name": "Nyarusange",
+              "code": "RW:southern-province:muhanga:nyarusange"
+            },
+            {
+              "name": "Rongi",
+              "code": "RW:southern-province:muhanga:rongi"
+            },
+            {
+              "name": "Rugendabari",
+              "code": "RW:southern-province:muhanga:rugendabari"
+            },
+            {
+              "name": "Shyogwe",
+              "code": "RW:southern-province:muhanga:shyogwe"
+            }
+          ]
+        },
+        {
+          "name": "Nyamagabe",
+          "code": "RW:southern-province:nyamagabe",
+          "children": [
+            {
+              "name": "Buruhukiro",
+              "code": "RW:southern-province:nyamagabe:buruhukiro"
+            },
+            {
+              "name": "Cyanika",
+              "code": "RW:southern-province:nyamagabe:cyanika"
+            },
+            {
+              "name": "Gasaka",
+              "code": "RW:southern-province:nyamagabe:gasaka"
+            },
+            {
+              "name": "Gatare",
+              "code": "RW:southern-province:nyamagabe:gatare"
+            },
+            {
+              "name": "Kaduha",
+              "code": "RW:southern-province:nyamagabe:kaduha"
+            },
+            {
+              "name": "Kamegeri",
+              "code": "RW:southern-province:nyamagabe:kamegeri"
+            },
+            {
+              "name": "Kibirizi",
+              "code": "RW:southern-province:nyamagabe:kibirizi"
+            },
+            {
+              "name": "Kibumbwe",
+              "code": "RW:southern-province:nyamagabe:kibumbwe"
+            },
+            {
+              "name": "Kitabi",
+              "code": "RW:southern-province:nyamagabe:kitabi"
+            },
+            {
+              "name": "Mbazi",
+              "code": "RW:southern-province:nyamagabe:mbazi"
+            },
+            {
+              "name": "Mugano",
+              "code": "RW:southern-province:nyamagabe:mugano"
+            },
+            {
+              "name": "Musange",
+              "code": "RW:southern-province:nyamagabe:musange"
+            },
+            {
+              "name": "Musebeya",
+              "code": "RW:southern-province:nyamagabe:musebeya"
+            },
+            {
+              "name": "Mushubi",
+              "code": "RW:southern-province:nyamagabe:mushubi"
+            },
+            {
+              "name": "Nkomane",
+              "code": "RW:southern-province:nyamagabe:nkomane"
+            },
+            {
+              "name": "Tare",
+              "code": "RW:southern-province:nyamagabe:tare"
+            },
+            {
+              "name": "Uwinkingi",
+              "code": "RW:southern-province:nyamagabe:uwinkingi"
+            }
+          ]
+        },
+        {
+          "name": "Nyanza",
+          "code": "RW:southern-province:nyanza",
+          "children": [
+            {
+              "name": "Busasamana",
+              "code": "RW:southern-province:nyanza:busasamana"
+            },
+            {
+              "name": "Busoro",
+              "code": "RW:southern-province:nyanza:busoro"
+            },
+            {
+              "name": "Cyabakamyi",
+              "code": "RW:southern-province:nyanza:cyabakamyi"
+            },
+            {
+              "name": "Kibilizi",
+              "code": "RW:southern-province:nyanza:kibilizi"
+            },
+            {
+              "name": "Kigoma",
+              "code": "RW:southern-province:nyanza:kigoma"
+            },
+            {
+              "name": "Mukingo",
+              "code": "RW:southern-province:nyanza:mukingo"
+            },
+            {
+              "name": "Muyira",
+              "code": "RW:southern-province:nyanza:muyira"
+            },
+            {
+              "name": "Ntyazo",
+              "code": "RW:southern-province:nyanza:ntyazo"
+            },
+            {
+              "name": "Nyagisozi",
+              "code": "RW:southern-province:nyanza:nyagisozi"
+            },
+            {
+              "name": "Rwabicuma",
+              "code": "RW:southern-province:nyanza:rwabicuma"
+            }
+          ]
+        },
+        {
+          "name": "Nyaruguru",
+          "code": "RW:southern-province:nyaruguru",
+          "children": [
+            {
+              "name": "Busanze",
+              "code": "RW:southern-province:nyaruguru:busanze"
+            },
+            {
+              "name": "Cyahinda",
+              "code": "RW:southern-province:nyaruguru:cyahinda"
+            },
+            {
+              "name": "Kibeho",
+              "code": "RW:southern-province:nyaruguru:kibeho"
+            },
+            {
+              "name": "Kivu",
+              "code": "RW:southern-province:nyaruguru:kivu"
+            },
+            {
+              "name": "Mata",
+              "code": "RW:southern-province:nyaruguru:mata"
+            },
+            {
+              "name": "Muganza",
+              "code": "RW:southern-province:nyaruguru:muganza"
+            },
+            {
+              "name": "Munini",
+              "code": "RW:southern-province:nyaruguru:munini"
+            },
+            {
+              "name": "Ngera",
+              "code": "RW:southern-province:nyaruguru:ngera"
+            },
+            {
+              "name": "Ngoma",
+              "code": "RW:southern-province:nyaruguru:ngoma"
+            },
+            {
+              "name": "Nyabimata",
+              "code": "RW:southern-province:nyaruguru:nyabimata"
+            },
+            {
+              "name": "Nyagisozi",
+              "code": "RW:southern-province:nyaruguru:nyagisozi"
+            },
+            {
+              "name": "Ruheru",
+              "code": "RW:southern-province:nyaruguru:ruheru"
+            },
+            {
+              "name": "Ruramba",
+              "code": "RW:southern-province:nyaruguru:ruramba"
+            },
+            {
+              "name": "Rusenge",
+              "code": "RW:southern-province:nyaruguru:rusenge"
+            }
+          ]
+        },
+        {
+          "name": "Ruhango",
+          "code": "RW:southern-province:ruhango",
+          "children": [
+            {
+              "name": "Bweramana",
+              "code": "RW:southern-province:ruhango:bweramana"
+            },
+            {
+              "name": "Byimana",
+              "code": "RW:southern-province:ruhango:byimana"
+            },
+            {
+              "name": "Kabagali",
+              "code": "RW:southern-province:ruhango:kabagali"
+            },
+            {
+              "name": "Kinazi",
+              "code": "RW:southern-province:ruhango:kinazi"
+            },
+            {
+              "name": "Kinihira",
+              "code": "RW:southern-province:ruhango:kinihira"
+            },
+            {
+              "name": "Mbuye",
+              "code": "RW:southern-province:ruhango:mbuye"
+            },
+            {
+              "name": "Mwendo",
+              "code": "RW:southern-province:ruhango:mwendo"
+            },
+            {
+              "name": "Ntongwe",
+              "code": "RW:southern-province:ruhango:ntongwe"
+            },
+            {
+              "name": "Ruhango",
+              "code": "RW:southern-province:ruhango:ruhango"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Western Province",
+      "code": "RW:western-province",
+      "children": [
+        {
+          "name": "Karongi",
+          "code": "RW:western-province:karongi",
+          "children": [
+            {
+              "name": "Bwishyura",
+              "code": "RW:western-province:karongi:bwishyura"
+            },
+            {
+              "name": "Gashari",
+              "code": "RW:western-province:karongi:gashari"
+            },
+            {
+              "name": "Gishyita",
+              "code": "RW:western-province:karongi:gishyita"
+            },
+            {
+              "name": "Gitesi",
+              "code": "RW:western-province:karongi:gitesi"
+            },
+            {
+              "name": "Mubuga",
+              "code": "RW:western-province:karongi:mubuga"
+            },
+            {
+              "name": "Murambi",
+              "code": "RW:western-province:karongi:murambi"
+            },
+            {
+              "name": "Murundi",
+              "code": "RW:western-province:karongi:murundi"
+            },
+            {
+              "name": "Mutuntu",
+              "code": "RW:western-province:karongi:mutuntu"
+            },
+            {
+              "name": "Rubengera",
+              "code": "RW:western-province:karongi:rubengera"
+            },
+            {
+              "name": "Rugabano",
+              "code": "RW:western-province:karongi:rugabano"
+            },
+            {
+              "name": "Ruganda",
+              "code": "RW:western-province:karongi:ruganda"
+            },
+            {
+              "name": "Rwankuba",
+              "code": "RW:western-province:karongi:rwankuba"
+            },
+            {
+              "name": "Twumba",
+              "code": "RW:western-province:karongi:twumba"
+            }
+          ]
+        },
+        {
+          "name": "Ngororero",
+          "code": "RW:western-province:ngororero",
+          "children": [
+            {
+              "name": "Bwira",
+              "code": "RW:western-province:ngororero:bwira"
+            },
+            {
+              "name": "Gatumba",
+              "code": "RW:western-province:ngororero:gatumba"
+            },
+            {
+              "name": "Hindiro",
+              "code": "RW:western-province:ngororero:hindiro"
+            },
+            {
+              "name": "Kabaya",
+              "code": "RW:western-province:ngororero:kabaya"
+            },
+            {
+              "name": "Kageyo",
+              "code": "RW:western-province:ngororero:kageyo"
+            },
+            {
+              "name": "Kavumu",
+              "code": "RW:western-province:ngororero:kavumu"
+            },
+            {
+              "name": "Matyazo",
+              "code": "RW:western-province:ngororero:matyazo"
+            },
+            {
+              "name": "Muhanda",
+              "code": "RW:western-province:ngororero:muhanda"
+            },
+            {
+              "name": "Muhororo",
+              "code": "RW:western-province:ngororero:muhororo"
+            },
+            {
+              "name": "Ndaro",
+              "code": "RW:western-province:ngororero:ndaro"
+            },
+            {
+              "name": "Ngororero",
+              "code": "RW:western-province:ngororero:ngororero"
+            },
+            {
+              "name": "Nyange",
+              "code": "RW:western-province:ngororero:nyange"
+            },
+            {
+              "name": "Sovu",
+              "code": "RW:western-province:ngororero:sovu"
+            }
+          ]
+        },
+        {
+          "name": "Nyabihu",
+          "code": "RW:western-province:nyabihu",
+          "children": [
+            {
+              "name": "Bigogwe",
+              "code": "RW:western-province:nyabihu:bigogwe"
+            },
+            {
+              "name": "Jenda",
+              "code": "RW:western-province:nyabihu:jenda"
+            },
+            {
+              "name": "Jomba",
+              "code": "RW:western-province:nyabihu:jomba"
+            },
+            {
+              "name": "Kabatwa",
+              "code": "RW:western-province:nyabihu:kabatwa"
+            },
+            {
+              "name": "Karago",
+              "code": "RW:western-province:nyabihu:karago"
+            },
+            {
+              "name": "Kintobo",
+              "code": "RW:western-province:nyabihu:kintobo"
+            },
+            {
+              "name": "Mukamira",
+              "code": "RW:western-province:nyabihu:mukamira"
+            },
+            {
+              "name": "Muringa",
+              "code": "RW:western-province:nyabihu:muringa"
+            },
+            {
+              "name": "Rambura",
+              "code": "RW:western-province:nyabihu:rambura"
+            },
+            {
+              "name": "Rugera",
+              "code": "RW:western-province:nyabihu:rugera"
+            },
+            {
+              "name": "Rurembo",
+              "code": "RW:western-province:nyabihu:rurembo"
+            },
+            {
+              "name": "Shyira",
+              "code": "RW:western-province:nyabihu:shyira"
+            }
+          ]
+        },
+        {
+          "name": "Nyamasheke",
+          "code": "RW:western-province:nyamasheke",
+          "children": [
+            {
+              "name": "Bushekeri",
+              "code": "RW:western-province:nyamasheke:bushekeri"
+            },
+            {
+              "name": "Bushenge",
+              "code": "RW:western-province:nyamasheke:bushenge"
+            },
+            {
+              "name": "Cyato",
+              "code": "RW:western-province:nyamasheke:cyato"
+            },
+            {
+              "name": "Gihombo",
+              "code": "RW:western-province:nyamasheke:gihombo"
+            },
+            {
+              "name": "Kagano",
+              "code": "RW:western-province:nyamasheke:kagano"
+            },
+            {
+              "name": "Kanjongo",
+              "code": "RW:western-province:nyamasheke:kanjongo"
+            },
+            {
+              "name": "Karambi",
+              "code": "RW:western-province:nyamasheke:karambi"
+            },
+            {
+              "name": "Karengera",
+              "code": "RW:western-province:nyamasheke:karengera"
+            },
+            {
+              "name": "Kirimbi",
+              "code": "RW:western-province:nyamasheke:kirimbi"
+            },
+            {
+              "name": "Macuba",
+              "code": "RW:western-province:nyamasheke:macuba"
+            },
+            {
+              "name": "Mahembe",
+              "code": "RW:western-province:nyamasheke:mahembe"
+            },
+            {
+              "name": "Nyabitekeri",
+              "code": "RW:western-province:nyamasheke:nyabitekeri"
+            },
+            {
+              "name": "Rangiro",
+              "code": "RW:western-province:nyamasheke:rangiro"
+            },
+            {
+              "name": "Ruharambuga",
+              "code": "RW:western-province:nyamasheke:ruharambuga"
+            },
+            {
+              "name": "Shangi",
+              "code": "RW:western-province:nyamasheke:shangi"
+            }
+          ]
+        },
+        {
+          "name": "Rubavu",
+          "code": "RW:western-province:rubavu",
+          "children": [
+            {
+              "name": "Bugeshi",
+              "code": "RW:western-province:rubavu:bugeshi"
+            },
+            {
+              "name": "Busasamana",
+              "code": "RW:western-province:rubavu:busasamana"
+            },
+            {
+              "name": "Cyanzarwe",
+              "code": "RW:western-province:rubavu:cyanzarwe"
+            },
+            {
+              "name": "Gisenyi",
+              "code": "RW:western-province:rubavu:gisenyi"
+            },
+            {
+              "name": "Kanama",
+              "code": "RW:western-province:rubavu:kanama"
+            },
+            {
+              "name": "Kanzenze",
+              "code": "RW:western-province:rubavu:kanzenze"
+            },
+            {
+              "name": "Mudende",
+              "code": "RW:western-province:rubavu:mudende"
+            },
+            {
+              "name": "Nyakiriba",
+              "code": "RW:western-province:rubavu:nyakiriba"
+            },
+            {
+              "name": "Nyamyumba",
+              "code": "RW:western-province:rubavu:nyamyumba"
+            },
+            {
+              "name": "Nyundo",
+              "code": "RW:western-province:rubavu:nyundo"
+            },
+            {
+              "name": "Rubavu",
+              "code": "RW:western-province:rubavu:rubavu"
+            },
+            {
+              "name": "Rugerero",
+              "code": "RW:western-province:rubavu:rugerero"
+            }
+          ]
+        },
+        {
+          "name": "Rusizi",
+          "code": "RW:western-province:rusizi",
+          "children": [
+            {
+              "name": "Bugarama",
+              "code": "RW:western-province:rusizi:bugarama"
+            },
+            {
+              "name": "Butare",
+              "code": "RW:western-province:rusizi:butare"
+            },
+            {
+              "name": "Bweyeye",
+              "code": "RW:western-province:rusizi:bweyeye"
+            },
+            {
+              "name": "Gashonga",
+              "code": "RW:western-province:rusizi:gashonga"
+            },
+            {
+              "name": "Giheke",
+              "code": "RW:western-province:rusizi:giheke"
+            },
+            {
+              "name": "Gihundwe",
+              "code": "RW:western-province:rusizi:gihundwe"
+            },
+            {
+              "name": "Gikundamvura",
+              "code": "RW:western-province:rusizi:gikundamvura"
+            },
+            {
+              "name": "Gitambi",
+              "code": "RW:western-province:rusizi:gitambi"
+            },
+            {
+              "name": "Kamembe",
+              "code": "RW:western-province:rusizi:kamembe"
+            },
+            {
+              "name": "Muganza",
+              "code": "RW:western-province:rusizi:muganza"
+            },
+            {
+              "name": "Mururu",
+              "code": "RW:western-province:rusizi:mururu"
+            },
+            {
+              "name": "Nkanka",
+              "code": "RW:western-province:rusizi:nkanka"
+            },
+            {
+              "name": "Nkombo",
+              "code": "RW:western-province:rusizi:nkombo"
+            },
+            {
+              "name": "Nkungu",
+              "code": "RW:western-province:rusizi:nkungu"
+            },
+            {
+              "name": "Nyakabuye",
+              "code": "RW:western-province:rusizi:nyakabuye"
+            },
+            {
+              "name": "Nyakarenzo",
+              "code": "RW:western-province:rusizi:nyakarenzo"
+            },
+            {
+              "name": "Nzahaha",
+              "code": "RW:western-province:rusizi:nzahaha"
+            },
+            {
+              "name": "Rwimbogo",
+              "code": "RW:western-province:rusizi:rwimbogo"
+            }
+          ]
+        },
+        {
+          "name": "Rutsiro",
+          "code": "RW:western-province:rutsiro",
+          "children": [
+            {
+              "name": "Boneza",
+              "code": "RW:western-province:rutsiro:boneza"
+            },
+            {
+              "name": "Gihango",
+              "code": "RW:western-province:rutsiro:gihango"
+            },
+            {
+              "name": "Kigeyo",
+              "code": "RW:western-province:rutsiro:kigeyo"
+            },
+            {
+              "name": "Kivumu",
+              "code": "RW:western-province:rutsiro:kivumu"
+            },
+            {
+              "name": "Manihira",
+              "code": "RW:western-province:rutsiro:manihira"
+            },
+            {
+              "name": "Mukura",
+              "code": "RW:western-province:rutsiro:mukura"
+            },
+            {
+              "name": "Murunda",
+              "code": "RW:western-province:rutsiro:murunda"
+            },
+            {
+              "name": "Musasa",
+              "code": "RW:western-province:rutsiro:musasa"
+            },
+            {
+              "name": "Mushonyi",
+              "code": "RW:western-province:rutsiro:mushonyi"
+            },
+            {
+              "name": "Mushubati",
+              "code": "RW:western-province:rutsiro:mushubati"
+            },
+            {
+              "name": "Nyabirasi",
+              "code": "RW:western-province:rutsiro:nyabirasi"
+            },
+            {
+              "name": "Ruhango",
+              "code": "RW:western-province:rutsiro:ruhango"
+            },
+            {
+              "name": "Rusebeya",
+              "code": "RW:western-province:rutsiro:rusebeya"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expectedCounts": {
+    "admin1": 5,
+    "admin2": 30,
+    "admin3": 416
+  }
+}

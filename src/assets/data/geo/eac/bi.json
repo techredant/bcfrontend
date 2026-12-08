@@ -1,0 +1,2115 @@
+{
+  "country": "Burundi",
+  "iso": "BI",
+  "source": "burundi-map 2025 administrative structure: province, commune, and zone. https://github.com/Blixy4/burundi-map",
+  "levels": [
+    {
+      "field": "county",
+      "levelType": "admin1",
+      "label": "Province"
+    },
+    {
+      "field": "constituency",
+      "levelType": "admin2",
+      "label": "Commune"
+    },
+    {
+      "field": "ward",
+      "levelType": "admin3",
+      "label": "Zone"
+    }
+  ],
+  "units": [
+    {
+      "name": "Buhumuza",
+      "code": "BI:buhumuza",
+      "children": [
+        {
+          "name": "Butaganzwa",
+          "code": "BI:buhumuza:butaganzwa",
+          "children": [
+            {
+              "name": "Bisinde",
+              "code": "BI:buhumuza:butaganzwa:bisinde"
+            },
+            {
+              "name": "Biyorwa",
+              "code": "BI:buhumuza:butaganzwa:biyorwa"
+            },
+            {
+              "name": "Mugege",
+              "code": "BI:buhumuza:butaganzwa:mugege"
+            },
+            {
+              "name": "Muriza",
+              "code": "BI:buhumuza:butaganzwa:muriza"
+            },
+            {
+              "name": "Rugongo",
+              "code": "BI:buhumuza:butaganzwa:rugongo"
+            }
+          ]
+        },
+        {
+          "name": "Butihinda",
+          "code": "BI:buhumuza:butihinda",
+          "children": [
+            {
+              "name": "Burambira",
+              "code": "BI:buhumuza:butihinda:burambira"
+            },
+            {
+              "name": "Butarugera",
+              "code": "BI:buhumuza:butihinda:butarugera"
+            },
+            {
+              "name": "Butihinda",
+              "code": "BI:buhumuza:butihinda:butihinda"
+            },
+            {
+              "name": "Buvumbi",
+              "code": "BI:buhumuza:butihinda:buvumbi"
+            },
+            {
+              "name": "Gashoho",
+              "code": "BI:buhumuza:butihinda:gashoho"
+            },
+            {
+              "name": "Gisanze",
+              "code": "BI:buhumuza:butihinda:gisanze"
+            },
+            {
+              "name": "Giteranyi",
+              "code": "BI:buhumuza:butihinda:giteranyi"
+            },
+            {
+              "name": "Kamaramagambo",
+              "code": "BI:buhumuza:butihinda:kamaramagambo"
+            },
+            {
+              "name": "Masaka",
+              "code": "BI:buhumuza:butihinda:masaka"
+            },
+            {
+              "name": "Mugano",
+              "code": "BI:buhumuza:butihinda:mugano"
+            },
+            {
+              "name": "Nyagatovu",
+              "code": "BI:buhumuza:butihinda:nyagatovu"
+            },
+            {
+              "name": "Ruzo",
+              "code": "BI:buhumuza:butihinda:ruzo"
+            },
+            {
+              "name": "Tura",
+              "code": "BI:buhumuza:butihinda:tura"
+            }
+          ]
+        },
+        {
+          "name": "Cankuzo",
+          "code": "BI:buhumuza:cankuzo",
+          "children": [
+            {
+              "name": "Cankuzo",
+              "code": "BI:buhumuza:cankuzo:cankuzo"
+            },
+            {
+              "name": "Gitanga",
+              "code": "BI:buhumuza:cankuzo:gitanga"
+            },
+            {
+              "name": "Kigamba",
+              "code": "BI:buhumuza:cankuzo:kigamba"
+            },
+            {
+              "name": "Minyare",
+              "code": "BI:buhumuza:cankuzo:minyare"
+            }
+          ]
+        },
+        {
+          "name": "Gisagara",
+          "code": "BI:buhumuza:gisagara",
+          "children": [
+            {
+              "name": "Bumba",
+              "code": "BI:buhumuza:gisagara:bumba"
+            },
+            {
+              "name": "Camazi",
+              "code": "BI:buhumuza:gisagara:camazi"
+            },
+            {
+              "name": "Cendajuru",
+              "code": "BI:buhumuza:gisagara:cendajuru"
+            },
+            {
+              "name": "Gisagara",
+              "code": "BI:buhumuza:gisagara:gisagara"
+            },
+            {
+              "name": "Mishiha",
+              "code": "BI:buhumuza:gisagara:mishiha"
+            },
+            {
+              "name": "Mugera",
+              "code": "BI:buhumuza:gisagara:mugera"
+            },
+            {
+              "name": "Mwiruzi",
+              "code": "BI:buhumuza:gisagara:mwiruzi"
+            },
+            {
+              "name": "Nyamugari",
+              "code": "BI:buhumuza:gisagara:nyamugari"
+            },
+            {
+              "name": "Twinkwavu",
+              "code": "BI:buhumuza:gisagara:twinkwavu"
+            }
+          ]
+        },
+        {
+          "name": "Gisuru",
+          "code": "BI:buhumuza:gisuru",
+          "children": [
+            {
+              "name": "Gisuru",
+              "code": "BI:buhumuza:gisuru:gisuru"
+            },
+            {
+              "name": "Kabanga",
+              "code": "BI:buhumuza:gisuru:kabanga"
+            },
+            {
+              "name": "Kinyinya",
+              "code": "BI:buhumuza:gisuru:kinyinya"
+            },
+            {
+              "name": "Muhwazi",
+              "code": "BI:buhumuza:gisuru:muhwazi"
+            },
+            {
+              "name": "Ndemeka",
+              "code": "BI:buhumuza:gisuru:ndemeka"
+            },
+            {
+              "name": "Nyabitare",
+              "code": "BI:buhumuza:gisuru:nyabitare"
+            },
+            {
+              "name": "Nyabitsinda",
+              "code": "BI:buhumuza:gisuru:nyabitsinda"
+            },
+            {
+              "name": "Rukobe",
+              "code": "BI:buhumuza:gisuru:rukobe"
+            }
+          ]
+        },
+        {
+          "name": "Muyinga",
+          "code": "BI:buhumuza:muyinga",
+          "children": [
+            {
+              "name": "Buhinyuza",
+              "code": "BI:buhumuza:muyinga:buhinyuza"
+            },
+            {
+              "name": "Bwasare",
+              "code": "BI:buhumuza:muyinga:bwasare"
+            },
+            {
+              "name": "Cumba",
+              "code": "BI:buhumuza:muyinga:cumba"
+            },
+            {
+              "name": "Gasave",
+              "code": "BI:buhumuza:muyinga:gasave"
+            },
+            {
+              "name": "Gasorwe",
+              "code": "BI:buhumuza:muyinga:gasorwe"
+            },
+            {
+              "name": "Higiro",
+              "code": "BI:buhumuza:muyinga:higiro"
+            },
+            {
+              "name": "Jarama",
+              "code": "BI:buhumuza:muyinga:jarama"
+            },
+            {
+              "name": "Kayenzi",
+              "code": "BI:buhumuza:muyinga:kayenzi"
+            },
+            {
+              "name": "Kiremba",
+              "code": "BI:buhumuza:muyinga:kiremba"
+            },
+            {
+              "name": "Kiyanza",
+              "code": "BI:buhumuza:muyinga:kiyanza"
+            },
+            {
+              "name": "Munagano",
+              "code": "BI:buhumuza:muyinga:munagano"
+            },
+            {
+              "name": "Murama",
+              "code": "BI:buhumuza:muyinga:murama"
+            },
+            {
+              "name": "Muyinga",
+              "code": "BI:buhumuza:muyinga:muyinga"
+            },
+            {
+              "name": "Mwakiro",
+              "code": "BI:buhumuza:muyinga:mwakiro"
+            },
+            {
+              "name": "Rugabano",
+              "code": "BI:buhumuza:muyinga:rugabano"
+            },
+            {
+              "name": "Rugari",
+              "code": "BI:buhumuza:muyinga:rugari"
+            }
+          ]
+        },
+        {
+          "name": "Ruyigi",
+          "code": "BI:buhumuza:ruyigi",
+          "children": [
+            {
+              "name": "Busoro",
+              "code": "BI:buhumuza:ruyigi:busoro"
+            },
+            {
+              "name": "Butezi",
+              "code": "BI:buhumuza:ruyigi:butezi"
+            },
+            {
+              "name": "Bwagiriza",
+              "code": "BI:buhumuza:ruyigi:bwagiriza"
+            },
+            {
+              "name": "Bweru",
+              "code": "BI:buhumuza:ruyigi:bweru"
+            },
+            {
+              "name": "Kayongozi",
+              "code": "BI:buhumuza:ruyigi:kayongozi"
+            },
+            {
+              "name": "Kirambi",
+              "code": "BI:buhumuza:ruyigi:kirambi"
+            },
+            {
+              "name": "Mubira",
+              "code": "BI:buhumuza:ruyigi:mubira"
+            },
+            {
+              "name": "Rusengo",
+              "code": "BI:buhumuza:ruyigi:rusengo"
+            },
+            {
+              "name": "Ruyigi",
+              "code": "BI:buhumuza:ruyigi:ruyigi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Bujumbura",
+      "code": "BI:bujumbura",
+      "children": [
+        {
+          "name": "Bubanza",
+          "code": "BI:bujumbura:bubanza",
+          "children": [
+            {
+              "name": "Bubanza",
+              "code": "BI:bujumbura:bubanza:bubanza"
+            },
+            {
+              "name": "Buvyuko",
+              "code": "BI:bujumbura:bubanza:buvyuko"
+            },
+            {
+              "name": "Kivyuka",
+              "code": "BI:bujumbura:bubanza:kivyuka"
+            },
+            {
+              "name": "Mitakataka",
+              "code": "BI:bujumbura:bubanza:mitakataka"
+            },
+            {
+              "name": "Muramba",
+              "code": "BI:bujumbura:bubanza:muramba"
+            },
+            {
+              "name": "Musigati",
+              "code": "BI:bujumbura:bubanza:musigati"
+            },
+            {
+              "name": "Muyebe",
+              "code": "BI:bujumbura:bubanza:muyebe"
+            },
+            {
+              "name": "Ntamba",
+              "code": "BI:bujumbura:bubanza:ntamba"
+            }
+          ]
+        },
+        {
+          "name": "Bukinanyana",
+          "code": "BI:bujumbura:bukinanyana",
+          "children": [
+            {
+              "name": "Buganda",
+              "code": "BI:bujumbura:bukinanyana:buganda"
+            },
+            {
+              "name": "Buhayira",
+              "code": "BI:bujumbura:bukinanyana:buhayira"
+            },
+            {
+              "name": "Bumba",
+              "code": "BI:bujumbura:bukinanyana:bumba"
+            },
+            {
+              "name": "Buzirasazi",
+              "code": "BI:bujumbura:bukinanyana:buzirasazi"
+            },
+            {
+              "name": "Gahabura",
+              "code": "BI:bujumbura:bukinanyana:gahabura"
+            },
+            {
+              "name": "Masango",
+              "code": "BI:bujumbura:bukinanyana:masango"
+            },
+            {
+              "name": "Ndava",
+              "code": "BI:bujumbura:bukinanyana:ndava"
+            },
+            {
+              "name": "Ndora",
+              "code": "BI:bujumbura:bukinanyana:ndora"
+            },
+            {
+              "name": "Rusenda",
+              "code": "BI:bujumbura:bukinanyana:rusenda"
+            }
+          ]
+        },
+        {
+          "name": "Cibitoke",
+          "code": "BI:bujumbura:cibitoke",
+          "children": [
+            {
+              "name": "Buhindo",
+              "code": "BI:bujumbura:cibitoke:buhindo"
+            },
+            {
+              "name": "Cibitoke",
+              "code": "BI:bujumbura:cibitoke:cibitoke"
+            },
+            {
+              "name": "Kiramira",
+              "code": "BI:bujumbura:cibitoke:kiramira"
+            },
+            {
+              "name": "Murwi",
+              "code": "BI:bujumbura:cibitoke:murwi"
+            },
+            {
+              "name": "Ngoma",
+              "code": "BI:bujumbura:cibitoke:ngoma"
+            },
+            {
+              "name": "Rugombo",
+              "code": "BI:bujumbura:cibitoke:rugombo"
+            },
+            {
+              "name": "Rukana",
+              "code": "BI:bujumbura:cibitoke:rukana"
+            }
+          ]
+        },
+        {
+          "name": "Isare",
+          "code": "BI:bujumbura:isare",
+          "children": [
+            {
+              "name": "Kibuye",
+              "code": "BI:bujumbura:isare:kibuye"
+            },
+            {
+              "name": "Kirama",
+              "code": "BI:bujumbura:isare:kirama"
+            },
+            {
+              "name": "Mageyo",
+              "code": "BI:bujumbura:isare:mageyo"
+            },
+            {
+              "name": "Martyazo",
+              "code": "BI:bujumbura:isare:martyazo"
+            },
+            {
+              "name": "Mubimbi",
+              "code": "BI:bujumbura:isare:mubimbi"
+            },
+            {
+              "name": "Rushubi",
+              "code": "BI:bujumbura:isare:rushubi"
+            },
+            {
+              "name": "Ryarusera",
+              "code": "BI:bujumbura:isare:ryarusera"
+            }
+          ]
+        },
+        {
+          "name": "Mpanda",
+          "code": "BI:bujumbura:mpanda",
+          "children": [
+            {
+              "name": "Buringa",
+              "code": "BI:bujumbura:mpanda:buringa"
+            },
+            {
+              "name": "Butanuka",
+              "code": "BI:bujumbura:mpanda:butanuka"
+            },
+            {
+              "name": "Gihanga",
+              "code": "BI:bujumbura:mpanda:gihanga"
+            },
+            {
+              "name": "Mpanda",
+              "code": "BI:bujumbura:mpanda:mpanda"
+            },
+            {
+              "name": "Mudubugu",
+              "code": "BI:bujumbura:mpanda:mudubugu"
+            },
+            {
+              "name": "Musenyi",
+              "code": "BI:bujumbura:mpanda:musenyi"
+            },
+            {
+              "name": "Muzinda",
+              "code": "BI:bujumbura:mpanda:muzinda"
+            },
+            {
+              "name": "Ruce",
+              "code": "BI:bujumbura:mpanda:ruce"
+            },
+            {
+              "name": "Rugazi",
+              "code": "BI:bujumbura:mpanda:rugazi"
+            }
+          ]
+        },
+        {
+          "name": "Mugere",
+          "code": "BI:bujumbura:mugere",
+          "children": [
+            {
+              "name": "Buhanda",
+              "code": "BI:bujumbura:mugere:buhanda"
+            },
+            {
+              "name": "Gomvyi",
+              "code": "BI:bujumbura:mugere:gomvyi"
+            },
+            {
+              "name": "Kabezi",
+              "code": "BI:bujumbura:mugere:kabezi"
+            },
+            {
+              "name": "Kanyosha",
+              "code": "BI:bujumbura:mugere:kanyosha"
+            },
+            {
+              "name": "Kinindo",
+              "code": "BI:bujumbura:mugere:kinindo"
+            },
+            {
+              "name": "Kiyenzi",
+              "code": "BI:bujumbura:mugere:kiyenzi"
+            },
+            {
+              "name": "Mubone",
+              "code": "BI:bujumbura:mugere:mubone"
+            },
+            {
+              "name": "Musaga",
+              "code": "BI:bujumbura:mugere:musaga"
+            },
+            {
+              "name": "Ramba",
+              "code": "BI:bujumbura:mugere:ramba"
+            },
+            {
+              "name": "Ruyaga",
+              "code": "BI:bujumbura:mugere:ruyaga"
+            },
+            {
+              "name": "Ruziba",
+              "code": "BI:bujumbura:mugere:ruziba"
+            }
+          ]
+        },
+        {
+          "name": "Mugina",
+          "code": "BI:bujumbura:mugina",
+          "children": [
+            {
+              "name": "Buhoro",
+              "code": "BI:bujumbura:mugina:buhoro"
+            },
+            {
+              "name": "Butahana",
+              "code": "BI:bujumbura:mugina:butahana"
+            },
+            {
+              "name": "Mabayi",
+              "code": "BI:bujumbura:mugina:mabayi"
+            },
+            {
+              "name": "Mugina",
+              "code": "BI:bujumbura:mugina:mugina"
+            },
+            {
+              "name": "Nyamakarabo",
+              "code": "BI:bujumbura:mugina:nyamakarabo"
+            },
+            {
+              "name": "Rubona",
+              "code": "BI:bujumbura:mugina:rubona"
+            },
+            {
+              "name": "Rugajo",
+              "code": "BI:bujumbura:mugina:rugajo"
+            },
+            {
+              "name": "Ruhororo",
+              "code": "BI:bujumbura:mugina:ruhororo"
+            },
+            {
+              "name": "Ruziba",
+              "code": "BI:bujumbura:mugina:ruziba"
+            }
+          ]
+        },
+        {
+          "name": "Muhuta",
+          "code": "BI:bujumbura:muhuta",
+          "children": [
+            {
+              "name": "Bugarama",
+              "code": "BI:bujumbura:muhuta:bugarama"
+            },
+            {
+              "name": "Busenge",
+              "code": "BI:bujumbura:muhuta:busenge"
+            },
+            {
+              "name": "Gitaza",
+              "code": "BI:bujumbura:muhuta:gitaza"
+            },
+            {
+              "name": "Magara",
+              "code": "BI:bujumbura:muhuta:magara"
+            },
+            {
+              "name": "Muhuta",
+              "code": "BI:bujumbura:muhuta:muhuta"
+            },
+            {
+              "name": "Ruteme",
+              "code": "BI:bujumbura:muhuta:ruteme"
+            },
+            {
+              "name": "Rutongo",
+              "code": "BI:bujumbura:muhuta:rutongo"
+            }
+          ]
+        },
+        {
+          "name": "Mukaza",
+          "code": "BI:bujumbura:mukaza",
+          "children": [
+            {
+              "name": "Buyenzi",
+              "code": "BI:bujumbura:mukaza:buyenzi"
+            },
+            {
+              "name": "Bwiza",
+              "code": "BI:bujumbura:mukaza:bwiza"
+            },
+            {
+              "name": "Mukaza",
+              "code": "BI:bujumbura:mukaza:mukaza"
+            },
+            {
+              "name": "Muyira",
+              "code": "BI:bujumbura:mukaza:muyira"
+            },
+            {
+              "name": "Nyakabiga",
+              "code": "BI:bujumbura:mukaza:nyakabiga"
+            }
+          ]
+        },
+        {
+          "name": "Ntahangwa",
+          "code": "BI:bujumbura:ntahangwa",
+          "children": [
+            {
+              "name": "Benga",
+              "code": "BI:bujumbura:ntahangwa:benga"
+            },
+            {
+              "name": "Buterere",
+              "code": "BI:bujumbura:ntahangwa:buterere"
+            },
+            {
+              "name": "Cibitoke",
+              "code": "BI:bujumbura:ntahangwa:cibitoke"
+            },
+            {
+              "name": "Gatumba",
+              "code": "BI:bujumbura:ntahangwa:gatumba"
+            },
+            {
+              "name": "Gihosha",
+              "code": "BI:bujumbura:ntahangwa:gihosha"
+            },
+            {
+              "name": "Kamenge",
+              "code": "BI:bujumbura:ntahangwa:kamenge"
+            },
+            {
+              "name": "Kinama",
+              "code": "BI:bujumbura:ntahangwa:kinama"
+            },
+            {
+              "name": "Kirekura",
+              "code": "BI:bujumbura:ntahangwa:kirekura"
+            },
+            {
+              "name": "Mutimbuzi",
+              "code": "BI:bujumbura:ntahangwa:mutimbuzi"
+            },
+            {
+              "name": "Ngagara",
+              "code": "BI:bujumbura:ntahangwa:ngagara"
+            },
+            {
+              "name": "Nyambuye",
+              "code": "BI:bujumbura:ntahangwa:nyambuye"
+            },
+            {
+              "name": "Rubirizi",
+              "code": "BI:bujumbura:ntahangwa:rubirizi"
+            },
+            {
+              "name": "Rukaramu",
+              "code": "BI:bujumbura:ntahangwa:rukaramu"
+            }
+          ]
+        },
+        {
+          "name": "Rwibaga",
+          "code": "BI:bujumbura:rwibaga",
+          "children": [
+            {
+              "name": "Bikanka",
+              "code": "BI:bujumbura:rwibaga:bikanka"
+            },
+            {
+              "name": "Jenda",
+              "code": "BI:bujumbura:rwibaga:jenda"
+            },
+            {
+              "name": "Kankima",
+              "code": "BI:bujumbura:rwibaga:kankima"
+            },
+            {
+              "name": "Kigina",
+              "code": "BI:bujumbura:rwibaga:kigina"
+            },
+            {
+              "name": "Matara",
+              "code": "BI:bujumbura:rwibaga:matara"
+            },
+            {
+              "name": "Mugongo",
+              "code": "BI:bujumbura:rwibaga:mugongo"
+            },
+            {
+              "name": "Mukike",
+              "code": "BI:bujumbura:rwibaga:mukike"
+            },
+            {
+              "name": "Nyabibondo",
+              "code": "BI:bujumbura:rwibaga:nyabibondo"
+            },
+            {
+              "name": "Nyabiraba",
+              "code": "BI:bujumbura:rwibaga:nyabiraba"
+            },
+            {
+              "name": "Rukina",
+              "code": "BI:bujumbura:rwibaga:rukina"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Burunga",
+      "code": "BI:burunga",
+      "children": [
+        {
+          "name": "Bururi",
+          "code": "BI:burunga:bururi",
+          "children": [
+            {
+              "name": "Bamba",
+              "code": "BI:burunga:bururi:bamba"
+            },
+            {
+              "name": "Binyuro",
+              "code": "BI:burunga:bururi:binyuro"
+            },
+            {
+              "name": "Burunga",
+              "code": "BI:burunga:bururi:burunga"
+            },
+            {
+              "name": "Bururi",
+              "code": "BI:burunga:bururi:bururi"
+            },
+            {
+              "name": "Condi",
+              "code": "BI:burunga:bururi:condi"
+            },
+            {
+              "name": "Gitsiro",
+              "code": "BI:burunga:bururi:gitsiro"
+            },
+            {
+              "name": "Kajondi",
+              "code": "BI:burunga:bururi:kajondi"
+            },
+            {
+              "name": "Muhweza",
+              "code": "BI:burunga:bururi:muhweza"
+            },
+            {
+              "name": "Munini",
+              "code": "BI:burunga:bururi:munini"
+            },
+            {
+              "name": "Muzenga",
+              "code": "BI:burunga:bururi:muzenga"
+            },
+            {
+              "name": "Rutovu",
+              "code": "BI:burunga:bururi:rutovu"
+            },
+            {
+              "name": "Vyanda",
+              "code": "BI:burunga:bururi:vyanda"
+            }
+          ]
+        },
+        {
+          "name": "Makamba",
+          "code": "BI:burunga:makamba",
+          "children": [
+            {
+              "name": "Bigina",
+              "code": "BI:burunga:makamba:bigina"
+            },
+            {
+              "name": "Bukeye",
+              "code": "BI:burunga:makamba:bukeye"
+            },
+            {
+              "name": "Canda",
+              "code": "BI:burunga:makamba:canda"
+            },
+            {
+              "name": "Dunga",
+              "code": "BI:burunga:makamba:dunga"
+            },
+            {
+              "name": "Gatabo",
+              "code": "BI:burunga:makamba:gatabo"
+            },
+            {
+              "name": "Gisenyi",
+              "code": "BI:burunga:makamba:gisenyi"
+            },
+            {
+              "name": "Gitaba",
+              "code": "BI:burunga:makamba:gitaba"
+            },
+            {
+              "name": "Kabuye",
+              "code": "BI:burunga:makamba:kabuye"
+            },
+            {
+              "name": "Kayogoro",
+              "code": "BI:burunga:makamba:kayogoro"
+            },
+            {
+              "name": "Kibago",
+              "code": "BI:burunga:makamba:kibago"
+            },
+            {
+              "name": "Kiyange",
+              "code": "BI:burunga:makamba:kiyange"
+            },
+            {
+              "name": "Makamba",
+              "code": "BI:burunga:makamba:makamba"
+            },
+            {
+              "name": "Mugeni",
+              "code": "BI:burunga:makamba:mugeni"
+            },
+            {
+              "name": "Nyange",
+              "code": "BI:burunga:makamba:nyange"
+            },
+            {
+              "name": "Nyantakara",
+              "code": "BI:burunga:makamba:nyantakara"
+            }
+          ]
+        },
+        {
+          "name": "Matana",
+          "code": "BI:burunga:matana",
+          "children": [
+            {
+              "name": "Gasibe",
+              "code": "BI:burunga:matana:gasibe"
+            },
+            {
+              "name": "Gisarenda",
+              "code": "BI:burunga:matana:gisarenda"
+            },
+            {
+              "name": "Kibezi",
+              "code": "BI:burunga:matana:kibezi"
+            },
+            {
+              "name": "Kiryama",
+              "code": "BI:burunga:matana:kiryama"
+            },
+            {
+              "name": "Kivumu",
+              "code": "BI:burunga:matana:kivumu"
+            },
+            {
+              "name": "Mahwa",
+              "code": "BI:burunga:matana:mahwa"
+            },
+            {
+              "name": "Matana",
+              "code": "BI:burunga:matana:matana"
+            },
+            {
+              "name": "Mugamba",
+              "code": "BI:burunga:matana:mugamba"
+            },
+            {
+              "name": "Muheka",
+              "code": "BI:burunga:matana:muheka"
+            },
+            {
+              "name": "Mwumba",
+              "code": "BI:burunga:matana:mwumba"
+            },
+            {
+              "name": "Ndago",
+              "code": "BI:burunga:matana:ndago"
+            },
+            {
+              "name": "Nyagasasa",
+              "code": "BI:burunga:matana:nyagasasa"
+            },
+            {
+              "name": "Ruvumvu",
+              "code": "BI:burunga:matana:ruvumvu"
+            },
+            {
+              "name": "Songa",
+              "code": "BI:burunga:matana:songa"
+            },
+            {
+              "name": "Vyuya",
+              "code": "BI:burunga:matana:vyuya"
+            }
+          ]
+        },
+        {
+          "name": "Musongati",
+          "code": "BI:burunga:musongati",
+          "children": [
+            {
+              "name": "Butezi",
+              "code": "BI:burunga:musongati:butezi"
+            },
+            {
+              "name": "Gakungu",
+              "code": "BI:burunga:musongati:gakungu"
+            },
+            {
+              "name": "Gatakazi",
+              "code": "BI:burunga:musongati:gatakazi"
+            },
+            {
+              "name": "Giharo",
+              "code": "BI:burunga:musongati:giharo"
+            },
+            {
+              "name": "Kayero",
+              "code": "BI:burunga:musongati:kayero"
+            },
+            {
+              "name": "Kiguhu",
+              "code": "BI:burunga:musongati:kiguhu"
+            },
+            {
+              "name": "Mpinga",
+              "code": "BI:burunga:musongati:mpinga"
+            },
+            {
+              "name": "Mugondo",
+              "code": "BI:burunga:musongati:mugondo"
+            },
+            {
+              "name": "Musongati",
+              "code": "BI:burunga:musongati:musongati"
+            },
+            {
+              "name": "Muzye",
+              "code": "BI:burunga:musongati:muzye"
+            },
+            {
+              "name": "Ngoma",
+              "code": "BI:burunga:musongati:ngoma"
+            },
+            {
+              "name": "Shanga",
+              "code": "BI:burunga:musongati:shanga"
+            }
+          ]
+        },
+        {
+          "name": "Nyanza",
+          "code": "BI:burunga:nyanza",
+          "children": [
+            {
+              "name": "Gishiha",
+              "code": "BI:burunga:nyanza:gishiha"
+            },
+            {
+              "name": "Gitara",
+              "code": "BI:burunga:nyanza:gitara"
+            },
+            {
+              "name": "Kabonga",
+              "code": "BI:burunga:nyanza:kabonga"
+            },
+            {
+              "name": "Kayogoro",
+              "code": "BI:burunga:nyanza:kayogoro"
+            },
+            {
+              "name": "Kayove",
+              "code": "BI:burunga:nyanza:kayove"
+            },
+            {
+              "name": "Kazirabageni",
+              "code": "BI:burunga:nyanza:kazirabageni"
+            },
+            {
+              "name": "Mabanda",
+              "code": "BI:burunga:nyanza:mabanda"
+            },
+            {
+              "name": "Mpinga",
+              "code": "BI:burunga:nyanza:mpinga"
+            },
+            {
+              "name": "Mukubano",
+              "code": "BI:burunga:nyanza:mukubano"
+            },
+            {
+              "name": "Mukungu",
+              "code": "BI:burunga:nyanza:mukungu"
+            },
+            {
+              "name": "Muyange",
+              "code": "BI:burunga:nyanza:muyange"
+            },
+            {
+              "name": "Nyanza",
+              "code": "BI:burunga:nyanza:nyanza"
+            },
+            {
+              "name": "Vugizo",
+              "code": "BI:burunga:nyanza:vugizo"
+            }
+          ]
+        },
+        {
+          "name": "Rumonge",
+          "code": "BI:burunga:rumonge",
+          "children": [
+            {
+              "name": "Burambi",
+              "code": "BI:burunga:rumonge:burambi"
+            },
+            {
+              "name": "Buruhukiro",
+              "code": "BI:burunga:rumonge:buruhukiro"
+            },
+            {
+              "name": "Buyengero",
+              "code": "BI:burunga:rumonge:buyengero"
+            },
+            {
+              "name": "Gatete",
+              "code": "BI:burunga:rumonge:gatete"
+            },
+            {
+              "name": "Kigwena",
+              "code": "BI:burunga:rumonge:kigwena"
+            },
+            {
+              "name": "Kizuka",
+              "code": "BI:burunga:rumonge:kizuka"
+            },
+            {
+              "name": "Maramvya",
+              "code": "BI:burunga:rumonge:maramvya"
+            },
+            {
+              "name": "Mariza",
+              "code": "BI:burunga:rumonge:mariza"
+            },
+            {
+              "name": "Minago",
+              "code": "BI:burunga:rumonge:minago"
+            },
+            {
+              "name": "Mudende",
+              "code": "BI:burunga:rumonge:mudende"
+            },
+            {
+              "name": "Muzenga",
+              "code": "BI:burunga:rumonge:muzenga"
+            },
+            {
+              "name": "Rumonge",
+              "code": "BI:burunga:rumonge:rumonge"
+            },
+            {
+              "name": "Rusabagi",
+              "code": "BI:burunga:rumonge:rusabagi"
+            }
+          ]
+        },
+        {
+          "name": "Rutana",
+          "code": "BI:burunga:rutana",
+          "children": [
+            {
+              "name": "Bukemba",
+              "code": "BI:burunga:rutana:bukemba"
+            },
+            {
+              "name": "Butare",
+              "code": "BI:burunga:rutana:butare"
+            },
+            {
+              "name": "Gitaba",
+              "code": "BI:burunga:rutana:gitaba"
+            },
+            {
+              "name": "Gitanga",
+              "code": "BI:burunga:rutana:gitanga"
+            },
+            {
+              "name": "Kinzanza",
+              "code": "BI:burunga:rutana:kinzanza"
+            },
+            {
+              "name": "Kivoga",
+              "code": "BI:burunga:rutana:kivoga"
+            },
+            {
+              "name": "Nyakuguma",
+              "code": "BI:burunga:rutana:nyakuguma"
+            },
+            {
+              "name": "Rongero",
+              "code": "BI:burunga:rutana:rongero"
+            },
+            {
+              "name": "Rutana",
+              "code": "BI:burunga:rutana:rutana"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Butanyerera",
+      "code": "BI:butanyerera",
+      "children": [
+        {
+          "name": "Busoni",
+          "code": "BI:butanyerera:busoni",
+          "children": [
+            {
+              "name": "Baziro",
+              "code": "BI:butanyerera:busoni:baziro"
+            },
+            {
+              "name": "Bugorora",
+              "code": "BI:butanyerera:busoni:bugorora"
+            },
+            {
+              "name": "Buhoro",
+              "code": "BI:butanyerera:busoni:buhoro"
+            },
+            {
+              "name": "Busoni",
+              "code": "BI:butanyerera:busoni:busoni"
+            },
+            {
+              "name": "Bwambarangwe",
+              "code": "BI:butanyerera:busoni:bwambarangwe"
+            },
+            {
+              "name": "Cumba",
+              "code": "BI:butanyerera:busoni:cumba"
+            },
+            {
+              "name": "Gisenyi",
+              "code": "BI:butanyerera:busoni:gisenyi"
+            },
+            {
+              "name": "Gitobe",
+              "code": "BI:butanyerera:busoni:gitobe"
+            },
+            {
+              "name": "Kabanga",
+              "code": "BI:butanyerera:busoni:kabanga"
+            },
+            {
+              "name": "Kimeza",
+              "code": "BI:butanyerera:busoni:kimeza"
+            },
+            {
+              "name": "Mukerwa",
+              "code": "BI:butanyerera:busoni:mukerwa"
+            },
+            {
+              "name": "Murore",
+              "code": "BI:butanyerera:busoni:murore"
+            },
+            {
+              "name": "Nyagisozi",
+              "code": "BI:butanyerera:busoni:nyagisozi"
+            },
+            {
+              "name": "Nyenzi",
+              "code": "BI:butanyerera:busoni:nyenzi"
+            },
+            {
+              "name": "Shore",
+              "code": "BI:butanyerera:busoni:shore"
+            }
+          ]
+        },
+        {
+          "name": "Kayanza",
+          "code": "BI:butanyerera:kayanza",
+          "children": [
+            {
+              "name": "Jene",
+              "code": "BI:butanyerera:kayanza:jene"
+            },
+            {
+              "name": "Kabarore",
+              "code": "BI:butanyerera:kayanza:kabarore"
+            },
+            {
+              "name": "Kabuye",
+              "code": "BI:butanyerera:kayanza:kabuye"
+            },
+            {
+              "name": "Kayanza",
+              "code": "BI:butanyerera:kayanza:kayanza"
+            },
+            {
+              "name": "Mparamirundi",
+              "code": "BI:butanyerera:kayanza:mparamirundi"
+            },
+            {
+              "name": "Murima",
+              "code": "BI:butanyerera:kayanza:murima"
+            },
+            {
+              "name": "Muruta",
+              "code": "BI:butanyerera:kayanza:muruta"
+            },
+            {
+              "name": "Nkonge",
+              "code": "BI:butanyerera:kayanza:nkonge"
+            },
+            {
+              "name": "Nyabihogo",
+              "code": "BI:butanyerera:kayanza:nyabihogo"
+            },
+            {
+              "name": "Rugazi",
+              "code": "BI:butanyerera:kayanza:rugazi"
+            },
+            {
+              "name": "Rukere",
+              "code": "BI:butanyerera:kayanza:rukere"
+            },
+            {
+              "name": "Rwegura",
+              "code": "BI:butanyerera:kayanza:rwegura"
+            }
+          ]
+        },
+        {
+          "name": "Kiremba",
+          "code": "BI:butanyerera:kiremba",
+          "children": [
+            {
+              "name": "Birambi",
+              "code": "BI:butanyerera:kiremba:birambi"
+            },
+            {
+              "name": "Bugina",
+              "code": "BI:butanyerera:kiremba:bugina"
+            },
+            {
+              "name": "Cindonyi",
+              "code": "BI:butanyerera:kiremba:cindonyi"
+            },
+            {
+              "name": "Gakere",
+              "code": "BI:butanyerera:kiremba:gakere"
+            },
+            {
+              "name": "Giheta",
+              "code": "BI:butanyerera:kiremba:giheta"
+            },
+            {
+              "name": "Kiremba",
+              "code": "BI:butanyerera:kiremba:kiremba"
+            },
+            {
+              "name": "Marangara",
+              "code": "BI:butanyerera:kiremba:marangara"
+            },
+            {
+              "name": "Musasa",
+              "code": "BI:butanyerera:kiremba:musasa"
+            },
+            {
+              "name": "Nyamugari",
+              "code": "BI:butanyerera:kiremba:nyamugari"
+            },
+            {
+              "name": "Nyamurenza",
+              "code": "BI:butanyerera:kiremba:nyamurenza"
+            }
+          ]
+        },
+        {
+          "name": "Kirundo",
+          "code": "BI:butanyerera:kirundo",
+          "children": [
+            {
+              "name": "Bugabira",
+              "code": "BI:butanyerera:kirundo:bugabira"
+            },
+            {
+              "name": "Bukuba",
+              "code": "BI:butanyerera:kirundo:bukuba"
+            },
+            {
+              "name": "Cendajuru",
+              "code": "BI:butanyerera:kirundo:cendajuru"
+            },
+            {
+              "name": "Cewe",
+              "code": "BI:butanyerera:kirundo:cewe"
+            },
+            {
+              "name": "Gashingwa",
+              "code": "BI:butanyerera:kirundo:gashingwa"
+            },
+            {
+              "name": "Gihosha",
+              "code": "BI:butanyerera:kirundo:gihosha"
+            },
+            {
+              "name": "Gikuyo",
+              "code": "BI:butanyerera:kirundo:gikuyo"
+            },
+            {
+              "name": "Kavomo",
+              "code": "BI:butanyerera:kirundo:kavomo"
+            },
+            {
+              "name": "Kigina",
+              "code": "BI:butanyerera:kirundo:kigina"
+            },
+            {
+              "name": "Kigoma",
+              "code": "BI:butanyerera:kirundo:kigoma"
+            },
+            {
+              "name": "Kiri",
+              "code": "BI:butanyerera:kirundo:kiri"
+            },
+            {
+              "name": "Kirundo",
+              "code": "BI:butanyerera:kirundo:kirundo"
+            },
+            {
+              "name": "Kiyonza",
+              "code": "BI:butanyerera:kirundo:kiyonza"
+            },
+            {
+              "name": "Mugendo",
+              "code": "BI:butanyerera:kirundo:mugendo"
+            },
+            {
+              "name": "Murungurira",
+              "code": "BI:butanyerera:kirundo:murungurira"
+            },
+            {
+              "name": "Ntega",
+              "code": "BI:butanyerera:kirundo:ntega"
+            },
+            {
+              "name": "Nyamabuye",
+              "code": "BI:butanyerera:kirundo:nyamabuye"
+            },
+            {
+              "name": "Runyankezi",
+              "code": "BI:butanyerera:kirundo:runyankezi"
+            },
+            {
+              "name": "Rushubije",
+              "code": "BI:butanyerera:kirundo:rushubije"
+            },
+            {
+              "name": "Vumbi",
+              "code": "BI:butanyerera:kirundo:vumbi"
+            }
+          ]
+        },
+        {
+          "name": "Matongo",
+          "code": "BI:butanyerera:matongo",
+          "children": [
+            {
+              "name": "Banga",
+              "code": "BI:butanyerera:matongo:banga"
+            },
+            {
+              "name": "Burarana",
+              "code": "BI:butanyerera:matongo:burarana"
+            },
+            {
+              "name": "Busangana",
+              "code": "BI:butanyerera:matongo:busangana"
+            },
+            {
+              "name": "Butaganzwa",
+              "code": "BI:butanyerera:matongo:butaganzwa"
+            },
+            {
+              "name": "Gatara",
+              "code": "BI:butanyerera:matongo:gatara"
+            },
+            {
+              "name": "Kabuye",
+              "code": "BI:butanyerera:matongo:kabuye"
+            },
+            {
+              "name": "Mbirizi",
+              "code": "BI:butanyerera:matongo:mbirizi"
+            },
+            {
+              "name": "Ngoro",
+              "code": "BI:butanyerera:matongo:ngoro"
+            },
+            {
+              "name": "Ninga",
+              "code": "BI:butanyerera:matongo:ninga"
+            },
+            {
+              "name": "Nyabibuye",
+              "code": "BI:butanyerera:matongo:nyabibuye"
+            },
+            {
+              "name": "Ruganza",
+              "code": "BI:butanyerera:matongo:ruganza"
+            }
+          ]
+        },
+        {
+          "name": "Muhanga",
+          "code": "BI:butanyerera:muhanga",
+          "children": [
+            {
+              "name": "Bisha",
+              "code": "BI:butanyerera:muhanga:bisha"
+            },
+            {
+              "name": "Gaheta",
+              "code": "BI:butanyerera:muhanga:gaheta"
+            },
+            {
+              "name": "Gahombo",
+              "code": "BI:butanyerera:muhanga:gahombo"
+            },
+            {
+              "name": "Gikomero",
+              "code": "BI:butanyerera:muhanga:gikomero"
+            },
+            {
+              "name": "Mibazi",
+              "code": "BI:butanyerera:muhanga:mibazi"
+            },
+            {
+              "name": "Mubogora",
+              "code": "BI:butanyerera:muhanga:mubogora"
+            },
+            {
+              "name": "Muhanga",
+              "code": "BI:butanyerera:muhanga:muhanga"
+            },
+            {
+              "name": "Nzewe",
+              "code": "BI:butanyerera:muhanga:nzewe"
+            },
+            {
+              "name": "Rango",
+              "code": "BI:butanyerera:muhanga:rango"
+            }
+          ]
+        },
+        {
+          "name": "Ngozi",
+          "code": "BI:butanyerera:ngozi",
+          "children": [
+            {
+              "name": "Buhiga",
+              "code": "BI:butanyerera:ngozi:buhiga"
+            },
+            {
+              "name": "Busiga",
+              "code": "BI:butanyerera:ngozi:busiga"
+            },
+            {
+              "name": "Buye",
+              "code": "BI:butanyerera:ngozi:buye"
+            },
+            {
+              "name": "Gatsinda",
+              "code": "BI:butanyerera:ngozi:gatsinda"
+            },
+            {
+              "name": "Makaba",
+              "code": "BI:butanyerera:ngozi:makaba"
+            },
+            {
+              "name": "Mivo",
+              "code": "BI:butanyerera:ngozi:mivo"
+            },
+            {
+              "name": "Mubuga",
+              "code": "BI:butanyerera:ngozi:mubuga"
+            },
+            {
+              "name": "Mugomera",
+              "code": "BI:butanyerera:ngozi:mugomera"
+            },
+            {
+              "name": "Mwumba",
+              "code": "BI:butanyerera:ngozi:mwumba"
+            },
+            {
+              "name": "Ngozi",
+              "code": "BI:butanyerera:ngozi:ngozi"
+            },
+            {
+              "name": "Rukeco",
+              "code": "BI:butanyerera:ngozi:rukeco"
+            },
+            {
+              "name": "Rwabiriro",
+              "code": "BI:butanyerera:ngozi:rwabiriro"
+            }
+          ]
+        },
+        {
+          "name": "Tangara",
+          "code": "BI:butanyerera:tangara",
+          "children": [
+            {
+              "name": "Gasezerwa",
+              "code": "BI:butanyerera:tangara:gasezerwa"
+            },
+            {
+              "name": "Gashikanwa",
+              "code": "BI:butanyerera:tangara:gashikanwa"
+            },
+            {
+              "name": "Gatobo",
+              "code": "BI:butanyerera:tangara:gatobo"
+            },
+            {
+              "name": "Kabuye",
+              "code": "BI:butanyerera:tangara:kabuye"
+            },
+            {
+              "name": "Kananira",
+              "code": "BI:butanyerera:tangara:kananira"
+            },
+            {
+              "name": "Mubanga",
+              "code": "BI:butanyerera:tangara:mubanga"
+            },
+            {
+              "name": "Musenyi",
+              "code": "BI:butanyerera:tangara:musenyi"
+            },
+            {
+              "name": "Ngoma",
+              "code": "BI:butanyerera:tangara:ngoma"
+            },
+            {
+              "name": "Nyagatovu",
+              "code": "BI:butanyerera:tangara:nyagatovu"
+            },
+            {
+              "name": "Remera",
+              "code": "BI:butanyerera:tangara:remera"
+            },
+            {
+              "name": "Ruhororo",
+              "code": "BI:butanyerera:tangara:ruhororo"
+            },
+            {
+              "name": "Taba",
+              "code": "BI:butanyerera:tangara:taba"
+            },
+            {
+              "name": "Tangara",
+              "code": "BI:butanyerera:tangara:tangara"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Gitega",
+      "code": "BI:gitega",
+      "children": [
+        {
+          "name": "Bugendana",
+          "code": "BI:gitega:bugendana",
+          "children": [
+            {
+              "name": "Bitare",
+              "code": "BI:gitega:bugendana:bitare"
+            },
+            {
+              "name": "Bugendana",
+              "code": "BI:gitega:bugendana:bugendana"
+            },
+            {
+              "name": "Gitongo",
+              "code": "BI:gitega:bugendana:gitongo"
+            },
+            {
+              "name": "Mugera",
+              "code": "BI:gitega:bugendana:mugera"
+            },
+            {
+              "name": "Mutaho",
+              "code": "BI:gitega:bugendana:mutaho"
+            },
+            {
+              "name": "Mutoyi",
+              "code": "BI:gitega:bugendana:mutoyi"
+            },
+            {
+              "name": "Rwisabi",
+              "code": "BI:gitega:bugendana:rwisabi"
+            }
+          ]
+        },
+        {
+          "name": "Gishubi",
+          "code": "BI:gitega:gishubi",
+          "children": [
+            {
+              "name": "Bukirasazi",
+              "code": "BI:gitega:gishubi:bukirasazi"
+            },
+            {
+              "name": "Bukoro",
+              "code": "BI:gitega:gishubi:bukoro"
+            },
+            {
+              "name": "Buraza",
+              "code": "BI:gitega:gishubi:buraza"
+            },
+            {
+              "name": "Butezi",
+              "code": "BI:gitega:gishubi:butezi"
+            },
+            {
+              "name": "Gishubi",
+              "code": "BI:gitega:gishubi:gishubi"
+            },
+            {
+              "name": "Kavumu",
+              "code": "BI:gitega:gishubi:kavumu"
+            },
+            {
+              "name": "Kibere",
+              "code": "BI:gitega:gishubi:kibere"
+            },
+            {
+              "name": "Kibuye",
+              "code": "BI:gitega:gishubi:kibuye"
+            },
+            {
+              "name": "Mahonda",
+              "code": "BI:gitega:gishubi:mahonda"
+            },
+            {
+              "name": "Mugaruro",
+              "code": "BI:gitega:gishubi:mugaruro"
+            },
+            {
+              "name": "Murambi",
+              "code": "BI:gitega:gishubi:murambi"
+            },
+            {
+              "name": "Nyabiraba",
+              "code": "BI:gitega:gishubi:nyabiraba"
+            },
+            {
+              "name": "Nyabitanga",
+              "code": "BI:gitega:gishubi:nyabitanga"
+            },
+            {
+              "name": "Nyarusange",
+              "code": "BI:gitega:gishubi:nyarusange"
+            },
+            {
+              "name": "Ryansoro",
+              "code": "BI:gitega:gishubi:ryansoro"
+            }
+          ]
+        },
+        {
+          "name": "Gitega",
+          "code": "BI:gitega:gitega",
+          "children": [
+            {
+              "name": "Buhevyi",
+              "code": "BI:gitega:gitega:buhevyi"
+            },
+            {
+              "name": "Buhinda",
+              "code": "BI:gitega:gitega:buhinda"
+            },
+            {
+              "name": "Giheta",
+              "code": "BI:gitega:gitega:giheta"
+            },
+            {
+              "name": "Itaba",
+              "code": "BI:gitega:gitega:itaba"
+            },
+            {
+              "name": "Kabanga",
+              "code": "BI:gitega:gitega:kabanga"
+            },
+            {
+              "name": "Kiriba",
+              "code": "BI:gitega:gitega:kiriba"
+            },
+            {
+              "name": "Makebuko",
+              "code": "BI:gitega:gitega:makebuko"
+            },
+            {
+              "name": "Maramvya",
+              "code": "BI:gitega:gitega:maramvya"
+            },
+            {
+              "name": "Mariza",
+              "code": "BI:gitega:gitega:mariza"
+            },
+            {
+              "name": "Mubuga",
+              "code": "BI:gitega:gitega:mubuga"
+            },
+            {
+              "name": "Mungwa",
+              "code": "BI:gitega:gitega:mungwa"
+            },
+            {
+              "name": "Murenda",
+              "code": "BI:gitega:gitega:murenda"
+            },
+            {
+              "name": "Nyamugari",
+              "code": "BI:gitega:gitega:nyamugari"
+            },
+            {
+              "name": "Rutegama",
+              "code": "BI:gitega:gitega:rutegama"
+            }
+          ]
+        },
+        {
+          "name": "Karusi",
+          "code": "BI:gitega:karusi",
+          "children": [
+            {
+              "name": "Bugenyuzi",
+              "code": "BI:gitega:karusi:bugenyuzi"
+            },
+            {
+              "name": "Buhiga",
+              "code": "BI:gitega:karusi:buhiga"
+            },
+            {
+              "name": "Buhindye",
+              "code": "BI:gitega:karusi:buhindye"
+            },
+            {
+              "name": "Buhinyuza",
+              "code": "BI:gitega:karusi:buhinyuza"
+            },
+            {
+              "name": "Cirambo",
+              "code": "BI:gitega:karusi:cirambo"
+            },
+            {
+              "name": "Gisimbawaga",
+              "code": "BI:gitega:karusi:gisimbawaga"
+            },
+            {
+              "name": "Gitaramuka",
+              "code": "BI:gitega:karusi:gitaramuka"
+            },
+            {
+              "name": "Kibumbwe",
+              "code": "BI:gitega:karusi:kibumbwe"
+            },
+            {
+              "name": "Mayenzi",
+              "code": "BI:gitega:karusi:mayenzi"
+            },
+            {
+              "name": "Mubaragaza",
+              "code": "BI:gitega:karusi:mubaragaza"
+            },
+            {
+              "name": "Muhweza",
+              "code": "BI:gitega:karusi:muhweza"
+            },
+            {
+              "name": "Mutumba",
+              "code": "BI:gitega:karusi:mutumba"
+            },
+            {
+              "name": "Ntunda",
+              "code": "BI:gitega:karusi:ntunda"
+            },
+            {
+              "name": "Nyamugari",
+              "code": "BI:gitega:karusi:nyamugari"
+            },
+            {
+              "name": "Nyaruhinda",
+              "code": "BI:gitega:karusi:nyaruhinda"
+            },
+            {
+              "name": "Rugazi",
+              "code": "BI:gitega:karusi:rugazi"
+            }
+          ]
+        },
+        {
+          "name": "Kiganda",
+          "code": "BI:gitega:kiganda",
+          "children": [
+            {
+              "name": "Buhangura",
+              "code": "BI:gitega:kiganda:buhangura"
+            },
+            {
+              "name": "Gasura",
+              "code": "BI:gitega:kiganda:gasura"
+            },
+            {
+              "name": "Gatabo",
+              "code": "BI:gitega:kiganda:gatabo"
+            },
+            {
+              "name": "Kanyami",
+              "code": "BI:gitega:kiganda:kanyami"
+            },
+            {
+              "name": "Kiganda",
+              "code": "BI:gitega:kiganda:kiganda"
+            },
+            {
+              "name": "Mushikamo",
+              "code": "BI:gitega:kiganda:mushikamo"
+            },
+            {
+              "name": "Renga",
+              "code": "BI:gitega:kiganda:renga"
+            },
+            {
+              "name": "Rutegama",
+              "code": "BI:gitega:kiganda:rutegama"
+            }
+          ]
+        },
+        {
+          "name": "Muramvya",
+          "code": "BI:gitega:muramvya",
+          "children": [
+            {
+              "name": "Bugarama",
+              "code": "BI:gitega:muramvya:bugarama"
+            },
+            {
+              "name": "Bukeye",
+              "code": "BI:gitega:muramvya:bukeye"
+            },
+            {
+              "name": "Kibumbu",
+              "code": "BI:gitega:muramvya:kibumbu"
+            },
+            {
+              "name": "Mbuye",
+              "code": "BI:gitega:muramvya:mbuye"
+            },
+            {
+              "name": "Muramvya",
+              "code": "BI:gitega:muramvya:muramvya"
+            },
+            {
+              "name": "Nyarucamo",
+              "code": "BI:gitega:muramvya:nyarucamo"
+            },
+            {
+              "name": "Shombo",
+              "code": "BI:gitega:muramvya:shombo"
+            }
+          ]
+        },
+        {
+          "name": "Mwaro",
+          "code": "BI:gitega:mwaro",
+          "children": [
+            {
+              "name": "Bisoro",
+              "code": "BI:gitega:mwaro:bisoro"
+            },
+            {
+              "name": "Gatwe",
+              "code": "BI:gitega:mwaro:gatwe"
+            },
+            {
+              "name": "Gisozi",
+              "code": "BI:gitega:mwaro:gisozi"
+            },
+            {
+              "name": "Kanka",
+              "code": "BI:gitega:mwaro:kanka"
+            },
+            {
+              "name": "Kayokwe",
+              "code": "BI:gitega:mwaro:kayokwe"
+            },
+            {
+              "name": "Makamba",
+              "code": "BI:gitega:mwaro:makamba"
+            },
+            {
+              "name": "Muyebe",
+              "code": "BI:gitega:mwaro:muyebe"
+            },
+            {
+              "name": "Mwaro",
+              "code": "BI:gitega:mwaro:mwaro"
+            },
+            {
+              "name": "Nyakararo",
+              "code": "BI:gitega:mwaro:nyakararo"
+            },
+            {
+              "name": "Rorero",
+              "code": "BI:gitega:mwaro:rorero"
+            }
+          ]
+        },
+        {
+          "name": "Nyabihanga",
+          "code": "BI:gitega:nyabihanga",
+          "children": [
+            {
+              "name": "Fota",
+              "code": "BI:gitega:nyabihanga:fota"
+            },
+            {
+              "name": "Kibungere",
+              "code": "BI:gitega:nyabihanga:kibungere"
+            },
+            {
+              "name": "Matongo",
+              "code": "BI:gitega:nyabihanga:matongo"
+            },
+            {
+              "name": "Mbogora",
+              "code": "BI:gitega:nyabihanga:mbogora"
+            },
+            {
+              "name": "Munago",
+              "code": "BI:gitega:nyabihanga:munago"
+            },
+            {
+              "name": "Murago",
+              "code": "BI:gitega:nyabihanga:murago"
+            },
+            {
+              "name": "Musama",
+              "code": "BI:gitega:nyabihanga:musama"
+            },
+            {
+              "name": "Ndava",
+              "code": "BI:gitega:nyabihanga:ndava"
+            },
+            {
+              "name": "Nyabihanga",
+              "code": "BI:gitega:nyabihanga:nyabihanga"
+            },
+            {
+              "name": "Nyarucamo",
+              "code": "BI:gitega:nyabihanga:nyarucamo"
+            },
+            {
+              "name": "Rusaka",
+              "code": "BI:gitega:nyabihanga:rusaka"
+            },
+            {
+              "name": "Yanza",
+              "code": "BI:gitega:nyabihanga:yanza"
+            }
+          ]
+        },
+        {
+          "name": "Shombo",
+          "code": "BI:gitega:shombo",
+          "children": [
+            {
+              "name": "Gatonde",
+              "code": "BI:gitega:shombo:gatonde"
+            },
+            {
+              "name": "Gihogazi",
+              "code": "BI:gitega:shombo:gihogazi"
+            },
+            {
+              "name": "Gikombe",
+              "code": "BI:gitega:shombo:gikombe"
+            },
+            {
+              "name": "Masabo",
+              "code": "BI:gitega:shombo:masabo"
+            },
+            {
+              "name": "Masama",
+              "code": "BI:gitega:shombo:masama"
+            },
+            {
+              "name": "Mugogo",
+              "code": "BI:gitega:shombo:mugogo"
+            },
+            {
+              "name": "Munanira",
+              "code": "BI:gitega:shombo:munanira"
+            },
+            {
+              "name": "Nyabibuye",
+              "code": "BI:gitega:shombo:nyabibuye"
+            },
+            {
+              "name": "Nyabikere",
+              "code": "BI:gitega:shombo:nyabikere"
+            },
+            {
+              "name": "Nyarurambi",
+              "code": "BI:gitega:shombo:nyarurambi"
+            },
+            {
+              "name": "Rusamaza",
+              "code": "BI:gitega:shombo:rusamaza"
+            },
+            {
+              "name": "Rusi",
+              "code": "BI:gitega:shombo:rusi"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expectedCounts": {
+    "admin1": 5,
+    "admin2": 42,
+    "admin3": 451
+  }
+}

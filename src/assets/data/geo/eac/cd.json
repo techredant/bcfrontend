@@ -1,0 +1,3245 @@
+{
+  "country": "Democratic Republic of the Congo",
+  "iso": "CD",
+  "source": "Open Admin Data DR Congo (CC-BY-4.0): province, territory or city, and sector or commune. https://github.com/open-admin-data/dr-congo-administrative-divisions",
+  "levels": [
+    {
+      "field": "county",
+      "levelType": "admin1",
+      "label": "Province"
+    },
+    {
+      "field": "constituency",
+      "levelType": "admin2",
+      "label": "Territory"
+    },
+    {
+      "field": "ward",
+      "levelType": "admin3",
+      "label": "Sector"
+    }
+  ],
+  "units": [
+    {
+      "name": "Bas-Uele",
+      "code": "CD:bas-uele",
+      "children": [
+        {
+          "name": "Aketi",
+          "code": "CD:bas-uele:aketi",
+          "children": [
+            {
+              "name": "Aketi",
+              "code": "CD:bas-uele:aketi:aketi"
+            },
+            {
+              "name": "Likati",
+              "code": "CD:bas-uele:aketi:likati"
+            }
+          ]
+        },
+        {
+          "name": "Ango",
+          "code": "CD:bas-uele:ango",
+          "children": [
+            {
+              "name": "Ango",
+              "code": "CD:bas-uele:ango:ango"
+            }
+          ]
+        },
+        {
+          "name": "Bambesa",
+          "code": "CD:bas-uele:bambesa",
+          "children": [
+            {
+              "name": "Ganga",
+              "code": "CD:bas-uele:bambesa:ganga"
+            }
+          ]
+        },
+        {
+          "name": "Bondo",
+          "code": "CD:bas-uele:bondo",
+          "children": [
+            {
+              "name": "Bili",
+              "code": "CD:bas-uele:bondo:bili"
+            },
+            {
+              "name": "Bondo",
+              "code": "CD:bas-uele:bondo:bondo"
+            },
+            {
+              "name": "Monga",
+              "code": "CD:bas-uele:bondo:monga"
+            }
+          ]
+        },
+        {
+          "name": "Buta",
+          "code": "CD:bas-uele:buta",
+          "children": [
+            {
+              "name": "Buta",
+              "code": "CD:bas-uele:buta:buta"
+            },
+            {
+              "name": "Titule",
+              "code": "CD:bas-uele:buta:titule"
+            }
+          ]
+        },
+        {
+          "name": "Poko",
+          "code": "CD:bas-uele:poko",
+          "children": [
+            {
+              "name": "Poko",
+              "code": "CD:bas-uele:poko:poko"
+            },
+            {
+              "name": "Viadana",
+              "code": "CD:bas-uele:poko:viadana"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Equateur",
+      "code": "CD:equateur",
+      "children": [
+        {
+          "name": "Basankusu",
+          "code": "CD:equateur:basankusu",
+          "children": [
+            {
+              "name": "Basankusu",
+              "code": "CD:equateur:basankusu:basankusu"
+            },
+            {
+              "name": "Djombo",
+              "code": "CD:equateur:basankusu:djombo"
+            }
+          ]
+        },
+        {
+          "name": "Bikoro",
+          "code": "CD:equateur:bikoro",
+          "children": [
+            {
+              "name": "Bikoro",
+              "code": "CD:equateur:bikoro:bikoro"
+            },
+            {
+              "name": "Iboko",
+              "code": "CD:equateur:bikoro:iboko"
+            },
+            {
+              "name": "Ntondo",
+              "code": "CD:equateur:bikoro:ntondo"
+            }
+          ]
+        },
+        {
+          "name": "Bolomba",
+          "code": "CD:equateur:bolomba",
+          "children": [
+            {
+              "name": "Bolomba",
+              "code": "CD:equateur:bolomba:bolomba"
+            },
+            {
+              "name": "Lolanga Mampoko",
+              "code": "CD:equateur:bolomba:lolanga-mampoko"
+            },
+            {
+              "name": "Monieka",
+              "code": "CD:equateur:bolomba:monieka"
+            }
+          ]
+        },
+        {
+          "name": "Bomongo",
+          "code": "CD:equateur:bomongo",
+          "children": [
+            {
+              "name": "Bomongo",
+              "code": "CD:equateur:bomongo:bomongo"
+            },
+            {
+              "name": "Lilanga Bobangi",
+              "code": "CD:equateur:bomongo:lilanga-bobangi"
+            }
+          ]
+        },
+        {
+          "name": "Ingende",
+          "code": "CD:equateur:ingende",
+          "children": [
+            {
+              "name": "Ingende",
+              "code": "CD:equateur:ingende:ingende"
+            },
+            {
+              "name": "Lotumbe",
+              "code": "CD:equateur:ingende:lotumbe"
+            }
+          ]
+        },
+        {
+          "name": "Lukolela",
+          "code": "CD:equateur:lukolela",
+          "children": [
+            {
+              "name": "Irebu",
+              "code": "CD:equateur:lukolela:irebu"
+            },
+            {
+              "name": "Lukolela",
+              "code": "CD:equateur:lukolela:lukolela"
+            }
+          ]
+        },
+        {
+          "name": "Makanza",
+          "code": "CD:equateur:makanza",
+          "children": [
+            {
+              "name": "Makanza",
+              "code": "CD:equateur:makanza:makanza"
+            }
+          ]
+        },
+        {
+          "name": "Mbandaka",
+          "code": "CD:equateur:mbandaka",
+          "children": [
+            {
+              "name": "Bolenge",
+              "code": "CD:equateur:mbandaka:bolenge"
+            },
+            {
+              "name": "Mbandaka",
+              "code": "CD:equateur:mbandaka:mbandaka"
+            },
+            {
+              "name": "Wangata",
+              "code": "CD:equateur:mbandaka:wangata"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haut-Katanga",
+      "code": "CD:haut-katanga",
+      "children": [
+        {
+          "name": "Kambove",
+          "code": "CD:haut-katanga:kambove",
+          "children": [
+            {
+              "name": "Kambove",
+              "code": "CD:haut-katanga:kambove:kambove"
+            },
+            {
+              "name": "Kapolowe",
+              "code": "CD:haut-katanga:kambove:kapolowe"
+            },
+            {
+              "name": "Kilela Balanda",
+              "code": "CD:haut-katanga:kambove:kilela-balanda"
+            },
+            {
+              "name": "Manika",
+              "code": "CD:haut-katanga:kambove:manika"
+            },
+            {
+              "name": "Panda",
+              "code": "CD:haut-katanga:kambove:panda"
+            }
+          ]
+        },
+        {
+          "name": "Kasenga",
+          "code": "CD:haut-katanga:kasenga",
+          "children": [
+            {
+              "name": "Kasenga",
+              "code": "CD:haut-katanga:kasenga:kasenga"
+            },
+            {
+              "name": "Kashobwe",
+              "code": "CD:haut-katanga:kasenga:kashobwe"
+            },
+            {
+              "name": "Kikula",
+              "code": "CD:haut-katanga:kasenga:kikula"
+            },
+            {
+              "name": "Lukafu",
+              "code": "CD:haut-katanga:kasenga:lukafu"
+            }
+          ]
+        },
+        {
+          "name": "Kipushi",
+          "code": "CD:haut-katanga:kipushi",
+          "children": [
+            {
+              "name": "Kafubu",
+              "code": "CD:haut-katanga:kipushi:kafubu"
+            },
+            {
+              "name": "Kipushi",
+              "code": "CD:haut-katanga:kipushi:kipushi"
+            }
+          ]
+        },
+        {
+          "name": "Likasi",
+          "code": "CD:haut-katanga:likasi",
+          "children": [
+            {
+              "name": "Likasi",
+              "code": "CD:haut-katanga:likasi:likasi"
+            }
+          ]
+        },
+        {
+          "name": "Lubumbashi",
+          "code": "CD:haut-katanga:lubumbashi",
+          "children": [
+            {
+              "name": "Kamalondo",
+              "code": "CD:haut-katanga:lubumbashi:kamalondo"
+            },
+            {
+              "name": "Kampemba",
+              "code": "CD:haut-katanga:lubumbashi:kampemba"
+            },
+            {
+              "name": "Katuba",
+              "code": "CD:haut-katanga:lubumbashi:katuba"
+            },
+            {
+              "name": "Kenya",
+              "code": "CD:haut-katanga:lubumbashi:kenya"
+            },
+            {
+              "name": "Kisanga",
+              "code": "CD:haut-katanga:lubumbashi:kisanga"
+            },
+            {
+              "name": "Kowe",
+              "code": "CD:haut-katanga:lubumbashi:kowe"
+            },
+            {
+              "name": "Lubumbashi",
+              "code": "CD:haut-katanga:lubumbashi:lubumbashi"
+            },
+            {
+              "name": "Mumbunda",
+              "code": "CD:haut-katanga:lubumbashi:mumbunda"
+            },
+            {
+              "name": "Rwashi",
+              "code": "CD:haut-katanga:lubumbashi:rwashi"
+            },
+            {
+              "name": "Tshamilemba",
+              "code": "CD:haut-katanga:lubumbashi:tshamilemba"
+            },
+            {
+              "name": "Vangu",
+              "code": "CD:haut-katanga:lubumbashi:vangu"
+            }
+          ]
+        },
+        {
+          "name": "Mitwaba",
+          "code": "CD:haut-katanga:mitwaba",
+          "children": [
+            {
+              "name": "Mitwaba",
+              "code": "CD:haut-katanga:mitwaba:mitwaba"
+            },
+            {
+              "name": "Mufunga Sampwe",
+              "code": "CD:haut-katanga:mitwaba:mufunga-sampwe"
+            }
+          ]
+        },
+        {
+          "name": "Pweto",
+          "code": "CD:haut-katanga:pweto",
+          "children": [
+            {
+              "name": "Kilwa",
+              "code": "CD:haut-katanga:pweto:kilwa"
+            },
+            {
+              "name": "Pweto",
+              "code": "CD:haut-katanga:pweto:pweto"
+            }
+          ]
+        },
+        {
+          "name": "Sakania",
+          "code": "CD:haut-katanga:sakania",
+          "children": [
+            {
+              "name": "Sakania",
+              "code": "CD:haut-katanga:sakania:sakania"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haut-Lomami",
+      "code": "CD:haut-lomami",
+      "children": [
+        {
+          "name": "Bukama",
+          "code": "CD:haut-lomami:bukama",
+          "children": [
+            {
+              "name": "Bukama",
+              "code": "CD:haut-lomami:bukama:bukama"
+            },
+            {
+              "name": "Butumba",
+              "code": "CD:haut-lomami:bukama:butumba"
+            },
+            {
+              "name": "Kabondo Dianda",
+              "code": "CD:haut-lomami:bukama:kabondo-dianda"
+            },
+            {
+              "name": "Malemba Nkulu",
+              "code": "CD:haut-lomami:bukama:malemba-nkulu"
+            }
+          ]
+        },
+        {
+          "name": "Kabongo",
+          "code": "CD:haut-lomami:kabongo",
+          "children": [
+            {
+              "name": "Kabongo",
+              "code": "CD:haut-lomami:kabongo:kabongo"
+            },
+            {
+              "name": "Kayamba",
+              "code": "CD:haut-lomami:kabongo:kayamba"
+            },
+            {
+              "name": "Kitenge",
+              "code": "CD:haut-lomami:kabongo:kitenge"
+            }
+          ]
+        },
+        {
+          "name": "Kamina",
+          "code": "CD:haut-lomami:kamina",
+          "children": [
+            {
+              "name": "Baka",
+              "code": "CD:haut-lomami:kamina:baka"
+            },
+            {
+              "name": "Kamina",
+              "code": "CD:haut-lomami:kamina:kamina"
+            },
+            {
+              "name": "Kinda",
+              "code": "CD:haut-lomami:kamina:kinda"
+            },
+            {
+              "name": "Songa",
+              "code": "CD:haut-lomami:kamina:songa"
+            }
+          ]
+        },
+        {
+          "name": "Kaniama",
+          "code": "CD:haut-lomami:kaniama",
+          "children": [
+            {
+              "name": "Kaniama",
+              "code": "CD:haut-lomami:kaniama:kaniama"
+            }
+          ]
+        },
+        {
+          "name": "Malemba-Nkulu",
+          "code": "CD:haut-lomami:malemba-nkulu",
+          "children": [
+            {
+              "name": "Kinkondja",
+              "code": "CD:haut-lomami:malemba-nkulu:kinkondja"
+            },
+            {
+              "name": "Lwamba",
+              "code": "CD:haut-lomami:malemba-nkulu:lwamba"
+            },
+            {
+              "name": "Mukanga",
+              "code": "CD:haut-lomami:malemba-nkulu:mukanga"
+            },
+            {
+              "name": "Mulongo",
+              "code": "CD:haut-lomami:malemba-nkulu:mulongo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Haut-Uele",
+      "code": "CD:haut-uele",
+      "children": [
+        {
+          "name": "Dungu",
+          "code": "CD:haut-uele:dungu",
+          "children": [
+            {
+              "name": "Doruma",
+              "code": "CD:haut-uele:dungu:doruma"
+            },
+            {
+              "name": "Dungu",
+              "code": "CD:haut-uele:dungu:dungu"
+            }
+          ]
+        },
+        {
+          "name": "Faradje",
+          "code": "CD:haut-uele:faradje",
+          "children": [
+            {
+              "name": "Aba",
+              "code": "CD:haut-uele:faradje:aba"
+            },
+            {
+              "name": "Faradje",
+              "code": "CD:haut-uele:faradje:faradje"
+            },
+            {
+              "name": "Makoro",
+              "code": "CD:haut-uele:faradje:makoro"
+            }
+          ]
+        },
+        {
+          "name": "Niangara",
+          "code": "CD:haut-uele:niangara",
+          "children": [
+            {
+              "name": "Niangara",
+              "code": "CD:haut-uele:niangara:niangara"
+            }
+          ]
+        },
+        {
+          "name": "Rungu",
+          "code": "CD:haut-uele:rungu",
+          "children": [
+            {
+              "name": "Isiro",
+              "code": "CD:haut-uele:rungu:isiro"
+            },
+            {
+              "name": "Rungu",
+              "code": "CD:haut-uele:rungu:rungu"
+            }
+          ]
+        },
+        {
+          "name": "Wamba",
+          "code": "CD:haut-uele:wamba",
+          "children": [
+            {
+              "name": "Boma-Mangbetu",
+              "code": "CD:haut-uele:wamba:boma-mangbetu"
+            },
+            {
+              "name": "Pawa",
+              "code": "CD:haut-uele:wamba:pawa"
+            },
+            {
+              "name": "Wamba",
+              "code": "CD:haut-uele:wamba:wamba"
+            }
+          ]
+        },
+        {
+          "name": "Watsa",
+          "code": "CD:haut-uele:watsa",
+          "children": [
+            {
+              "name": "Gombari",
+              "code": "CD:haut-uele:watsa:gombari"
+            },
+            {
+              "name": "Watsa",
+              "code": "CD:haut-uele:watsa:watsa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ituri",
+      "code": "CD:ituri",
+      "children": [
+        {
+          "name": "Aru",
+          "code": "CD:ituri:aru",
+          "children": [
+            {
+              "name": "Adi",
+              "code": "CD:ituri:aru:adi"
+            },
+            {
+              "name": "Adja",
+              "code": "CD:ituri:aru:adja"
+            },
+            {
+              "name": "Ariwara",
+              "code": "CD:ituri:aru:ariwara"
+            },
+            {
+              "name": "Aru",
+              "code": "CD:ituri:aru:aru"
+            },
+            {
+              "name": "Biringi",
+              "code": "CD:ituri:aru:biringi"
+            },
+            {
+              "name": "Laybo",
+              "code": "CD:ituri:aru:laybo"
+            }
+          ]
+        },
+        {
+          "name": "Djugu",
+          "code": "CD:ituri:djugu",
+          "children": [
+            {
+              "name": "Bambu",
+              "code": "CD:ituri:djugu:bambu"
+            },
+            {
+              "name": "Damas",
+              "code": "CD:ituri:djugu:damas"
+            },
+            {
+              "name": "Drodro",
+              "code": "CD:ituri:djugu:drodro"
+            },
+            {
+              "name": "Fataki",
+              "code": "CD:ituri:djugu:fataki"
+            },
+            {
+              "name": "Jiba",
+              "code": "CD:ituri:djugu:jiba"
+            },
+            {
+              "name": "Kilo",
+              "code": "CD:ituri:djugu:kilo"
+            },
+            {
+              "name": "Linga",
+              "code": "CD:ituri:djugu:linga"
+            },
+            {
+              "name": "Lita",
+              "code": "CD:ituri:djugu:lita"
+            },
+            {
+              "name": "Mangala",
+              "code": "CD:ituri:djugu:mangala"
+            },
+            {
+              "name": "Mongbalu",
+              "code": "CD:ituri:djugu:mongbalu"
+            },
+            {
+              "name": "Nizi",
+              "code": "CD:ituri:djugu:nizi"
+            },
+            {
+              "name": "Rethy",
+              "code": "CD:ituri:djugu:rethy"
+            },
+            {
+              "name": "Tchomia",
+              "code": "CD:ituri:djugu:tchomia"
+            }
+          ]
+        },
+        {
+          "name": "Irumu",
+          "code": "CD:ituri:irumu",
+          "children": [
+            {
+              "name": "Boga",
+              "code": "CD:ituri:irumu:boga"
+            },
+            {
+              "name": "Bunia",
+              "code": "CD:ituri:irumu:bunia"
+            },
+            {
+              "name": "Gethy",
+              "code": "CD:ituri:irumu:gethy"
+            },
+            {
+              "name": "Komanda",
+              "code": "CD:ituri:irumu:komanda"
+            },
+            {
+              "name": "Nyakunde",
+              "code": "CD:ituri:irumu:nyakunde"
+            },
+            {
+              "name": "Rwampara",
+              "code": "CD:ituri:irumu:rwampara"
+            }
+          ]
+        },
+        {
+          "name": "Mahagi",
+          "code": "CD:ituri:mahagi",
+          "children": [
+            {
+              "name": "Angumu",
+              "code": "CD:ituri:mahagi:angumu"
+            },
+            {
+              "name": "Aungba",
+              "code": "CD:ituri:mahagi:aungba"
+            },
+            {
+              "name": "Kambala",
+              "code": "CD:ituri:mahagi:kambala"
+            },
+            {
+              "name": "Logo",
+              "code": "CD:ituri:mahagi:logo"
+            },
+            {
+              "name": "Mahagi",
+              "code": "CD:ituri:mahagi:mahagi"
+            },
+            {
+              "name": "Nyarambe",
+              "code": "CD:ituri:mahagi:nyarambe"
+            },
+            {
+              "name": "Rimba",
+              "code": "CD:ituri:mahagi:rimba"
+            }
+          ]
+        },
+        {
+          "name": "Mambasa",
+          "code": "CD:ituri:mambasa",
+          "children": [
+            {
+              "name": "Lolwa",
+              "code": "CD:ituri:mambasa:lolwa"
+            },
+            {
+              "name": "Mambasa",
+              "code": "CD:ituri:mambasa:mambasa"
+            },
+            {
+              "name": "Mandima",
+              "code": "CD:ituri:mambasa:mandima"
+            },
+            {
+              "name": "Nia-Nia",
+              "code": "CD:ituri:mambasa:nia-nia"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kasaï",
+      "code": "CD:kasai",
+      "children": [
+        {
+          "name": "Dekese",
+          "code": "CD:kasai:dekese",
+          "children": [
+            {
+              "name": "Dekese",
+              "code": "CD:kasai:dekese:dekese"
+            }
+          ]
+        },
+        {
+          "name": "Ilebo",
+          "code": "CD:kasai:ilebo",
+          "children": [
+            {
+              "name": "Banga Lubaka",
+              "code": "CD:kasai:ilebo:banga-lubaka"
+            },
+            {
+              "name": "Ilebo",
+              "code": "CD:kasai:ilebo:ilebo"
+            },
+            {
+              "name": "Mikope",
+              "code": "CD:kasai:ilebo:mikope"
+            }
+          ]
+        },
+        {
+          "name": "Kamonia",
+          "code": "CD:kasai:kamonia",
+          "children": [
+            {
+              "name": "Kalonda Ouest",
+              "code": "CD:kasai:kamonia:kalonda-ouest"
+            },
+            {
+              "name": "Kamonia",
+              "code": "CD:kasai:kamonia:kamonia"
+            },
+            {
+              "name": "Kamwesha",
+              "code": "CD:kasai:kamonia:kamwesha"
+            },
+            {
+              "name": "Kanzala",
+              "code": "CD:kasai:kamonia:kanzala"
+            },
+            {
+              "name": "Kitangwa",
+              "code": "CD:kasai:kamonia:kitangwa"
+            },
+            {
+              "name": "Mutena",
+              "code": "CD:kasai:kamonia:mutena"
+            },
+            {
+              "name": "Nyanga",
+              "code": "CD:kasai:kamonia:nyanga"
+            },
+            {
+              "name": "Tshikapa",
+              "code": "CD:kasai:kamonia:tshikapa"
+            }
+          ]
+        },
+        {
+          "name": "Luebo",
+          "code": "CD:kasai:luebo",
+          "children": [
+            {
+              "name": "Luebo",
+              "code": "CD:kasai:luebo:luebo"
+            },
+            {
+              "name": "Ndjoko-Mpunda",
+              "code": "CD:kasai:luebo:ndjoko-mpunda"
+            }
+          ]
+        },
+        {
+          "name": "Mweka",
+          "code": "CD:kasai:mweka",
+          "children": [
+            {
+              "name": "Bulape",
+              "code": "CD:kasai:mweka:bulape"
+            },
+            {
+              "name": "Kakenge",
+              "code": "CD:kasai:mweka:kakenge"
+            },
+            {
+              "name": "Mushenge",
+              "code": "CD:kasai:mweka:mushenge"
+            },
+            {
+              "name": "Mweka",
+              "code": "CD:kasai:mweka:mweka"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kasaï-Central",
+      "code": "CD:kasai-central",
+      "children": [
+        {
+          "name": "Demba",
+          "code": "CD:kasai-central:demba",
+          "children": [
+            {
+              "name": "Bena Leka",
+              "code": "CD:kasai-central:demba:bena-leka"
+            },
+            {
+              "name": "Demba",
+              "code": "CD:kasai-central:demba:demba"
+            },
+            {
+              "name": "Mutoto",
+              "code": "CD:kasai-central:demba:mutoto"
+            }
+          ]
+        },
+        {
+          "name": "Dibaya",
+          "code": "CD:kasai-central:dibaya",
+          "children": [
+            {
+              "name": "Bunkonde",
+              "code": "CD:kasai-central:dibaya:bunkonde"
+            },
+            {
+              "name": "Dibaya",
+              "code": "CD:kasai-central:dibaya:dibaya"
+            },
+            {
+              "name": "Lubondaie",
+              "code": "CD:kasai-central:dibaya:lubondaie"
+            },
+            {
+              "name": "Tshikula",
+              "code": "CD:kasai-central:dibaya:tshikula"
+            }
+          ]
+        },
+        {
+          "name": "Dimbelenge",
+          "code": "CD:kasai-central:dimbelenge",
+          "children": [
+            {
+              "name": "Bena Tshiadi",
+              "code": "CD:kasai-central:dimbelenge:bena-tshiadi"
+            },
+            {
+              "name": "Katende",
+              "code": "CD:kasai-central:dimbelenge:katende"
+            },
+            {
+              "name": "Lubunga",
+              "code": "CD:kasai-central:dimbelenge:lubunga"
+            },
+            {
+              "name": "Muetshi",
+              "code": "CD:kasai-central:dimbelenge:muetshi"
+            }
+          ]
+        },
+        {
+          "name": "Kananga",
+          "code": "CD:kasai-central:kananga",
+          "children": [
+            {
+              "name": "Bobozo",
+              "code": "CD:kasai-central:kananga:bobozo"
+            },
+            {
+              "name": "Kananga",
+              "code": "CD:kasai-central:kananga:kananga"
+            },
+            {
+              "name": "Katoka",
+              "code": "CD:kasai-central:kananga:katoka"
+            },
+            {
+              "name": "Lukonga",
+              "code": "CD:kasai-central:kananga:lukonga"
+            },
+            {
+              "name": "Ndesha",
+              "code": "CD:kasai-central:kananga:ndesha"
+            },
+            {
+              "name": "Tshikaji",
+              "code": "CD:kasai-central:kananga:tshikaji"
+            }
+          ]
+        },
+        {
+          "name": "Kazumba",
+          "code": "CD:kasai-central:kazumba",
+          "children": [
+            {
+              "name": "Bilomba",
+              "code": "CD:kasai-central:kazumba:bilomba"
+            },
+            {
+              "name": "Kalomba",
+              "code": "CD:kasai-central:kazumba:kalomba"
+            },
+            {
+              "name": "Mikalayi",
+              "code": "CD:kasai-central:kazumba:mikalayi"
+            },
+            {
+              "name": "Ndekesha",
+              "code": "CD:kasai-central:kazumba:ndekesha"
+            },
+            {
+              "name": "Tshibala",
+              "code": "CD:kasai-central:kazumba:tshibala"
+            }
+          ]
+        },
+        {
+          "name": "Luiza",
+          "code": "CD:kasai-central:luiza",
+          "children": [
+            {
+              "name": "Luambo",
+              "code": "CD:kasai-central:luiza:luambo"
+            },
+            {
+              "name": "Luiza",
+              "code": "CD:kasai-central:luiza:luiza"
+            },
+            {
+              "name": "Masuika",
+              "code": "CD:kasai-central:luiza:masuika"
+            },
+            {
+              "name": "Yangala",
+              "code": "CD:kasai-central:luiza:yangala"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kasaï-Oriental",
+      "code": "CD:kasai-oriental",
+      "children": [
+        {
+          "name": "Kabeya-Kamwanga",
+          "code": "CD:kasai-oriental:kabeya-kamwanga",
+          "children": [
+            {
+              "name": "Kabeya Kamuanga",
+              "code": "CD:kasai-oriental:kabeya-kamwanga:kabeya-kamuanga"
+            }
+          ]
+        },
+        {
+          "name": "Katanda",
+          "code": "CD:kasai-oriental:katanda",
+          "children": [
+            {
+              "name": "Bibanga",
+              "code": "CD:kasai-oriental:katanda:bibanga"
+            },
+            {
+              "name": "Tshitenge",
+              "code": "CD:kasai-oriental:katanda:tshitenge"
+            }
+          ]
+        },
+        {
+          "name": "Lupatapata",
+          "code": "CD:kasai-oriental:lupatapata",
+          "children": [
+            {
+              "name": "Mukumbi",
+              "code": "CD:kasai-oriental:lupatapata:mukumbi"
+            },
+            {
+              "name": "Tshishimbi",
+              "code": "CD:kasai-oriental:lupatapata:tshishimbi"
+            }
+          ]
+        },
+        {
+          "name": "Mbuji-Mayi",
+          "code": "CD:kasai-oriental:mbuji-mayi",
+          "children": [
+            {
+              "name": "Bipemba",
+              "code": "CD:kasai-oriental:mbuji-mayi:bipemba"
+            },
+            {
+              "name": "Bonzola",
+              "code": "CD:kasai-oriental:mbuji-mayi:bonzola"
+            },
+            {
+              "name": "Dibindi",
+              "code": "CD:kasai-oriental:mbuji-mayi:dibindi"
+            },
+            {
+              "name": "Diulu",
+              "code": "CD:kasai-oriental:mbuji-mayi:diulu"
+            },
+            {
+              "name": "Kansele",
+              "code": "CD:kasai-oriental:mbuji-mayi:kansele"
+            },
+            {
+              "name": "Lubilanji",
+              "code": "CD:kasai-oriental:mbuji-mayi:lubilanji"
+            },
+            {
+              "name": "Lukelenge",
+              "code": "CD:kasai-oriental:mbuji-mayi:lukelenge"
+            },
+            {
+              "name": "Mpokolo",
+              "code": "CD:kasai-oriental:mbuji-mayi:mpokolo"
+            },
+            {
+              "name": "Muya",
+              "code": "CD:kasai-oriental:mbuji-mayi:muya"
+            },
+            {
+              "name": "Nzaba",
+              "code": "CD:kasai-oriental:mbuji-mayi:nzaba"
+            }
+          ]
+        },
+        {
+          "name": "Miabi",
+          "code": "CD:kasai-oriental:miabi",
+          "children": [
+            {
+              "name": "Cilundu",
+              "code": "CD:kasai-oriental:miabi:cilundu"
+            },
+            {
+              "name": "Miabi",
+              "code": "CD:kasai-oriental:miabi:miabi"
+            }
+          ]
+        },
+        {
+          "name": "Tshilenge",
+          "code": "CD:kasai-oriental:tshilenge",
+          "children": [
+            {
+              "name": "Kasansa",
+              "code": "CD:kasai-oriental:tshilenge:kasansa"
+            },
+            {
+              "name": "Tshilenge",
+              "code": "CD:kasai-oriental:tshilenge:tshilenge"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kinshasa",
+      "code": "CD:kinshasa",
+      "children": [
+        {
+          "name": "Kinshasa",
+          "code": "CD:kinshasa:kinshasa",
+          "children": [
+            {
+              "name": "Bandalungwa",
+              "code": "CD:kinshasa:kinshasa:bandalungwa"
+            },
+            {
+              "name": "Barumbu",
+              "code": "CD:kinshasa:kinshasa:barumbu"
+            },
+            {
+              "name": "Binza Meteo",
+              "code": "CD:kinshasa:kinshasa:binza-meteo"
+            },
+            {
+              "name": "Binza Ozone",
+              "code": "CD:kinshasa:kinshasa:binza-ozone"
+            },
+            {
+              "name": "Biyela",
+              "code": "CD:kinshasa:kinshasa:biyela"
+            },
+            {
+              "name": "Bumbu",
+              "code": "CD:kinshasa:kinshasa:bumbu"
+            },
+            {
+              "name": "Gombe",
+              "code": "CD:kinshasa:kinshasa:gombe"
+            },
+            {
+              "name": "Kalamu I",
+              "code": "CD:kinshasa:kinshasa:kalamu-i"
+            },
+            {
+              "name": "Kalamu II",
+              "code": "CD:kinshasa:kinshasa:kalamu-ii"
+            },
+            {
+              "name": "Kasa-Vubu",
+              "code": "CD:kinshasa:kinshasa:kasa-vubu"
+            },
+            {
+              "name": "Kikimi",
+              "code": "CD:kinshasa:kinshasa:kikimi"
+            },
+            {
+              "name": "Kimbanseke",
+              "code": "CD:kinshasa:kinshasa:kimbanseke"
+            },
+            {
+              "name": "Kingabwa",
+              "code": "CD:kinshasa:kinshasa:kingabwa"
+            },
+            {
+              "name": "Kingasani",
+              "code": "CD:kinshasa:kinshasa:kingasani"
+            },
+            {
+              "name": "Kinshasa",
+              "code": "CD:kinshasa:kinshasa:kinshasa"
+            },
+            {
+              "name": "Kintambo",
+              "code": "CD:kinshasa:kinshasa:kintambo"
+            },
+            {
+              "name": "Kisenso",
+              "code": "CD:kinshasa:kinshasa:kisenso"
+            },
+            {
+              "name": "Kokolo",
+              "code": "CD:kinshasa:kinshasa:kokolo"
+            },
+            {
+              "name": "Lemba",
+              "code": "CD:kinshasa:kinshasa:lemba"
+            },
+            {
+              "name": "Limete",
+              "code": "CD:kinshasa:kinshasa:limete"
+            },
+            {
+              "name": "Lingwala",
+              "code": "CD:kinshasa:kinshasa:lingwala"
+            },
+            {
+              "name": "Makala",
+              "code": "CD:kinshasa:kinshasa:makala"
+            },
+            {
+              "name": "Maluku I",
+              "code": "CD:kinshasa:kinshasa:maluku-i"
+            },
+            {
+              "name": "Maluku II",
+              "code": "CD:kinshasa:kinshasa:maluku-ii"
+            },
+            {
+              "name": "Masina I",
+              "code": "CD:kinshasa:kinshasa:masina-i"
+            },
+            {
+              "name": "Masina II",
+              "code": "CD:kinshasa:kinshasa:masina-ii"
+            },
+            {
+              "name": "Matete",
+              "code": "CD:kinshasa:kinshasa:matete"
+            },
+            {
+              "name": "Mont Ngafula I",
+              "code": "CD:kinshasa:kinshasa:mont-ngafula-i"
+            },
+            {
+              "name": "Mont Ngafula II",
+              "code": "CD:kinshasa:kinshasa:mont-ngafula-ii"
+            },
+            {
+              "name": "Ndjili",
+              "code": "CD:kinshasa:kinshasa:ndjili"
+            },
+            {
+              "name": "Ngaba",
+              "code": "CD:kinshasa:kinshasa:ngaba"
+            },
+            {
+              "name": "Ngiri-Ngiri",
+              "code": "CD:kinshasa:kinshasa:ngiri-ngiri"
+            },
+            {
+              "name": "Nsele",
+              "code": "CD:kinshasa:kinshasa:nsele"
+            },
+            {
+              "name": "Police",
+              "code": "CD:kinshasa:kinshasa:police"
+            },
+            {
+              "name": "Selembao",
+              "code": "CD:kinshasa:kinshasa:selembao"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kongo-Central",
+      "code": "CD:kongo-central",
+      "children": [
+        {
+          "name": "Boma",
+          "code": "CD:kongo-central:boma",
+          "children": [
+            {
+              "name": "Boma",
+              "code": "CD:kongo-central:boma:boma"
+            }
+          ]
+        },
+        {
+          "name": "Kasangulu",
+          "code": "CD:kongo-central:kasangulu",
+          "children": [
+            {
+              "name": "Masa",
+              "code": "CD:kongo-central:kasangulu:masa"
+            },
+            {
+              "name": "Sona-Bata",
+              "code": "CD:kongo-central:kasangulu:sona-bata"
+            }
+          ]
+        },
+        {
+          "name": "Kimvula",
+          "code": "CD:kongo-central:kimvula",
+          "children": [
+            {
+              "name": "Kimvula",
+              "code": "CD:kongo-central:kimvula:kimvula"
+            }
+          ]
+        },
+        {
+          "name": "Lukula",
+          "code": "CD:kongo-central:lukula",
+          "children": [
+            {
+              "name": "Kangu",
+              "code": "CD:kongo-central:lukula:kangu"
+            },
+            {
+              "name": "Lukula",
+              "code": "CD:kongo-central:lukula:lukula"
+            }
+          ]
+        },
+        {
+          "name": "Luozi",
+          "code": "CD:kongo-central:luozi",
+          "children": [
+            {
+              "name": "Kibunzi",
+              "code": "CD:kongo-central:luozi:kibunzi"
+            },
+            {
+              "name": "Luozi",
+              "code": "CD:kongo-central:luozi:luozi"
+            },
+            {
+              "name": "Mangembo",
+              "code": "CD:kongo-central:luozi:mangembo"
+            }
+          ]
+        },
+        {
+          "name": "Madimba",
+          "code": "CD:kongo-central:madimba",
+          "children": [
+            {
+              "name": "Kisantu",
+              "code": "CD:kongo-central:madimba:kisantu"
+            },
+            {
+              "name": "Ngidinga",
+              "code": "CD:kongo-central:madimba:ngidinga"
+            },
+            {
+              "name": "Nselo",
+              "code": "CD:kongo-central:madimba:nselo"
+            }
+          ]
+        },
+        {
+          "name": "Matadi",
+          "code": "CD:kongo-central:matadi",
+          "children": [
+            {
+              "name": "Matadi",
+              "code": "CD:kongo-central:matadi:matadi"
+            },
+            {
+              "name": "Nzanza",
+              "code": "CD:kongo-central:matadi:nzanza"
+            }
+          ]
+        },
+        {
+          "name": "Mbanza-Ngungu",
+          "code": "CD:kongo-central:mbanza-ngungu",
+          "children": [
+            {
+              "name": "Boko-Kivulu",
+              "code": "CD:kongo-central:mbanza-ngungu:boko-kivulu"
+            },
+            {
+              "name": "Gombe-Matadi",
+              "code": "CD:kongo-central:mbanza-ngungu:gombe-matadi"
+            },
+            {
+              "name": "Kimpangu",
+              "code": "CD:kongo-central:mbanza-ngungu:kimpangu"
+            },
+            {
+              "name": "Kwilu-Ngongo",
+              "code": "CD:kongo-central:mbanza-ngungu:kwilu-ngongo"
+            },
+            {
+              "name": "Mbanza-Ngungu",
+              "code": "CD:kongo-central:mbanza-ngungu:mbanza-ngungu"
+            }
+          ]
+        },
+        {
+          "name": "Moanda",
+          "code": "CD:kongo-central:moanda",
+          "children": [
+            {
+              "name": "Boma Bungu",
+              "code": "CD:kongo-central:moanda:boma-bungu"
+            },
+            {
+              "name": "Kitona",
+              "code": "CD:kongo-central:moanda:kitona"
+            },
+            {
+              "name": "Moanda",
+              "code": "CD:kongo-central:moanda:moanda"
+            }
+          ]
+        },
+        {
+          "name": "Seke-Banza",
+          "code": "CD:kongo-central:seke-banza",
+          "children": [
+            {
+              "name": "Inga",
+              "code": "CD:kongo-central:seke-banza:inga"
+            },
+            {
+              "name": "Seke-Banza",
+              "code": "CD:kongo-central:seke-banza:seke-banza"
+            }
+          ]
+        },
+        {
+          "name": "Songololo",
+          "code": "CD:kongo-central:songololo",
+          "children": [
+            {
+              "name": "Kimpese",
+              "code": "CD:kongo-central:songololo:kimpese"
+            },
+            {
+              "name": "Nsona-Mpangu",
+              "code": "CD:kongo-central:songololo:nsona-mpangu"
+            }
+          ]
+        },
+        {
+          "name": "Tshela",
+          "code": "CD:kongo-central:tshela",
+          "children": [
+            {
+              "name": "Kinkonzi",
+              "code": "CD:kongo-central:tshela:kinkonzi"
+            },
+            {
+              "name": "Kizu",
+              "code": "CD:kongo-central:tshela:kizu"
+            },
+            {
+              "name": "Kuimba",
+              "code": "CD:kongo-central:tshela:kuimba"
+            },
+            {
+              "name": "Tshela",
+              "code": "CD:kongo-central:tshela:tshela"
+            },
+            {
+              "name": "Vaku",
+              "code": "CD:kongo-central:tshela:vaku"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kwango",
+      "code": "CD:kwango",
+      "children": [
+        {
+          "name": "Feshi",
+          "code": "CD:kwango:feshi",
+          "children": [
+            {
+              "name": "Feshi",
+              "code": "CD:kwango:feshi:feshi"
+            },
+            {
+              "name": "Kisanji",
+              "code": "CD:kwango:feshi:kisanji"
+            },
+            {
+              "name": "Mwela Lembwa",
+              "code": "CD:kwango:feshi:mwela-lembwa"
+            }
+          ]
+        },
+        {
+          "name": "Kahemba",
+          "code": "CD:kwango:kahemba",
+          "children": [
+            {
+              "name": "Kahemba",
+              "code": "CD:kwango:kahemba:kahemba"
+            },
+            {
+              "name": "Kajiji",
+              "code": "CD:kwango:kahemba:kajiji"
+            }
+          ]
+        },
+        {
+          "name": "Kasongo-Lunda",
+          "code": "CD:kwango:kasongo-lunda",
+          "children": [
+            {
+              "name": "Kasongo Lunda",
+              "code": "CD:kwango:kasongo-lunda:kasongo-lunda"
+            },
+            {
+              "name": "Kitenda",
+              "code": "CD:kwango:kasongo-lunda:kitenda"
+            },
+            {
+              "name": "Panzi",
+              "code": "CD:kwango:kasongo-lunda:panzi"
+            },
+            {
+              "name": "Tembo",
+              "code": "CD:kwango:kasongo-lunda:tembo"
+            },
+            {
+              "name": "Wamba Lwadi",
+              "code": "CD:kwango:kasongo-lunda:wamba-lwadi"
+            }
+          ]
+        },
+        {
+          "name": "Kenge",
+          "code": "CD:kwango:kenge",
+          "children": [
+            {
+              "name": "Boko",
+              "code": "CD:kwango:kenge:boko"
+            },
+            {
+              "name": "Kenge",
+              "code": "CD:kwango:kenge:kenge"
+            },
+            {
+              "name": "Kimbau",
+              "code": "CD:kwango:kenge:kimbau"
+            }
+          ]
+        },
+        {
+          "name": "Popokabaka",
+          "code": "CD:kwango:popokabaka",
+          "children": [
+            {
+              "name": "Popokabaka",
+              "code": "CD:kwango:popokabaka:popokabaka"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Kwilu",
+      "code": "CD:kwilu",
+      "children": [
+        {
+          "name": "Bagata",
+          "code": "CD:kwilu:bagata",
+          "children": [
+            {
+              "name": "Bagata",
+              "code": "CD:kwilu:bagata:bagata"
+            },
+            {
+              "name": "Kikongo",
+              "code": "CD:kwilu:bagata:kikongo"
+            },
+            {
+              "name": "Sia",
+              "code": "CD:kwilu:bagata:sia"
+            }
+          ]
+        },
+        {
+          "name": "Bandundu",
+          "code": "CD:kwilu:bandundu",
+          "children": [
+            {
+              "name": "Bandundu",
+              "code": "CD:kwilu:bandundu:bandundu"
+            }
+          ]
+        },
+        {
+          "name": "Bulungu",
+          "code": "CD:kwilu:bulungu",
+          "children": [
+            {
+              "name": "Bulungu",
+              "code": "CD:kwilu:bulungu:bulungu"
+            },
+            {
+              "name": "Djuma",
+              "code": "CD:kwilu:bulungu:djuma"
+            },
+            {
+              "name": "Lusanga",
+              "code": "CD:kwilu:bulungu:lusanga"
+            },
+            {
+              "name": "Pay Kongila",
+              "code": "CD:kwilu:bulungu:pay-kongila"
+            },
+            {
+              "name": "Vanga",
+              "code": "CD:kwilu:bulungu:vanga"
+            }
+          ]
+        },
+        {
+          "name": "Gungu",
+          "code": "CD:kwilu:gungu",
+          "children": [
+            {
+              "name": "Gungu",
+              "code": "CD:kwilu:gungu:gungu"
+            },
+            {
+              "name": "Kingandu",
+              "code": "CD:kwilu:gungu:kingandu"
+            },
+            {
+              "name": "Mukedi",
+              "code": "CD:kwilu:gungu:mukedi"
+            }
+          ]
+        },
+        {
+          "name": "Idiofa",
+          "code": "CD:kwilu:idiofa",
+          "children": [
+            {
+              "name": "Idiofa",
+              "code": "CD:kwilu:idiofa:idiofa"
+            },
+            {
+              "name": "Ipamu",
+              "code": "CD:kwilu:idiofa:ipamu"
+            },
+            {
+              "name": "Kimputu",
+              "code": "CD:kwilu:idiofa:kimputu"
+            },
+            {
+              "name": "Koshibanda",
+              "code": "CD:kwilu:idiofa:koshibanda"
+            },
+            {
+              "name": "Mokala",
+              "code": "CD:kwilu:idiofa:mokala"
+            },
+            {
+              "name": "Mungindu",
+              "code": "CD:kwilu:idiofa:mungindu"
+            }
+          ]
+        },
+        {
+          "name": "Kikwit",
+          "code": "CD:kwilu:kikwit",
+          "children": [
+            {
+              "name": "Kikwit-Nord",
+              "code": "CD:kwilu:kikwit:kikwit-nord"
+            },
+            {
+              "name": "Kikwit-Sud",
+              "code": "CD:kwilu:kikwit:kikwit-sud"
+            }
+          ]
+        },
+        {
+          "name": "Masi-Manimba",
+          "code": "CD:kwilu:masi-manimba",
+          "children": [
+            {
+              "name": "Masi-Manimba",
+              "code": "CD:kwilu:masi-manimba:masi-manimba"
+            },
+            {
+              "name": "Moanza",
+              "code": "CD:kwilu:masi-manimba:moanza"
+            },
+            {
+              "name": "Mosango",
+              "code": "CD:kwilu:masi-manimba:mosango"
+            },
+            {
+              "name": "Yasa-Bonga",
+              "code": "CD:kwilu:masi-manimba:yasa-bonga"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lomami",
+      "code": "CD:lomami",
+      "children": [
+        {
+          "name": "Kabinda",
+          "code": "CD:lomami:kabinda",
+          "children": [
+            {
+              "name": "Kabinda",
+              "code": "CD:lomami:kabinda:kabinda"
+            },
+            {
+              "name": "Kalonda Est",
+              "code": "CD:lomami:kabinda:kalonda-est"
+            },
+            {
+              "name": "Ludimbi Lukula",
+              "code": "CD:lomami:kabinda:ludimbi-lukula"
+            }
+          ]
+        },
+        {
+          "name": "Kamiji",
+          "code": "CD:lomami:kamiji",
+          "children": [
+            {
+              "name": "Kamiji",
+              "code": "CD:lomami:kamiji:kamiji"
+            }
+          ]
+        },
+        {
+          "name": "Lubao",
+          "code": "CD:lomami:lubao",
+          "children": [
+            {
+              "name": "Kamana",
+              "code": "CD:lomami:lubao:kamana"
+            },
+            {
+              "name": "Lubao",
+              "code": "CD:lomami:lubao:lubao"
+            },
+            {
+              "name": "Tshofa",
+              "code": "CD:lomami:lubao:tshofa"
+            }
+          ]
+        },
+        {
+          "name": "Luilu",
+          "code": "CD:lomami:luilu",
+          "children": [
+            {
+              "name": "Kalenda",
+              "code": "CD:lomami:luilu:kalenda"
+            },
+            {
+              "name": "Kanda Kanda",
+              "code": "CD:lomami:luilu:kanda-kanda"
+            },
+            {
+              "name": "Luputa",
+              "code": "CD:lomami:luilu:luputa"
+            },
+            {
+              "name": "Wikong",
+              "code": "CD:lomami:luilu:wikong"
+            }
+          ]
+        },
+        {
+          "name": "Mwene-Ditu",
+          "code": "CD:lomami:mwene-ditu",
+          "children": [
+            {
+              "name": "Makota",
+              "code": "CD:lomami:mwene-ditu:makota"
+            },
+            {
+              "name": "Mwene Ditu",
+              "code": "CD:lomami:mwene-ditu:mwene-ditu"
+            }
+          ]
+        },
+        {
+          "name": "Ngandajika",
+          "code": "CD:lomami:ngandajika",
+          "children": [
+            {
+              "name": "Kalambayi Kabanga",
+              "code": "CD:lomami:ngandajika:kalambayi-kabanga"
+            },
+            {
+              "name": "Mulumba",
+              "code": "CD:lomami:ngandajika:mulumba"
+            },
+            {
+              "name": "Ngandajika",
+              "code": "CD:lomami:ngandajika:ngandajika"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lualaba",
+      "code": "CD:lualaba",
+      "children": [
+        {
+          "name": "Dilolo",
+          "code": "CD:lualaba:dilolo",
+          "children": [
+            {
+              "name": "Dilolo",
+              "code": "CD:lualaba:dilolo:dilolo"
+            },
+            {
+              "name": "Kasaji",
+              "code": "CD:lualaba:dilolo:kasaji"
+            }
+          ]
+        },
+        {
+          "name": "Kapanga",
+          "code": "CD:lualaba:kapanga",
+          "children": [
+            {
+              "name": "Kalamba",
+              "code": "CD:lualaba:kapanga:kalamba"
+            },
+            {
+              "name": "Kapanga",
+              "code": "CD:lualaba:kapanga:kapanga"
+            }
+          ]
+        },
+        {
+          "name": "Lubudi",
+          "code": "CD:lualaba:lubudi",
+          "children": [
+            {
+              "name": "Bunkeya",
+              "code": "CD:lualaba:lubudi:bunkeya"
+            },
+            {
+              "name": "Fungurume",
+              "code": "CD:lualaba:lubudi:fungurume"
+            },
+            {
+              "name": "Kanzenze",
+              "code": "CD:lualaba:lubudi:kanzenze"
+            },
+            {
+              "name": "Lubudi",
+              "code": "CD:lualaba:lubudi:lubudi"
+            }
+          ]
+        },
+        {
+          "name": "Mutshatsha",
+          "code": "CD:lualaba:mutshatsha",
+          "children": [
+            {
+              "name": "Dilala",
+              "code": "CD:lualaba:mutshatsha:dilala"
+            },
+            {
+              "name": "Lualaba",
+              "code": "CD:lualaba:mutshatsha:lualaba"
+            },
+            {
+              "name": "Mutshatsha",
+              "code": "CD:lualaba:mutshatsha:mutshatsha"
+            }
+          ]
+        },
+        {
+          "name": "Sandoa",
+          "code": "CD:lualaba:sandoa",
+          "children": [
+            {
+              "name": "Kafakumba",
+              "code": "CD:lualaba:sandoa:kafakumba"
+            },
+            {
+              "name": "Sandoa",
+              "code": "CD:lualaba:sandoa:sandoa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maï-Ndombe",
+      "code": "CD:mai-ndombe",
+      "children": [
+        {
+          "name": "Bolobo",
+          "code": "CD:mai-ndombe:bolobo",
+          "children": [
+            {
+              "name": "Bolobo",
+              "code": "CD:mai-ndombe:bolobo:bolobo"
+            }
+          ]
+        },
+        {
+          "name": "Inongo",
+          "code": "CD:mai-ndombe:inongo",
+          "children": [
+            {
+              "name": "Banjow Moke",
+              "code": "CD:mai-ndombe:inongo:banjow-moke"
+            },
+            {
+              "name": "Inongo",
+              "code": "CD:mai-ndombe:inongo:inongo"
+            },
+            {
+              "name": "Ntandembelo",
+              "code": "CD:mai-ndombe:inongo:ntandembelo"
+            }
+          ]
+        },
+        {
+          "name": "Kiri",
+          "code": "CD:mai-ndombe:kiri",
+          "children": [
+            {
+              "name": "Kiri",
+              "code": "CD:mai-ndombe:kiri:kiri"
+            },
+            {
+              "name": "Penjwa",
+              "code": "CD:mai-ndombe:kiri:penjwa"
+            }
+          ]
+        },
+        {
+          "name": "Kutu",
+          "code": "CD:mai-ndombe:kutu",
+          "children": [
+            {
+              "name": "Bokoro",
+              "code": "CD:mai-ndombe:kutu:bokoro"
+            },
+            {
+              "name": "Nioki",
+              "code": "CD:mai-ndombe:kutu:nioki"
+            }
+          ]
+        },
+        {
+          "name": "Kwamouth",
+          "code": "CD:mai-ndombe:kwamouth",
+          "children": [
+            {
+              "name": "Kwamouth",
+              "code": "CD:mai-ndombe:kwamouth:kwamouth"
+            }
+          ]
+        },
+        {
+          "name": "Mushie",
+          "code": "CD:mai-ndombe:mushie",
+          "children": [
+            {
+              "name": "Mushie",
+              "code": "CD:mai-ndombe:mushie:mushie"
+            }
+          ]
+        },
+        {
+          "name": "Oshwe",
+          "code": "CD:mai-ndombe:oshwe",
+          "children": [
+            {
+              "name": "Bosobe",
+              "code": "CD:mai-ndombe:oshwe:bosobe"
+            },
+            {
+              "name": "Mimia",
+              "code": "CD:mai-ndombe:oshwe:mimia"
+            },
+            {
+              "name": "Oshwe",
+              "code": "CD:mai-ndombe:oshwe:oshwe"
+            }
+          ]
+        },
+        {
+          "name": "Yumbi",
+          "code": "CD:mai-ndombe:yumbi",
+          "children": [
+            {
+              "name": "Yumbi",
+              "code": "CD:mai-ndombe:yumbi:yumbi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Maniema",
+      "code": "CD:maniema",
+      "children": [
+        {
+          "name": "Kabambare",
+          "code": "CD:maniema:kabambare",
+          "children": [
+            {
+              "name": "Kabambare",
+              "code": "CD:maniema:kabambare:kabambare"
+            },
+            {
+              "name": "Lusangi",
+              "code": "CD:maniema:kabambare:lusangi"
+            },
+            {
+              "name": "Saramabila",
+              "code": "CD:maniema:kabambare:saramabila"
+            }
+          ]
+        },
+        {
+          "name": "Kailo",
+          "code": "CD:maniema:kailo",
+          "children": [
+            {
+              "name": "Kailo",
+              "code": "CD:maniema:kailo:kailo"
+            }
+          ]
+        },
+        {
+          "name": "Kasongo",
+          "code": "CD:maniema:kasongo",
+          "children": [
+            {
+              "name": "Kasongo",
+              "code": "CD:maniema:kasongo:kasongo"
+            },
+            {
+              "name": "Kunda",
+              "code": "CD:maniema:kasongo:kunda"
+            },
+            {
+              "name": "Samba",
+              "code": "CD:maniema:kasongo:samba"
+            }
+          ]
+        },
+        {
+          "name": "Kibombo",
+          "code": "CD:maniema:kibombo",
+          "children": [
+            {
+              "name": "Kibombo",
+              "code": "CD:maniema:kibombo:kibombo"
+            },
+            {
+              "name": "Tunda",
+              "code": "CD:maniema:kibombo:tunda"
+            }
+          ]
+        },
+        {
+          "name": "Kindu",
+          "code": "CD:maniema:kindu",
+          "children": [
+            {
+              "name": "Alunguli",
+              "code": "CD:maniema:kindu:alunguli"
+            },
+            {
+              "name": "Kindu",
+              "code": "CD:maniema:kindu:kindu"
+            }
+          ]
+        },
+        {
+          "name": "Lubutu",
+          "code": "CD:maniema:lubutu",
+          "children": [
+            {
+              "name": "Lubutu",
+              "code": "CD:maniema:lubutu:lubutu"
+            },
+            {
+              "name": "Obokote",
+              "code": "CD:maniema:lubutu:obokote"
+            }
+          ]
+        },
+        {
+          "name": "Pangi",
+          "code": "CD:maniema:pangi",
+          "children": [
+            {
+              "name": "Kalima",
+              "code": "CD:maniema:pangi:kalima"
+            },
+            {
+              "name": "Kampene",
+              "code": "CD:maniema:pangi:kampene"
+            },
+            {
+              "name": "Pangi",
+              "code": "CD:maniema:pangi:pangi"
+            }
+          ]
+        },
+        {
+          "name": "Punia",
+          "code": "CD:maniema:punia",
+          "children": [
+            {
+              "name": "Ferekeni",
+              "code": "CD:maniema:punia:ferekeni"
+            },
+            {
+              "name": "Punia",
+              "code": "CD:maniema:punia:punia"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Mongala",
+      "code": "CD:mongala",
+      "children": [
+        {
+          "name": "Bongandanga",
+          "code": "CD:mongala:bongandanga",
+          "children": [
+            {
+              "name": "Bongandanga",
+              "code": "CD:mongala:bongandanga:bongandanga"
+            },
+            {
+              "name": "Boso Mondanda",
+              "code": "CD:mongala:bongandanga:boso-mondanda"
+            },
+            {
+              "name": "Bosondjo",
+              "code": "CD:mongala:bongandanga:bosondjo"
+            },
+            {
+              "name": "Pimu",
+              "code": "CD:mongala:bongandanga:pimu"
+            }
+          ]
+        },
+        {
+          "name": "Bumba",
+          "code": "CD:mongala:bumba",
+          "children": [
+            {
+              "name": "Bumba",
+              "code": "CD:mongala:bumba:bumba"
+            },
+            {
+              "name": "Lolo",
+              "code": "CD:mongala:bumba:lolo"
+            },
+            {
+              "name": "Yamaluka",
+              "code": "CD:mongala:bumba:yamaluka"
+            },
+            {
+              "name": "Yambuku",
+              "code": "CD:mongala:bumba:yambuku"
+            },
+            {
+              "name": "Yamongili",
+              "code": "CD:mongala:bumba:yamongili"
+            }
+          ]
+        },
+        {
+          "name": "Lisala",
+          "code": "CD:mongala:lisala",
+          "children": [
+            {
+              "name": "Binga",
+              "code": "CD:mongala:lisala:binga"
+            },
+            {
+              "name": "Boso Manzi",
+              "code": "CD:mongala:lisala:boso-manzi"
+            },
+            {
+              "name": "Lisala",
+              "code": "CD:mongala:lisala:lisala"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nord-Kivu",
+      "code": "CD:nord-kivu",
+      "children": [
+        {
+          "name": "Beni",
+          "code": "CD:nord-kivu:beni",
+          "children": [
+            {
+              "name": "Beni",
+              "code": "CD:nord-kivu:beni:beni"
+            }
+          ]
+        },
+        {
+          "name": "Butembo",
+          "code": "CD:nord-kivu:butembo",
+          "children": [
+            {
+              "name": "Butembo",
+              "code": "CD:nord-kivu:butembo:butembo"
+            },
+            {
+              "name": "Katwa",
+              "code": "CD:nord-kivu:butembo:katwa"
+            }
+          ]
+        },
+        {
+          "name": "Goma",
+          "code": "CD:nord-kivu:goma",
+          "children": [
+            {
+              "name": "Goma",
+              "code": "CD:nord-kivu:goma:goma"
+            },
+            {
+              "name": "Karisimbi",
+              "code": "CD:nord-kivu:goma:karisimbi"
+            }
+          ]
+        },
+        {
+          "name": "Lubero",
+          "code": "CD:nord-kivu:lubero",
+          "children": [
+            {
+              "name": "Alimbongo",
+              "code": "CD:nord-kivu:lubero:alimbongo"
+            },
+            {
+              "name": "Biena",
+              "code": "CD:nord-kivu:lubero:biena"
+            },
+            {
+              "name": "Kayna",
+              "code": "CD:nord-kivu:lubero:kayna"
+            },
+            {
+              "name": "Lubero",
+              "code": "CD:nord-kivu:lubero:lubero"
+            },
+            {
+              "name": "Manguredjipa",
+              "code": "CD:nord-kivu:lubero:manguredjipa"
+            },
+            {
+              "name": "Masereka",
+              "code": "CD:nord-kivu:lubero:masereka"
+            },
+            {
+              "name": "Musienene",
+              "code": "CD:nord-kivu:lubero:musienene"
+            }
+          ]
+        },
+        {
+          "name": "Masisi",
+          "code": "CD:nord-kivu:masisi",
+          "children": [
+            {
+              "name": "Katoyi",
+              "code": "CD:nord-kivu:masisi:katoyi"
+            },
+            {
+              "name": "Kirotshe",
+              "code": "CD:nord-kivu:masisi:kirotshe"
+            },
+            {
+              "name": "Masisi",
+              "code": "CD:nord-kivu:masisi:masisi"
+            },
+            {
+              "name": "Mweso",
+              "code": "CD:nord-kivu:masisi:mweso"
+            }
+          ]
+        },
+        {
+          "name": "Nyiragongo",
+          "code": "CD:nord-kivu:nyiragongo",
+          "children": [
+            {
+              "name": "Nyiragongo",
+              "code": "CD:nord-kivu:nyiragongo:nyiragongo"
+            }
+          ]
+        },
+        {
+          "name": "Oïcha",
+          "code": "CD:nord-kivu:oicha",
+          "children": [
+            {
+              "name": "Kalunguta",
+              "code": "CD:nord-kivu:oicha:kalunguta"
+            },
+            {
+              "name": "Kamango",
+              "code": "CD:nord-kivu:oicha:kamango"
+            },
+            {
+              "name": "Kyondo",
+              "code": "CD:nord-kivu:oicha:kyondo"
+            },
+            {
+              "name": "Mabalako",
+              "code": "CD:nord-kivu:oicha:mabalako"
+            },
+            {
+              "name": "Mutwanga",
+              "code": "CD:nord-kivu:oicha:mutwanga"
+            },
+            {
+              "name": "Oicha",
+              "code": "CD:nord-kivu:oicha:oicha"
+            },
+            {
+              "name": "Vuhovi",
+              "code": "CD:nord-kivu:oicha:vuhovi"
+            }
+          ]
+        },
+        {
+          "name": "Rutshuru",
+          "code": "CD:nord-kivu:rutshuru",
+          "children": [
+            {
+              "name": "Bambo",
+              "code": "CD:nord-kivu:rutshuru:bambo"
+            },
+            {
+              "name": "Binza",
+              "code": "CD:nord-kivu:rutshuru:binza"
+            },
+            {
+              "name": "Birambizo",
+              "code": "CD:nord-kivu:rutshuru:birambizo"
+            },
+            {
+              "name": "Kibirizi",
+              "code": "CD:nord-kivu:rutshuru:kibirizi"
+            },
+            {
+              "name": "Rutshuru",
+              "code": "CD:nord-kivu:rutshuru:rutshuru"
+            },
+            {
+              "name": "Rwanguba",
+              "code": "CD:nord-kivu:rutshuru:rwanguba"
+            }
+          ]
+        },
+        {
+          "name": "Walikale",
+          "code": "CD:nord-kivu:walikale",
+          "children": [
+            {
+              "name": "Itebero",
+              "code": "CD:nord-kivu:walikale:itebero"
+            },
+            {
+              "name": "Kibua",
+              "code": "CD:nord-kivu:walikale:kibua"
+            },
+            {
+              "name": "Pinga",
+              "code": "CD:nord-kivu:walikale:pinga"
+            },
+            {
+              "name": "Walikale",
+              "code": "CD:nord-kivu:walikale:walikale"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Nord-Ubangi",
+      "code": "CD:nord-ubangi",
+      "children": [
+        {
+          "name": "Bosobolo",
+          "code": "CD:nord-ubangi:bosobolo",
+          "children": [
+            {
+              "name": "Bili",
+              "code": "CD:nord-ubangi:bosobolo:bili"
+            },
+            {
+              "name": "Bosobolo",
+              "code": "CD:nord-ubangi:bosobolo:bosobolo"
+            }
+          ]
+        },
+        {
+          "name": "Businga",
+          "code": "CD:nord-ubangi:businga",
+          "children": [
+            {
+              "name": "Businga",
+              "code": "CD:nord-ubangi:businga:businga"
+            },
+            {
+              "name": "Karawa",
+              "code": "CD:nord-ubangi:businga:karawa"
+            },
+            {
+              "name": "Loko",
+              "code": "CD:nord-ubangi:businga:loko"
+            }
+          ]
+        },
+        {
+          "name": "Gbadolite",
+          "code": "CD:nord-ubangi:gbadolite",
+          "children": [
+            {
+              "name": "Gbadolite",
+              "code": "CD:nord-ubangi:gbadolite:gbadolite"
+            }
+          ]
+        },
+        {
+          "name": "Mobayi-Mbongo",
+          "code": "CD:nord-ubangi:mobayi-mbongo",
+          "children": [
+            {
+              "name": "Mobayi Mbongo",
+              "code": "CD:nord-ubangi:mobayi-mbongo:mobayi-mbongo"
+            }
+          ]
+        },
+        {
+          "name": "Yakoma",
+          "code": "CD:nord-ubangi:yakoma",
+          "children": [
+            {
+              "name": "Abuzi",
+              "code": "CD:nord-ubangi:yakoma:abuzi"
+            },
+            {
+              "name": "Wapinda",
+              "code": "CD:nord-ubangi:yakoma:wapinda"
+            },
+            {
+              "name": "Wasolo",
+              "code": "CD:nord-ubangi:yakoma:wasolo"
+            },
+            {
+              "name": "Yakoma",
+              "code": "CD:nord-ubangi:yakoma:yakoma"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sankuru",
+      "code": "CD:sankuru",
+      "children": [
+        {
+          "name": "Katako-Kombe",
+          "code": "CD:sankuru:katako-kombe",
+          "children": [
+            {
+              "name": "Djalo Djeka",
+              "code": "CD:sankuru:katako-kombe:djalo-djeka"
+            },
+            {
+              "name": "Katako Kombe",
+              "code": "CD:sankuru:katako-kombe:katako-kombe"
+            },
+            {
+              "name": "Wembo Nyama",
+              "code": "CD:sankuru:katako-kombe:wembo-nyama"
+            }
+          ]
+        },
+        {
+          "name": "Kole",
+          "code": "CD:sankuru:kole",
+          "children": [
+            {
+              "name": "Bena Dibele",
+              "code": "CD:sankuru:kole:bena-dibele"
+            },
+            {
+              "name": "Kole",
+              "code": "CD:sankuru:kole:kole"
+            }
+          ]
+        },
+        {
+          "name": "Lodja",
+          "code": "CD:sankuru:lodja",
+          "children": [
+            {
+              "name": "Lodja",
+              "code": "CD:sankuru:lodja:lodja"
+            },
+            {
+              "name": "Omendjadi",
+              "code": "CD:sankuru:lodja:omendjadi"
+            },
+            {
+              "name": "Vanga Kete",
+              "code": "CD:sankuru:lodja:vanga-kete"
+            }
+          ]
+        },
+        {
+          "name": "Lomela",
+          "code": "CD:sankuru:lomela",
+          "children": [
+            {
+              "name": "Lomela",
+              "code": "CD:sankuru:lomela:lomela"
+            },
+            {
+              "name": "Tshudi Loto",
+              "code": "CD:sankuru:lomela:tshudi-loto"
+            }
+          ]
+        },
+        {
+          "name": "Lubefu",
+          "code": "CD:sankuru:lubefu",
+          "children": [
+            {
+              "name": "Dikungu",
+              "code": "CD:sankuru:lubefu:dikungu"
+            },
+            {
+              "name": "Minga",
+              "code": "CD:sankuru:lubefu:minga"
+            },
+            {
+              "name": "Tshumbe",
+              "code": "CD:sankuru:lubefu:tshumbe"
+            }
+          ]
+        },
+        {
+          "name": "Lusambo",
+          "code": "CD:sankuru:lusambo",
+          "children": [
+            {
+              "name": "Lusambo",
+              "code": "CD:sankuru:lusambo:lusambo"
+            },
+            {
+              "name": "Ototo",
+              "code": "CD:sankuru:lusambo:ototo"
+            },
+            {
+              "name": "Pania Mutombo",
+              "code": "CD:sankuru:lusambo:pania-mutombo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sud-Kivu",
+      "code": "CD:sud-kivu",
+      "children": [
+        {
+          "name": "Bukavu",
+          "code": "CD:sud-kivu:bukavu",
+          "children": [
+            {
+              "name": "Bagira",
+              "code": "CD:sud-kivu:bukavu:bagira"
+            },
+            {
+              "name": "Ibanda",
+              "code": "CD:sud-kivu:bukavu:ibanda"
+            },
+            {
+              "name": "Kadutu",
+              "code": "CD:sud-kivu:bukavu:kadutu"
+            }
+          ]
+        },
+        {
+          "name": "Fizi",
+          "code": "CD:sud-kivu:fizi",
+          "children": [
+            {
+              "name": "Fizi",
+              "code": "CD:sud-kivu:fizi:fizi"
+            },
+            {
+              "name": "Kimbi Lulenge",
+              "code": "CD:sud-kivu:fizi:kimbi-lulenge"
+            },
+            {
+              "name": "Minembwe",
+              "code": "CD:sud-kivu:fizi:minembwe"
+            },
+            {
+              "name": "Nundu",
+              "code": "CD:sud-kivu:fizi:nundu"
+            }
+          ]
+        },
+        {
+          "name": "Idjwi",
+          "code": "CD:sud-kivu:idjwi",
+          "children": [
+            {
+              "name": "Idjwi",
+              "code": "CD:sud-kivu:idjwi:idjwi"
+            }
+          ]
+        },
+        {
+          "name": "Kabare",
+          "code": "CD:sud-kivu:kabare",
+          "children": [
+            {
+              "name": "Kabare",
+              "code": "CD:sud-kivu:kabare:kabare"
+            },
+            {
+              "name": "Kaniola",
+              "code": "CD:sud-kivu:kabare:kaniola"
+            },
+            {
+              "name": "Katana",
+              "code": "CD:sud-kivu:kabare:katana"
+            },
+            {
+              "name": "Miti-Murhesa",
+              "code": "CD:sud-kivu:kabare:miti-murhesa"
+            },
+            {
+              "name": "Nyantende",
+              "code": "CD:sud-kivu:kabare:nyantende"
+            }
+          ]
+        },
+        {
+          "name": "Kalehe",
+          "code": "CD:sud-kivu:kalehe",
+          "children": [
+            {
+              "name": "Bunyakiri",
+              "code": "CD:sud-kivu:kalehe:bunyakiri"
+            },
+            {
+              "name": "Kalehe",
+              "code": "CD:sud-kivu:kalehe:kalehe"
+            },
+            {
+              "name": "Kalonge",
+              "code": "CD:sud-kivu:kalehe:kalonge"
+            },
+            {
+              "name": "Minova",
+              "code": "CD:sud-kivu:kalehe:minova"
+            }
+          ]
+        },
+        {
+          "name": "Mwenga",
+          "code": "CD:sud-kivu:mwenga",
+          "children": [
+            {
+              "name": "Itombwe",
+              "code": "CD:sud-kivu:mwenga:itombwe"
+            },
+            {
+              "name": "Kamituga",
+              "code": "CD:sud-kivu:mwenga:kamituga"
+            },
+            {
+              "name": "Kitutu",
+              "code": "CD:sud-kivu:mwenga:kitutu"
+            },
+            {
+              "name": "Mwana",
+              "code": "CD:sud-kivu:mwenga:mwana"
+            },
+            {
+              "name": "Mwenga",
+              "code": "CD:sud-kivu:mwenga:mwenga"
+            }
+          ]
+        },
+        {
+          "name": "Shabunda",
+          "code": "CD:sud-kivu:shabunda",
+          "children": [
+            {
+              "name": "Kalole",
+              "code": "CD:sud-kivu:shabunda:kalole"
+            },
+            {
+              "name": "Lulingu",
+              "code": "CD:sud-kivu:shabunda:lulingu"
+            },
+            {
+              "name": "Mulungu",
+              "code": "CD:sud-kivu:shabunda:mulungu"
+            },
+            {
+              "name": "Shabunda",
+              "code": "CD:sud-kivu:shabunda:shabunda"
+            }
+          ]
+        },
+        {
+          "name": "Uvira",
+          "code": "CD:sud-kivu:uvira",
+          "children": [
+            {
+              "name": "Hauts-Plateaux",
+              "code": "CD:sud-kivu:uvira:hauts-plateaux"
+            },
+            {
+              "name": "Lemera",
+              "code": "CD:sud-kivu:uvira:lemera"
+            },
+            {
+              "name": "Ruzizi",
+              "code": "CD:sud-kivu:uvira:ruzizi"
+            },
+            {
+              "name": "Uvira",
+              "code": "CD:sud-kivu:uvira:uvira"
+            }
+          ]
+        },
+        {
+          "name": "Walungu",
+          "code": "CD:sud-kivu:walungu",
+          "children": [
+            {
+              "name": "Kaziba",
+              "code": "CD:sud-kivu:walungu:kaziba"
+            },
+            {
+              "name": "Mubumbano",
+              "code": "CD:sud-kivu:walungu:mubumbano"
+            },
+            {
+              "name": "Nyangezi",
+              "code": "CD:sud-kivu:walungu:nyangezi"
+            },
+            {
+              "name": "Walungu",
+              "code": "CD:sud-kivu:walungu:walungu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Sud-Ubangi",
+      "code": "CD:sud-ubangi",
+      "children": [
+        {
+          "name": "Budjala",
+          "code": "CD:sud-ubangi:budjala",
+          "children": [
+            {
+              "name": "Bangabola",
+              "code": "CD:sud-ubangi:budjala:bangabola"
+            },
+            {
+              "name": "Budjala",
+              "code": "CD:sud-ubangi:budjala:budjala"
+            },
+            {
+              "name": "Bulu",
+              "code": "CD:sud-ubangi:budjala:bulu"
+            },
+            {
+              "name": "Mbaya",
+              "code": "CD:sud-ubangi:budjala:mbaya"
+            },
+            {
+              "name": "Ndage",
+              "code": "CD:sud-ubangi:budjala:ndage"
+            }
+          ]
+        },
+        {
+          "name": "Gemena",
+          "code": "CD:sud-ubangi:gemena",
+          "children": [
+            {
+              "name": "Bogosenubia",
+              "code": "CD:sud-ubangi:gemena:bogosenubia"
+            },
+            {
+              "name": "Bominenge",
+              "code": "CD:sud-ubangi:gemena:bominenge"
+            },
+            {
+              "name": "Bwamanda",
+              "code": "CD:sud-ubangi:gemena:bwamanda"
+            },
+            {
+              "name": "Gemena",
+              "code": "CD:sud-ubangi:gemena:gemena"
+            },
+            {
+              "name": "Tandala",
+              "code": "CD:sud-ubangi:gemena:tandala"
+            }
+          ]
+        },
+        {
+          "name": "Kungu",
+          "code": "CD:sud-ubangi:kungu",
+          "children": [
+            {
+              "name": "Bokonzi",
+              "code": "CD:sud-ubangi:kungu:bokonzi"
+            },
+            {
+              "name": "Boto",
+              "code": "CD:sud-ubangi:kungu:boto"
+            },
+            {
+              "name": "Kungu",
+              "code": "CD:sud-ubangi:kungu:kungu"
+            }
+          ]
+        },
+        {
+          "name": "Libenge",
+          "code": "CD:sud-ubangi:libenge",
+          "children": [
+            {
+              "name": "Libenge",
+              "code": "CD:sud-ubangi:libenge:libenge"
+            },
+            {
+              "name": "Mawuya",
+              "code": "CD:sud-ubangi:libenge:mawuya"
+            }
+          ]
+        },
+        {
+          "name": "Zongo",
+          "code": "CD:sud-ubangi:zongo",
+          "children": [
+            {
+              "name": "Zongo",
+              "code": "CD:sud-ubangi:zongo:zongo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tanganyika",
+      "code": "CD:tanganyika",
+      "children": [
+        {
+          "name": "Kabalo",
+          "code": "CD:tanganyika:kabalo",
+          "children": [
+            {
+              "name": "Kabalo",
+              "code": "CD:tanganyika:kabalo:kabalo"
+            }
+          ]
+        },
+        {
+          "name": "Kalemie",
+          "code": "CD:tanganyika:kalemie",
+          "children": [
+            {
+              "name": "Kalemie",
+              "code": "CD:tanganyika:kalemie:kalemie"
+            },
+            {
+              "name": "Nyemba",
+              "code": "CD:tanganyika:kalemie:nyemba"
+            }
+          ]
+        },
+        {
+          "name": "Kongolo",
+          "code": "CD:tanganyika:kongolo",
+          "children": [
+            {
+              "name": "Kongolo",
+              "code": "CD:tanganyika:kongolo:kongolo"
+            },
+            {
+              "name": "Mbulula",
+              "code": "CD:tanganyika:kongolo:mbulula"
+            }
+          ]
+        },
+        {
+          "name": "Manono",
+          "code": "CD:tanganyika:manono",
+          "children": [
+            {
+              "name": "Ankoro",
+              "code": "CD:tanganyika:manono:ankoro"
+            },
+            {
+              "name": "Kiyambi",
+              "code": "CD:tanganyika:manono:kiyambi"
+            },
+            {
+              "name": "Manono",
+              "code": "CD:tanganyika:manono:manono"
+            }
+          ]
+        },
+        {
+          "name": "Moba",
+          "code": "CD:tanganyika:moba",
+          "children": [
+            {
+              "name": "Kansimba",
+              "code": "CD:tanganyika:moba:kansimba"
+            },
+            {
+              "name": "Moba",
+              "code": "CD:tanganyika:moba:moba"
+            }
+          ]
+        },
+        {
+          "name": "Nyunzu",
+          "code": "CD:tanganyika:nyunzu",
+          "children": [
+            {
+              "name": "Nyunzu",
+              "code": "CD:tanganyika:nyunzu:nyunzu"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tshopo",
+      "code": "CD:tshopo",
+      "children": [
+        {
+          "name": "Bafwasende",
+          "code": "CD:tshopo:bafwasende",
+          "children": [
+            {
+              "name": "Bafwagbogbo",
+              "code": "CD:tshopo:bafwasende:bafwagbogbo"
+            },
+            {
+              "name": "Bafwasende",
+              "code": "CD:tshopo:bafwasende:bafwasende"
+            },
+            {
+              "name": "Opienge",
+              "code": "CD:tshopo:bafwasende:opienge"
+            }
+          ]
+        },
+        {
+          "name": "Banalia",
+          "code": "CD:tshopo:banalia",
+          "children": [
+            {
+              "name": "Banalia",
+              "code": "CD:tshopo:banalia:banalia"
+            },
+            {
+              "name": "Bengamisa",
+              "code": "CD:tshopo:banalia:bengamisa"
+            }
+          ]
+        },
+        {
+          "name": "Basoko",
+          "code": "CD:tshopo:basoko",
+          "children": [
+            {
+              "name": "Basali",
+              "code": "CD:tshopo:basoko:basali"
+            },
+            {
+              "name": "Basoko",
+              "code": "CD:tshopo:basoko:basoko"
+            },
+            {
+              "name": "Yalimbongo",
+              "code": "CD:tshopo:basoko:yalimbongo"
+            }
+          ]
+        },
+        {
+          "name": "Isangi",
+          "code": "CD:tshopo:isangi",
+          "children": [
+            {
+              "name": "Isangi",
+              "code": "CD:tshopo:isangi:isangi"
+            },
+            {
+              "name": "Yabaondo",
+              "code": "CD:tshopo:isangi:yabaondo"
+            },
+            {
+              "name": "Yahisuli",
+              "code": "CD:tshopo:isangi:yahisuli"
+            },
+            {
+              "name": "Yakusu",
+              "code": "CD:tshopo:isangi:yakusu"
+            }
+          ]
+        },
+        {
+          "name": "Kisangani",
+          "code": "CD:tshopo:kisangani",
+          "children": [
+            {
+              "name": "Kabondo",
+              "code": "CD:tshopo:kisangani:kabondo"
+            },
+            {
+              "name": "Lubunga",
+              "code": "CD:tshopo:kisangani:lubunga"
+            },
+            {
+              "name": "Makiso-Kisangani",
+              "code": "CD:tshopo:kisangani:makiso-kisangani"
+            },
+            {
+              "name": "Mangobo",
+              "code": "CD:tshopo:kisangani:mangobo"
+            },
+            {
+              "name": "Tshopo",
+              "code": "CD:tshopo:kisangani:tshopo"
+            }
+          ]
+        },
+        {
+          "name": "Opala",
+          "code": "CD:tshopo:opala",
+          "children": [
+            {
+              "name": "Opala",
+              "code": "CD:tshopo:opala:opala"
+            },
+            {
+              "name": "Yaleko",
+              "code": "CD:tshopo:opala:yaleko"
+            }
+          ]
+        },
+        {
+          "name": "Ubundu",
+          "code": "CD:tshopo:ubundu",
+          "children": [
+            {
+              "name": "Lowa",
+              "code": "CD:tshopo:ubundu:lowa"
+            },
+            {
+              "name": "Ubundu",
+              "code": "CD:tshopo:ubundu:ubundu"
+            },
+            {
+              "name": "Wanierukula",
+              "code": "CD:tshopo:ubundu:wanierukula"
+            }
+          ]
+        },
+        {
+          "name": "Yahuma",
+          "code": "CD:tshopo:yahuma",
+          "children": [
+            {
+              "name": "Yahuma",
+              "code": "CD:tshopo:yahuma:yahuma"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Tshuapa",
+      "code": "CD:tshuapa",
+      "children": [
+        {
+          "name": "Befale",
+          "code": "CD:tshuapa:befale",
+          "children": [
+            {
+              "name": "Befale",
+              "code": "CD:tshuapa:befale:befale"
+            },
+            {
+              "name": "Mompono",
+              "code": "CD:tshuapa:befale:mompono"
+            }
+          ]
+        },
+        {
+          "name": "Boende",
+          "code": "CD:tshuapa:boende",
+          "children": [
+            {
+              "name": "Boende",
+              "code": "CD:tshuapa:boende:boende"
+            },
+            {
+              "name": "Wema",
+              "code": "CD:tshuapa:boende:wema"
+            }
+          ]
+        },
+        {
+          "name": "Bokungu",
+          "code": "CD:tshuapa:bokungu",
+          "children": [
+            {
+              "name": "Bokungu",
+              "code": "CD:tshuapa:bokungu:bokungu"
+            },
+            {
+              "name": "Bosanga",
+              "code": "CD:tshuapa:bokungu:bosanga"
+            },
+            {
+              "name": "Yalifafo",
+              "code": "CD:tshuapa:bokungu:yalifafo"
+            }
+          ]
+        },
+        {
+          "name": "Djolu",
+          "code": "CD:tshuapa:djolu",
+          "children": [
+            {
+              "name": "Djolu",
+              "code": "CD:tshuapa:djolu:djolu"
+            },
+            {
+              "name": "Lingomo",
+              "code": "CD:tshuapa:djolu:lingomo"
+            }
+          ]
+        },
+        {
+          "name": "Ikela",
+          "code": "CD:tshuapa:ikela",
+          "children": [
+            {
+              "name": "Ikela",
+              "code": "CD:tshuapa:ikela:ikela"
+            },
+            {
+              "name": "Mondombe",
+              "code": "CD:tshuapa:ikela:mondombe"
+            }
+          ]
+        },
+        {
+          "name": "Monkoto",
+          "code": "CD:tshuapa:monkoto",
+          "children": [
+            {
+              "name": "Monkoto",
+              "code": "CD:tshuapa:monkoto:monkoto"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expectedCounts": {
+    "admin1": 26,
+    "admin2": 164,
+    "admin3": 519
+  }
+}

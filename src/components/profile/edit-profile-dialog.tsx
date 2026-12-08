@@ -299,6 +299,7 @@ export function EditProfileDialog({
                     onConstituencyChange={setConstituency}
                     onWardChange={setWard}
                     disabled={textUpdatePending}
+                    country={userDetails.country}
                   />
                 </>
               ) : (

@@ -7,7 +7,8 @@ import { FiMap, FiMessageCircle, FiMoreVertical } from "react-icons/fi";
 import { IoHomeOutline, IoMicCircleOutline, IoRadioOutline } from "react-icons/io5";
 import { FaFlag, FaMapPin, FaRobot } from "react-icons/fa";
 import { cn } from "@/lib/utils";
-import { isPersonalAccount, hasKenyaFeedLevels } from "@/lib/onboarding";
+import { isPersonalAccount, hasKenyaFeedLevels, hasEacFeedLevels } from "@/lib/onboarding";
+import { eacLabels } from "@/lib/eac-geo";
 import { useUserStore } from "@/stores/userStore";
 import type { Level } from "@/types/user";
 
@@ -16,6 +17,9 @@ type FeedActionKey =
   | "county"
   | "constituency"
   | "ward"
+  | "admin1"
+  | "admin2"
+  | "admin3"
   | "chat"
   | "ai"
   | "live"
@@ -44,6 +48,10 @@ export function FeedFloatingActions() {
   const showKenyaLevels =
     isPersonalAccount(userDetails?.accountType) &&
     hasKenyaFeedLevels(userDetails?.country);
+  const showEacLevels =
+    isPersonalAccount(userDetails?.accountType) &&
+    hasEacFeedLevels(userDetails?.country);
+  const eac = eacLabels(userDetails?.country);
 
   useEffect(() => {
     const onScroll = () => {
@@ -82,6 +90,18 @@ export function FeedFloatingActions() {
         case "ward":
           return userDetails.ward
             ? { type: "ward", value: userDetails.ward }
+            : null;
+        case "admin1":
+          return userDetails.county
+            ? { type: "admin1", value: userDetails.county }
+            : null;
+        case "admin2":
+          return userDetails.constituency
+            ? { type: "admin2", value: userDetails.constituency }
+            : null;
+        case "admin3":
+          return userDetails.ward
+            ? { type: "admin3", value: userDetails.ward }
             : null;
         default:
           return null;
@@ -157,6 +177,24 @@ export function FeedFloatingActions() {
         show: showKenyaLevels,
       },
       {
+        key: "admin1",
+        label: eac?.admin1 ?? "Area",
+        icon: <FiMap size={18} className="shrink-0 text-white" />,
+        show: showEacLevels,
+      },
+      {
+        key: "admin2",
+        label: eac?.admin2 ?? "Area",
+        icon: <FaFlag size={15} className="shrink-0 text-white" />,
+        show: showEacLevels,
+      },
+      {
+        key: "admin3",
+        label: eac?.admin3 ?? "Area",
+        icon: <FaMapPin size={15} className="shrink-0 text-white" />,
+        show: showEacLevels,
+      },
+      {
         key: "chat",
         label: "Chat",
         icon: <FiMessageCircle size={18} className="shrink-0 text-white" />,
@@ -183,7 +221,7 @@ export function FeedFloatingActions() {
     ];
 
     return raw.filter((action) => action.show);
-  }, [showKenyaLevels]);
+  }, [eac?.admin1, eac?.admin2, eac?.admin3, showEacLevels, showKenyaLevels]);
 
   return (
     <>

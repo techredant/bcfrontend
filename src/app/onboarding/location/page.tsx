@@ -6,6 +6,7 @@ import { useAuth, useUser } from "@/providers/auth-provider";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import iebc from "@/assets/data/iebc.json";
+import { eacChildren, eacDoc, eacLabels } from "@/lib/eac-geo";
 import { Button } from "@/components/ui/button";
 import { PoliticalPalette } from "@/constants/political-theme";
 import { apiPost } from "@/lib/api";
@@ -28,25 +29,33 @@ export default function OnboardingLocationPage() {
   const { user } = useUser();
   const { getToken } = useAuth();
   const updateUserDetails = useUserStore((s) => s.updateUserDetails);
+  const profileCountry = useUserStore((s) => s.userDetails?.country);
+  const hierarchy = eacDoc(profileCountry);
+  const labels = eacLabels(profileCountry);
 
   const [selectedCounty, setSelectedCounty] = useState("");
   const [selectedConstituency, setSelectedConstituency] = useState("");
   const [selectedWard, setSelectedWard] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const admin1Options = hierarchy
+    ? hierarchy.units
+    : iebc.counties;
   const constituencies = useMemo(() => {
     if (!selectedCounty) return [];
+    if (hierarchy) return eacChildren(hierarchy.country, selectedCounty, 1);
     const county = iebc.counties.find((item) => item.name === selectedCounty);
     return county?.constituencies ?? [];
-  }, [selectedCounty]);
+  }, [hierarchy, selectedCounty]);
 
   const wards = useMemo(() => {
     if (!selectedConstituency) return [];
+    if (hierarchy) return eacChildren(hierarchy.country, selectedConstituency, 2);
     const constituency = constituencies.find(
       (item) => item.name === selectedConstituency,
     );
-    return constituency?.wards ?? [];
-  }, [constituencies, selectedConstituency]);
+    return constituency && "wards" in constituency ? constituency.wards ?? [] : [];
+  }, [constituencies, hierarchy, selectedConstituency]);
 
   const canSubmit =
     Boolean(selectedCounty) &&
@@ -65,6 +74,7 @@ export default function OnboardingLocationPage() {
         "/api/users/update-location",
         {
           clerkId: user.id,
+          ...(hierarchy ? { country: hierarchy.country } : {}),
           county: selectedCounty,
           constituency: selectedConstituency,
           ward: selectedWard,
@@ -120,7 +130,7 @@ export default function OnboardingLocationPage() {
       <div className="mx-auto -mt-6 w-full max-w-2xl rounded-t-3xl border border-border bg-card px-6 py-8 shadow-sm">
         <div className="space-y-5">
           <div>
-            <FieldLabel>County</FieldLabel>
+            <FieldLabel>{labels?.admin1 ?? "County"}</FieldLabel>
             <select
               value={selectedCounty}
               onChange={(event) => {
@@ -130,8 +140,8 @@ export default function OnboardingLocationPage() {
               }}
               className={inputClassName}
             >
-              <option value="">Select county</option>
-              {iebc.counties.map((county) => (
+              <option value="">{hierarchy ? `Select ${labels?.admin1}` : "Select county"}</option>
+              {admin1Options.map((county) => (
                 <option key={county.name} value={county.name}>
                   {county.name}
                 </option>
@@ -140,7 +150,7 @@ export default function OnboardingLocationPage() {
           </div>
 
           <div>
-            <FieldLabel>Constituency</FieldLabel>
+            <FieldLabel>{labels?.admin2 ?? "Constituency"}</FieldLabel>
             <select
               value={selectedConstituency}
               onChange={(event) => {
@@ -150,7 +160,7 @@ export default function OnboardingLocationPage() {
               disabled={!selectedCounty}
               className={inputClassName}
             >
-              <option value="">Select constituency</option>
+              <option value="">{hierarchy ? `Select ${labels?.admin2}` : "Select constituency"}</option>
               {constituencies.map((constituency) => (
                 <option key={constituency.name} value={constituency.name}>
                   {constituency.name}
@@ -160,14 +170,14 @@ export default function OnboardingLocationPage() {
           </div>
 
           <div>
-            <FieldLabel>Ward</FieldLabel>
+            <FieldLabel>{labels?.admin3 ?? "Ward"}</FieldLabel>
             <select
               value={selectedWard}
               onChange={(event) => setSelectedWard(event.target.value)}
               disabled={!selectedConstituency}
               className={inputClassName}
             >
-              <option value="">Select ward</option>
+              <option value="">{hierarchy ? `Select ${labels?.admin3}` : "Select ward"}</option>
               {wards.map((ward) => (
                 <option key={ward.name} value={ward.name}>
                   {ward.name}

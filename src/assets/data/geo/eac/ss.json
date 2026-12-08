@@ -1,0 +1,2645 @@
+{
+  "country": "South Sudan",
+  "iso": "SS",
+  "source": "Open Admin Data South Sudan (CC-BY-4.0) states, counties, and payams, with Greater Pibor and Ruweng lifted out of Jonglei and Unity. Abyei is included as its own administrative area. https://github.com/open-admin-data/south-sudan-administrative-divisions",
+  "levels": [
+    {
+      "field": "county",
+      "levelType": "admin1",
+      "label": "State"
+    },
+    {
+      "field": "constituency",
+      "levelType": "admin2",
+      "label": "County"
+    },
+    {
+      "field": "ward",
+      "levelType": "admin3",
+      "label": "Payam"
+    }
+  ],
+  "units": [
+    {
+      "name": "Abyei",
+      "code": "SS:abyei",
+      "children": [
+        {
+          "name": "Abyei",
+          "code": "SS:abyei:abyei",
+          "children": [
+            {
+              "name": "Abyei",
+              "code": "SS:abyei:abyei:abyei"
+            },
+            {
+              "name": "Alel",
+              "code": "SS:abyei:abyei:alel"
+            },
+            {
+              "name": "Ameth Aguok",
+              "code": "SS:abyei:abyei:ameth-aguok"
+            },
+            {
+              "name": "Mijak",
+              "code": "SS:abyei:abyei:mijak"
+            },
+            {
+              "name": "Rumamer",
+              "code": "SS:abyei:abyei:rumamer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Central Equatoria",
+      "code": "SS:central-equatoria",
+      "children": [
+        {
+          "name": "Juba",
+          "code": "SS:central-equatoria:juba",
+          "children": [
+            {
+              "name": "Bungu",
+              "code": "SS:central-equatoria:juba:bungu"
+            },
+            {
+              "name": "Dolo",
+              "code": "SS:central-equatoria:juba:dolo"
+            },
+            {
+              "name": "Ganji",
+              "code": "SS:central-equatoria:juba:ganji"
+            },
+            {
+              "name": "Gondokoro",
+              "code": "SS:central-equatoria:juba:gondokoro"
+            },
+            {
+              "name": "Juba Town",
+              "code": "SS:central-equatoria:juba:juba-town"
+            },
+            {
+              "name": "Kator",
+              "code": "SS:central-equatoria:juba:kator"
+            },
+            {
+              "name": "Lirya",
+              "code": "SS:central-equatoria:juba:lirya"
+            },
+            {
+              "name": "Lobonok",
+              "code": "SS:central-equatoria:juba:lobonok"
+            },
+            {
+              "name": "Lokiliri",
+              "code": "SS:central-equatoria:juba:lokiliri"
+            },
+            {
+              "name": "Mangala North",
+              "code": "SS:central-equatoria:juba:mangala-north"
+            },
+            {
+              "name": "Mangala South",
+              "code": "SS:central-equatoria:juba:mangala-south"
+            },
+            {
+              "name": "Munuki",
+              "code": "SS:central-equatoria:juba:munuki"
+            },
+            {
+              "name": "Northern Bari",
+              "code": "SS:central-equatoria:juba:northern-bari"
+            },
+            {
+              "name": "Rejaf",
+              "code": "SS:central-equatoria:juba:rejaf"
+            },
+            {
+              "name": "Rokon",
+              "code": "SS:central-equatoria:juba:rokon"
+            },
+            {
+              "name": "Tijor",
+              "code": "SS:central-equatoria:juba:tijor"
+            },
+            {
+              "name": "Wonduruba",
+              "code": "SS:central-equatoria:juba:wonduruba"
+            }
+          ]
+        },
+        {
+          "name": "Kajo-keji",
+          "code": "SS:central-equatoria:kajo-keji",
+          "children": [
+            {
+              "name": "Kangapo I",
+              "code": "SS:central-equatoria:kajo-keji:kangapo-i"
+            },
+            {
+              "name": "Kangapo II",
+              "code": "SS:central-equatoria:kajo-keji:kangapo-ii"
+            },
+            {
+              "name": "Lire",
+              "code": "SS:central-equatoria:kajo-keji:lire"
+            },
+            {
+              "name": "Liwolo",
+              "code": "SS:central-equatoria:kajo-keji:liwolo"
+            },
+            {
+              "name": "Nyepo",
+              "code": "SS:central-equatoria:kajo-keji:nyepo"
+            }
+          ]
+        },
+        {
+          "name": "Lainya",
+          "code": "SS:central-equatoria:lainya",
+          "children": [
+            {
+              "name": "Kenyi",
+              "code": "SS:central-equatoria:lainya:kenyi"
+            },
+            {
+              "name": "Kupera",
+              "code": "SS:central-equatoria:lainya:kupera"
+            },
+            {
+              "name": "Lainya",
+              "code": "SS:central-equatoria:lainya:lainya"
+            },
+            {
+              "name": "Mukaya",
+              "code": "SS:central-equatoria:lainya:mukaya"
+            },
+            {
+              "name": "Wuji",
+              "code": "SS:central-equatoria:lainya:wuji"
+            }
+          ]
+        },
+        {
+          "name": "Morobo",
+          "code": "SS:central-equatoria:morobo",
+          "children": [
+            {
+              "name": "Gulumbi",
+              "code": "SS:central-equatoria:morobo:gulumbi"
+            },
+            {
+              "name": "Kimba",
+              "code": "SS:central-equatoria:morobo:kimba"
+            },
+            {
+              "name": "Lujulo",
+              "code": "SS:central-equatoria:morobo:lujulo"
+            },
+            {
+              "name": "Panyume",
+              "code": "SS:central-equatoria:morobo:panyume"
+            },
+            {
+              "name": "Wudabi",
+              "code": "SS:central-equatoria:morobo:wudabi"
+            }
+          ]
+        },
+        {
+          "name": "Terekeka",
+          "code": "SS:central-equatoria:terekeka",
+          "children": [
+            {
+              "name": "Gameiza",
+              "code": "SS:central-equatoria:terekeka:gameiza"
+            },
+            {
+              "name": "Muni",
+              "code": "SS:central-equatoria:terekeka:muni"
+            },
+            {
+              "name": "Nyori",
+              "code": "SS:central-equatoria:terekeka:nyori"
+            },
+            {
+              "name": "Reggo",
+              "code": "SS:central-equatoria:terekeka:reggo"
+            },
+            {
+              "name": "Rijong",
+              "code": "SS:central-equatoria:terekeka:rijong"
+            },
+            {
+              "name": "Tali",
+              "code": "SS:central-equatoria:terekeka:tali"
+            },
+            {
+              "name": "Terekeka",
+              "code": "SS:central-equatoria:terekeka:terekeka"
+            },
+            {
+              "name": "Tindilo",
+              "code": "SS:central-equatoria:terekeka:tindilo"
+            },
+            {
+              "name": "Tombek",
+              "code": "SS:central-equatoria:terekeka:tombek"
+            }
+          ]
+        },
+        {
+          "name": "Yei",
+          "code": "SS:central-equatoria:yei",
+          "children": [
+            {
+              "name": "Lasu",
+              "code": "SS:central-equatoria:yei:lasu"
+            },
+            {
+              "name": "Mugwo",
+              "code": "SS:central-equatoria:yei:mugwo"
+            },
+            {
+              "name": "Otogo",
+              "code": "SS:central-equatoria:yei:otogo"
+            },
+            {
+              "name": "Tore",
+              "code": "SS:central-equatoria:yei:tore"
+            },
+            {
+              "name": "Yei",
+              "code": "SS:central-equatoria:yei:yei"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Eastern Equatoria",
+      "code": "SS:eastern-equatoria",
+      "children": [
+        {
+          "name": "Budi",
+          "code": "SS:eastern-equatoria:budi",
+          "children": [
+            {
+              "name": "Kimotong",
+              "code": "SS:eastern-equatoria:budi:kimotong"
+            },
+            {
+              "name": "Komori",
+              "code": "SS:eastern-equatoria:budi:komori"
+            },
+            {
+              "name": "Loriyok",
+              "code": "SS:eastern-equatoria:budi:loriyok"
+            },
+            {
+              "name": "Lotukei",
+              "code": "SS:eastern-equatoria:budi:lotukei"
+            },
+            {
+              "name": "Loudo",
+              "code": "SS:eastern-equatoria:budi:loudo"
+            },
+            {
+              "name": "Nagishot",
+              "code": "SS:eastern-equatoria:budi:nagishot"
+            },
+            {
+              "name": "Napak",
+              "code": "SS:eastern-equatoria:budi:napak"
+            },
+            {
+              "name": "Nauro",
+              "code": "SS:eastern-equatoria:budi:nauro"
+            }
+          ]
+        },
+        {
+          "name": "Ikotos",
+          "code": "SS:eastern-equatoria:ikotos",
+          "children": [
+            {
+              "name": "Hatire",
+              "code": "SS:eastern-equatoria:ikotos:hatire"
+            },
+            {
+              "name": "Ikotos",
+              "code": "SS:eastern-equatoria:ikotos:ikotos"
+            },
+            {
+              "name": "Imotong",
+              "code": "SS:eastern-equatoria:ikotos:imotong"
+            },
+            {
+              "name": "Lomohidang North",
+              "code": "SS:eastern-equatoria:ikotos:lomohidang-north"
+            },
+            {
+              "name": "Lomohidang South",
+              "code": "SS:eastern-equatoria:ikotos:lomohidang-south"
+            },
+            {
+              "name": "Losite",
+              "code": "SS:eastern-equatoria:ikotos:losite"
+            }
+          ]
+        },
+        {
+          "name": "Kapoeta East",
+          "code": "SS:eastern-equatoria:kapoeta-east",
+          "children": [
+            {
+              "name": "Jie",
+              "code": "SS:eastern-equatoria:kapoeta-east:jie"
+            },
+            {
+              "name": "Katodori",
+              "code": "SS:eastern-equatoria:kapoeta-east:katodori"
+            },
+            {
+              "name": "Kauto",
+              "code": "SS:eastern-equatoria:kapoeta-east:kauto"
+            },
+            {
+              "name": "Lotimor",
+              "code": "SS:eastern-equatoria:kapoeta-east:lotimor"
+            },
+            {
+              "name": "Mogos",
+              "code": "SS:eastern-equatoria:kapoeta-east:mogos"
+            },
+            {
+              "name": "Narus",
+              "code": "SS:eastern-equatoria:kapoeta-east:narus"
+            },
+            {
+              "name": "Natinga",
+              "code": "SS:eastern-equatoria:kapoeta-east:natinga"
+            }
+          ]
+        },
+        {
+          "name": "Kapoeta North",
+          "code": "SS:eastern-equatoria:kapoeta-north",
+          "children": [
+            {
+              "name": "Chumakori",
+              "code": "SS:eastern-equatoria:kapoeta-north:chumakori"
+            },
+            {
+              "name": "Karukomuge",
+              "code": "SS:eastern-equatoria:kapoeta-north:karukomuge"
+            },
+            {
+              "name": "Lomeyen",
+              "code": "SS:eastern-equatoria:kapoeta-north:lomeyen"
+            },
+            {
+              "name": "Mosingo",
+              "code": "SS:eastern-equatoria:kapoeta-north:mosingo"
+            },
+            {
+              "name": "Najie",
+              "code": "SS:eastern-equatoria:kapoeta-north:najie"
+            },
+            {
+              "name": "Paringa",
+              "code": "SS:eastern-equatoria:kapoeta-north:paringa"
+            }
+          ]
+        },
+        {
+          "name": "Kapoeta South",
+          "code": "SS:eastern-equatoria:kapoeta-south",
+          "children": [
+            {
+              "name": "Kapoeta Town",
+              "code": "SS:eastern-equatoria:kapoeta-south:kapoeta-town"
+            },
+            {
+              "name": "Longeleya",
+              "code": "SS:eastern-equatoria:kapoeta-south:longeleya"
+            },
+            {
+              "name": "Machi One",
+              "code": "SS:eastern-equatoria:kapoeta-south:machi-one"
+            },
+            {
+              "name": "Machi Two",
+              "code": "SS:eastern-equatoria:kapoeta-south:machi-two"
+            },
+            {
+              "name": "Pwata",
+              "code": "SS:eastern-equatoria:kapoeta-south:pwata"
+            }
+          ]
+        },
+        {
+          "name": "Lafon",
+          "code": "SS:eastern-equatoria:lafon",
+          "children": [
+            {
+              "name": "Arihilo",
+              "code": "SS:eastern-equatoria:lafon:arihilo"
+            },
+            {
+              "name": "Burgilo",
+              "code": "SS:eastern-equatoria:lafon:burgilo"
+            },
+            {
+              "name": "Imehejek",
+              "code": "SS:eastern-equatoria:lafon:imehejek"
+            },
+            {
+              "name": "Kurumi",
+              "code": "SS:eastern-equatoria:lafon:kurumi"
+            },
+            {
+              "name": "Lohutok",
+              "code": "SS:eastern-equatoria:lafon:lohutok"
+            },
+            {
+              "name": "Longiro",
+              "code": "SS:eastern-equatoria:lafon:longiro"
+            },
+            {
+              "name": "Marguna",
+              "code": "SS:eastern-equatoria:lafon:marguna"
+            },
+            {
+              "name": "Pachidi",
+              "code": "SS:eastern-equatoria:lafon:pachidi"
+            }
+          ]
+        },
+        {
+          "name": "Magwi",
+          "code": "SS:eastern-equatoria:magwi",
+          "children": [
+            {
+              "name": "Lobone",
+              "code": "SS:eastern-equatoria:magwi:lobone"
+            },
+            {
+              "name": "Magwi",
+              "code": "SS:eastern-equatoria:magwi:magwi"
+            },
+            {
+              "name": "Mugali",
+              "code": "SS:eastern-equatoria:magwi:mugali"
+            },
+            {
+              "name": "Nimule",
+              "code": "SS:eastern-equatoria:magwi:nimule"
+            },
+            {
+              "name": "Pageri",
+              "code": "SS:eastern-equatoria:magwi:pageri"
+            },
+            {
+              "name": "Pajok",
+              "code": "SS:eastern-equatoria:magwi:pajok"
+            }
+          ]
+        },
+        {
+          "name": "Torit",
+          "code": "SS:eastern-equatoria:torit",
+          "children": [
+            {
+              "name": "Bur",
+              "code": "SS:eastern-equatoria:torit:bur"
+            },
+            {
+              "name": "Himodonge",
+              "code": "SS:eastern-equatoria:torit:himodonge"
+            },
+            {
+              "name": "Hiyala",
+              "code": "SS:eastern-equatoria:torit:hiyala"
+            },
+            {
+              "name": "Ifwotu",
+              "code": "SS:eastern-equatoria:torit:ifwotu"
+            },
+            {
+              "name": "Imurok",
+              "code": "SS:eastern-equatoria:torit:imurok"
+            },
+            {
+              "name": "Kudo",
+              "code": "SS:eastern-equatoria:torit:kudo"
+            },
+            {
+              "name": "Torit",
+              "code": "SS:eastern-equatoria:torit:torit"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Greater Pibor",
+      "code": "SS:greater-pibor",
+      "children": [
+        {
+          "name": "Pibor",
+          "code": "SS:greater-pibor:pibor",
+          "children": [
+            {
+              "name": "Boma",
+              "code": "SS:greater-pibor:pibor:boma"
+            },
+            {
+              "name": "Gumuruk",
+              "code": "SS:greater-pibor:pibor:gumuruk"
+            },
+            {
+              "name": "Kiziongora",
+              "code": "SS:greater-pibor:pibor:kiziongora"
+            },
+            {
+              "name": "Lekuangole",
+              "code": "SS:greater-pibor:pibor:lekuangole"
+            },
+            {
+              "name": "Marow",
+              "code": "SS:greater-pibor:pibor:marow"
+            },
+            {
+              "name": "Mewun",
+              "code": "SS:greater-pibor:pibor:mewun"
+            },
+            {
+              "name": "Pibor",
+              "code": "SS:greater-pibor:pibor:pibor"
+            },
+            {
+              "name": "Verteth",
+              "code": "SS:greater-pibor:pibor:verteth"
+            }
+          ]
+        },
+        {
+          "name": "Pochalla",
+          "code": "SS:greater-pibor:pochalla",
+          "children": [
+            {
+              "name": "Adongo",
+              "code": "SS:greater-pibor:pochalla:adongo"
+            },
+            {
+              "name": "Akiela",
+              "code": "SS:greater-pibor:pochalla:akiela"
+            },
+            {
+              "name": "Burator",
+              "code": "SS:greater-pibor:pochalla:burator"
+            },
+            {
+              "name": "Omiela",
+              "code": "SS:greater-pibor:pochalla:omiela"
+            },
+            {
+              "name": "Pochalla",
+              "code": "SS:greater-pibor:pochalla:pochalla"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jonglei",
+      "code": "SS:jonglei",
+      "children": [
+        {
+          "name": "Akobo",
+          "code": "SS:jonglei:akobo",
+          "children": [
+            {
+              "name": "Alali",
+              "code": "SS:jonglei:akobo:alali"
+            },
+            {
+              "name": "Barmach",
+              "code": "SS:jonglei:akobo:barmach"
+            },
+            {
+              "name": "Bilkey",
+              "code": "SS:jonglei:akobo:bilkey"
+            },
+            {
+              "name": "Buong",
+              "code": "SS:jonglei:akobo:buong"
+            },
+            {
+              "name": "Dengjok",
+              "code": "SS:jonglei:akobo:dengjok"
+            },
+            {
+              "name": "Diror",
+              "code": "SS:jonglei:akobo:diror"
+            },
+            {
+              "name": "Nyandit",
+              "code": "SS:jonglei:akobo:nyandit"
+            },
+            {
+              "name": "Walgak",
+              "code": "SS:jonglei:akobo:walgak"
+            }
+          ]
+        },
+        {
+          "name": "Ayod",
+          "code": "SS:jonglei:ayod",
+          "children": [
+            {
+              "name": "Ayod",
+              "code": "SS:jonglei:ayod:ayod"
+            },
+            {
+              "name": "Kuach-deng",
+              "code": "SS:jonglei:ayod:kuach-deng"
+            },
+            {
+              "name": "Kurwai",
+              "code": "SS:jonglei:ayod:kurwai"
+            },
+            {
+              "name": "Mogok",
+              "code": "SS:jonglei:ayod:mogok"
+            },
+            {
+              "name": "Pagil",
+              "code": "SS:jonglei:ayod:pagil"
+            },
+            {
+              "name": "Pajiek",
+              "code": "SS:jonglei:ayod:pajiek"
+            },
+            {
+              "name": "Wau",
+              "code": "SS:jonglei:ayod:wau"
+            }
+          ]
+        },
+        {
+          "name": "Bor South",
+          "code": "SS:jonglei:bor-south",
+          "children": [
+            {
+              "name": "Anyidi",
+              "code": "SS:jonglei:bor-south:anyidi"
+            },
+            {
+              "name": "Baidit",
+              "code": "SS:jonglei:bor-south:baidit"
+            },
+            {
+              "name": "Bor",
+              "code": "SS:jonglei:bor-south:bor"
+            },
+            {
+              "name": "Jalle",
+              "code": "SS:jonglei:bor-south:jalle"
+            },
+            {
+              "name": "Kolnyang",
+              "code": "SS:jonglei:bor-south:kolnyang"
+            },
+            {
+              "name": "Makuach",
+              "code": "SS:jonglei:bor-south:makuach"
+            }
+          ]
+        },
+        {
+          "name": "Canal/Pigi",
+          "code": "SS:jonglei:canal-pigi",
+          "children": [
+            {
+              "name": "Alam",
+              "code": "SS:jonglei:canal-pigi:alam"
+            },
+            {
+              "name": "Atar",
+              "code": "SS:jonglei:canal-pigi:atar"
+            },
+            {
+              "name": "Belewach",
+              "code": "SS:jonglei:canal-pigi:belewach"
+            },
+            {
+              "name": "Kaldak",
+              "code": "SS:jonglei:canal-pigi:kaldak"
+            },
+            {
+              "name": "Korwach",
+              "code": "SS:jonglei:canal-pigi:korwach"
+            },
+            {
+              "name": "Mareng",
+              "code": "SS:jonglei:canal-pigi:mareng"
+            },
+            {
+              "name": "Nyainthokmalual",
+              "code": "SS:jonglei:canal-pigi:nyainthokmalual"
+            },
+            {
+              "name": "Wunlem",
+              "code": "SS:jonglei:canal-pigi:wunlem"
+            }
+          ]
+        },
+        {
+          "name": "Duk",
+          "code": "SS:jonglei:duk",
+          "children": [
+            {
+              "name": "Ageer",
+              "code": "SS:jonglei:duk:ageer"
+            },
+            {
+              "name": "Dongchak",
+              "code": "SS:jonglei:duk:dongchak"
+            },
+            {
+              "name": "Padiet",
+              "code": "SS:jonglei:duk:padiet"
+            },
+            {
+              "name": "Pagak",
+              "code": "SS:jonglei:duk:pagak"
+            },
+            {
+              "name": "Panyang",
+              "code": "SS:jonglei:duk:panyang"
+            },
+            {
+              "name": "Payuel",
+              "code": "SS:jonglei:duk:payuel"
+            }
+          ]
+        },
+        {
+          "name": "Fangak",
+          "code": "SS:jonglei:fangak",
+          "children": [
+            {
+              "name": "Manajang",
+              "code": "SS:jonglei:fangak:manajang"
+            },
+            {
+              "name": "Mareang",
+              "code": "SS:jonglei:fangak:mareang"
+            },
+            {
+              "name": "Old Fangak",
+              "code": "SS:jonglei:fangak:old-fangak"
+            },
+            {
+              "name": "Paguir",
+              "code": "SS:jonglei:fangak:paguir"
+            },
+            {
+              "name": "Phom",
+              "code": "SS:jonglei:fangak:phom"
+            }
+          ]
+        },
+        {
+          "name": "Nyirol",
+          "code": "SS:jonglei:nyirol",
+          "children": [
+            {
+              "name": "Chuil",
+              "code": "SS:jonglei:nyirol:chuil"
+            },
+            {
+              "name": "Nyambor",
+              "code": "SS:jonglei:nyirol:nyambor"
+            },
+            {
+              "name": "Pading",
+              "code": "SS:jonglei:nyirol:pading"
+            },
+            {
+              "name": "Pulturuk",
+              "code": "SS:jonglei:nyirol:pulturuk"
+            },
+            {
+              "name": "Thol",
+              "code": "SS:jonglei:nyirol:thol"
+            },
+            {
+              "name": "Waat",
+              "code": "SS:jonglei:nyirol:waat"
+            }
+          ]
+        },
+        {
+          "name": "Twic East",
+          "code": "SS:jonglei:twic-east",
+          "children": [
+            {
+              "name": "Ajuong",
+              "code": "SS:jonglei:twic-east:ajuong"
+            },
+            {
+              "name": "Kongor",
+              "code": "SS:jonglei:twic-east:kongor"
+            },
+            {
+              "name": "Lith",
+              "code": "SS:jonglei:twic-east:lith"
+            },
+            {
+              "name": "Nyuak",
+              "code": "SS:jonglei:twic-east:nyuak"
+            },
+            {
+              "name": "Pakeer",
+              "code": "SS:jonglei:twic-east:pakeer"
+            }
+          ]
+        },
+        {
+          "name": "Uror",
+          "code": "SS:jonglei:uror",
+          "children": [
+            {
+              "name": "Karam",
+              "code": "SS:jonglei:uror:karam"
+            },
+            {
+              "name": "Motot",
+              "code": "SS:jonglei:uror:motot"
+            },
+            {
+              "name": "Pathai",
+              "code": "SS:jonglei:uror:pathai"
+            },
+            {
+              "name": "Payai",
+              "code": "SS:jonglei:uror:payai"
+            },
+            {
+              "name": "Pieri",
+              "code": "SS:jonglei:uror:pieri"
+            },
+            {
+              "name": "Puolchuol",
+              "code": "SS:jonglei:uror:puolchuol"
+            },
+            {
+              "name": "Tiam",
+              "code": "SS:jonglei:uror:tiam"
+            },
+            {
+              "name": "Uror",
+              "code": "SS:jonglei:uror:uror"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lakes",
+      "code": "SS:lakes",
+      "children": [
+        {
+          "name": "Awerial",
+          "code": "SS:lakes:awerial",
+          "children": [
+            {
+              "name": "Abuyong",
+              "code": "SS:lakes:awerial:abuyong"
+            },
+            {
+              "name": "Alel I",
+              "code": "SS:lakes:awerial:alel-i"
+            },
+            {
+              "name": "Alel II",
+              "code": "SS:lakes:awerial:alel-ii"
+            },
+            {
+              "name": "Bun-agok",
+              "code": "SS:lakes:awerial:bun-agok"
+            },
+            {
+              "name": "Dor",
+              "code": "SS:lakes:awerial:dor"
+            },
+            {
+              "name": "Magok",
+              "code": "SS:lakes:awerial:magok"
+            },
+            {
+              "name": "Nile",
+              "code": "SS:lakes:awerial:nile"
+            },
+            {
+              "name": "Puluk",
+              "code": "SS:lakes:awerial:puluk"
+            }
+          ]
+        },
+        {
+          "name": "Cueibet",
+          "code": "SS:lakes:cueibet",
+          "children": [
+            {
+              "name": "Abiriu",
+              "code": "SS:lakes:cueibet:abiriu"
+            },
+            {
+              "name": "Citcok",
+              "code": "SS:lakes:cueibet:citcok"
+            },
+            {
+              "name": "Duony",
+              "code": "SS:lakes:cueibet:duony"
+            },
+            {
+              "name": "Malou Pec",
+              "code": "SS:lakes:cueibet:malou-pec"
+            },
+            {
+              "name": "Ngap",
+              "code": "SS:lakes:cueibet:ngap"
+            },
+            {
+              "name": "Ngap 1",
+              "code": "SS:lakes:cueibet:ngap-1"
+            },
+            {
+              "name": "Pagor",
+              "code": "SS:lakes:cueibet:pagor"
+            }
+          ]
+        },
+        {
+          "name": "Rumbek Centre",
+          "code": "SS:lakes:rumbek-centre",
+          "children": [
+            {
+              "name": "Amongpiny",
+              "code": "SS:lakes:rumbek-centre:amongpiny"
+            },
+            {
+              "name": "Jiir",
+              "code": "SS:lakes:rumbek-centre:jiir"
+            },
+            {
+              "name": "Malek 2",
+              "code": "SS:lakes:rumbek-centre:malek-2"
+            },
+            {
+              "name": "Matangai",
+              "code": "SS:lakes:rumbek-centre:matangai"
+            },
+            {
+              "name": "Mayom",
+              "code": "SS:lakes:rumbek-centre:mayom"
+            }
+          ]
+        },
+        {
+          "name": "Rumbek East",
+          "code": "SS:lakes:rumbek-east",
+          "children": [
+            {
+              "name": "Aduel",
+              "code": "SS:lakes:rumbek-east:aduel"
+            },
+            {
+              "name": "Akot",
+              "code": "SS:lakes:rumbek-east:akot"
+            },
+            {
+              "name": "Atiaba",
+              "code": "SS:lakes:rumbek-east:atiaba"
+            },
+            {
+              "name": "Cueicok",
+              "code": "SS:lakes:rumbek-east:cueicok"
+            },
+            {
+              "name": "Maleng-agok",
+              "code": "SS:lakes:rumbek-east:maleng-agok"
+            },
+            {
+              "name": "Pacong",
+              "code": "SS:lakes:rumbek-east:pacong"
+            },
+            {
+              "name": "Paloc",
+              "code": "SS:lakes:rumbek-east:paloc"
+            }
+          ]
+        },
+        {
+          "name": "Rumbek North",
+          "code": "SS:lakes:rumbek-north",
+          "children": [
+            {
+              "name": "Aloor",
+              "code": "SS:lakes:rumbek-north:aloor"
+            },
+            {
+              "name": "Madol",
+              "code": "SS:lakes:rumbek-north:madol"
+            },
+            {
+              "name": "Malueeth",
+              "code": "SS:lakes:rumbek-north:malueeth"
+            },
+            {
+              "name": "Maper",
+              "code": "SS:lakes:rumbek-north:maper"
+            },
+            {
+              "name": "Mayen",
+              "code": "SS:lakes:rumbek-north:mayen"
+            },
+            {
+              "name": "Wun-rieng",
+              "code": "SS:lakes:rumbek-north:wun-rieng"
+            }
+          ]
+        },
+        {
+          "name": "Wulu",
+          "code": "SS:lakes:wulu",
+          "children": [
+            {
+              "name": "Bargel",
+              "code": "SS:lakes:wulu:bargel"
+            },
+            {
+              "name": "Domoloto",
+              "code": "SS:lakes:wulu:domoloto"
+            },
+            {
+              "name": "Makundi",
+              "code": "SS:lakes:wulu:makundi"
+            },
+            {
+              "name": "Wulu",
+              "code": "SS:lakes:wulu:wulu"
+            }
+          ]
+        },
+        {
+          "name": "Yirol East",
+          "code": "SS:lakes:yirol-east",
+          "children": [
+            {
+              "name": "Adior",
+              "code": "SS:lakes:yirol-east:adior"
+            },
+            {
+              "name": "Lekakedu",
+              "code": "SS:lakes:yirol-east:lekakedu"
+            },
+            {
+              "name": "Malek",
+              "code": "SS:lakes:yirol-east:malek"
+            },
+            {
+              "name": "Pagarau",
+              "code": "SS:lakes:yirol-east:pagarau"
+            },
+            {
+              "name": "Tinagau",
+              "code": "SS:lakes:yirol-east:tinagau"
+            },
+            {
+              "name": "Yali",
+              "code": "SS:lakes:yirol-east:yali"
+            }
+          ]
+        },
+        {
+          "name": "Yirol West",
+          "code": "SS:lakes:yirol-west",
+          "children": [
+            {
+              "name": "Abang",
+              "code": "SS:lakes:yirol-west:abang"
+            },
+            {
+              "name": "Aluakluak",
+              "code": "SS:lakes:yirol-west:aluakluak"
+            },
+            {
+              "name": "Anuol",
+              "code": "SS:lakes:yirol-west:anuol"
+            },
+            {
+              "name": "Geng-geng",
+              "code": "SS:lakes:yirol-west:geng-geng"
+            },
+            {
+              "name": "Gher",
+              "code": "SS:lakes:yirol-west:gher"
+            },
+            {
+              "name": "Mapuordit",
+              "code": "SS:lakes:yirol-west:mapuordit"
+            },
+            {
+              "name": "Yirol",
+              "code": "SS:lakes:yirol-west:yirol"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Northern Bahr el Ghazal",
+      "code": "SS:northern-bahr-el-ghazal",
+      "children": [
+        {
+          "name": "Aweil Centre",
+          "code": "SS:northern-bahr-el-ghazal:aweil-centre",
+          "children": [
+            {
+              "name": "Abul",
+              "code": "SS:northern-bahr-el-ghazal:aweil-centre:abul"
+            },
+            {
+              "name": "Achana",
+              "code": "SS:northern-bahr-el-ghazal:aweil-centre:achana"
+            },
+            {
+              "name": "Aroyo",
+              "code": "SS:northern-bahr-el-ghazal:aweil-centre:aroyo"
+            },
+            {
+              "name": "Awiil",
+              "code": "SS:northern-bahr-el-ghazal:aweil-centre:awiil"
+            },
+            {
+              "name": "Bahr Mayen",
+              "code": "SS:northern-bahr-el-ghazal:aweil-centre:bahr-mayen"
+            },
+            {
+              "name": "Chel South",
+              "code": "SS:northern-bahr-el-ghazal:aweil-centre:chel-south"
+            },
+            {
+              "name": "Nyalath",
+              "code": "SS:northern-bahr-el-ghazal:aweil-centre:nyalath"
+            }
+          ]
+        },
+        {
+          "name": "Aweil East",
+          "code": "SS:northern-bahr-el-ghazal:aweil-east",
+          "children": [
+            {
+              "name": "Baach",
+              "code": "SS:northern-bahr-el-ghazal:aweil-east:baach"
+            },
+            {
+              "name": "Madhol",
+              "code": "SS:northern-bahr-el-ghazal:aweil-east:madhol"
+            },
+            {
+              "name": "Malual-bai",
+              "code": "SS:northern-bahr-el-ghazal:aweil-east:malual-bai"
+            },
+            {
+              "name": "Mangar-tong I",
+              "code": "SS:northern-bahr-el-ghazal:aweil-east:mangar-tong-i"
+            },
+            {
+              "name": "Mangok",
+              "code": "SS:northern-bahr-el-ghazal:aweil-east:mangok"
+            },
+            {
+              "name": "Mayom-wel",
+              "code": "SS:northern-bahr-el-ghazal:aweil-east:mayom-wel"
+            },
+            {
+              "name": "Wunlang",
+              "code": "SS:northern-bahr-el-ghazal:aweil-east:wunlang"
+            },
+            {
+              "name": "Yargot",
+              "code": "SS:northern-bahr-el-ghazal:aweil-east:yargot"
+            }
+          ]
+        },
+        {
+          "name": "Aweil North",
+          "code": "SS:northern-bahr-el-ghazal:aweil-north",
+          "children": [
+            {
+              "name": "Ariath",
+              "code": "SS:northern-bahr-el-ghazal:aweil-north:ariath"
+            },
+            {
+              "name": "Malual Centre",
+              "code": "SS:northern-bahr-el-ghazal:aweil-north:malual-centre"
+            },
+            {
+              "name": "Malual East",
+              "code": "SS:northern-bahr-el-ghazal:aweil-north:malual-east"
+            },
+            {
+              "name": "Malual North",
+              "code": "SS:northern-bahr-el-ghazal:aweil-north:malual-north"
+            },
+            {
+              "name": "Malual West",
+              "code": "SS:northern-bahr-el-ghazal:aweil-north:malual-west"
+            }
+          ]
+        },
+        {
+          "name": "Aweil South",
+          "code": "SS:northern-bahr-el-ghazal:aweil-south",
+          "children": [
+            {
+              "name": "Ayai",
+              "code": "SS:northern-bahr-el-ghazal:aweil-south:ayai"
+            },
+            {
+              "name": "Gakrol",
+              "code": "SS:northern-bahr-el-ghazal:aweil-south:gakrol"
+            },
+            {
+              "name": "Nyieth",
+              "code": "SS:northern-bahr-el-ghazal:aweil-south:nyieth"
+            },
+            {
+              "name": "Nyocawany I",
+              "code": "SS:northern-bahr-el-ghazal:aweil-south:nyocawany-i"
+            },
+            {
+              "name": "Nyocawany II",
+              "code": "SS:northern-bahr-el-ghazal:aweil-south:nyocawany-ii"
+            },
+            {
+              "name": "Panthou",
+              "code": "SS:northern-bahr-el-ghazal:aweil-south:panthou"
+            },
+            {
+              "name": "Tar-weng",
+              "code": "SS:northern-bahr-el-ghazal:aweil-south:tar-weng"
+            },
+            {
+              "name": "Tiar-aleit",
+              "code": "SS:northern-bahr-el-ghazal:aweil-south:tiar-aleit"
+            },
+            {
+              "name": "Wathmuok",
+              "code": "SS:northern-bahr-el-ghazal:aweil-south:wathmuok"
+            }
+          ]
+        },
+        {
+          "name": "Aweil West",
+          "code": "SS:northern-bahr-el-ghazal:aweil-west",
+          "children": [
+            {
+              "name": "Achana 2",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:achana-2"
+            },
+            {
+              "name": "Aweil Town",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:aweil-town"
+            },
+            {
+              "name": "Ayat Centre",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:ayat-centre"
+            },
+            {
+              "name": "Ayat East",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:ayat-east"
+            },
+            {
+              "name": "Ayat West",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:ayat-west"
+            },
+            {
+              "name": "Gomjuer Centre",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:gomjuer-centre"
+            },
+            {
+              "name": "Gomjuer East",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:gomjuer-east"
+            },
+            {
+              "name": "Gomjuer West",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:gomjuer-west"
+            },
+            {
+              "name": "Mariem East",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:mariem-east"
+            },
+            {
+              "name": "Mariem West",
+              "code": "SS:northern-bahr-el-ghazal:aweil-west:mariem-west"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ruweng",
+      "code": "SS:ruweng",
+      "children": [
+        {
+          "name": "Abiemnhom",
+          "code": "SS:ruweng:abiemnhom",
+          "children": [
+            {
+              "name": "Abiemnhom",
+              "code": "SS:ruweng:abiemnhom:abiemnhom"
+            },
+            {
+              "name": "Aworpiny",
+              "code": "SS:ruweng:abiemnhom:aworpiny"
+            },
+            {
+              "name": "Manjonga",
+              "code": "SS:ruweng:abiemnhom:manjonga"
+            },
+            {
+              "name": "Panyang 2",
+              "code": "SS:ruweng:abiemnhom:panyang-2"
+            }
+          ]
+        },
+        {
+          "name": "Pariang",
+          "code": "SS:ruweng:pariang",
+          "children": [
+            {
+              "name": "Aliiny",
+              "code": "SS:ruweng:pariang:aliiny"
+            },
+            {
+              "name": "Biu",
+              "code": "SS:ruweng:pariang:biu"
+            },
+            {
+              "name": "Jamjang",
+              "code": "SS:ruweng:pariang:jamjang"
+            },
+            {
+              "name": "Nyeel",
+              "code": "SS:ruweng:pariang:nyeel"
+            },
+            {
+              "name": "Pariang",
+              "code": "SS:ruweng:pariang:pariang"
+            },
+            {
+              "name": "Werthen",
+              "code": "SS:ruweng:pariang:werthen"
+            },
+            {
+              "name": "Wunkur",
+              "code": "SS:ruweng:pariang:wunkur"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Unity",
+      "code": "SS:unity",
+      "children": [
+        {
+          "name": "Guit",
+          "code": "SS:unity:guit",
+          "children": [
+            {
+              "name": "Guit",
+              "code": "SS:unity:guit:guit"
+            },
+            {
+              "name": "Kedad",
+              "code": "SS:unity:guit:kedad"
+            },
+            {
+              "name": "Kuach",
+              "code": "SS:unity:guit:kuach"
+            },
+            {
+              "name": "Kuerguini",
+              "code": "SS:unity:guit:kuerguini"
+            },
+            {
+              "name": "Niemni",
+              "code": "SS:unity:guit:niemni"
+            },
+            {
+              "name": "Nyathoar",
+              "code": "SS:unity:guit:nyathoar"
+            },
+            {
+              "name": "Wathnyona",
+              "code": "SS:unity:guit:wathnyona"
+            }
+          ]
+        },
+        {
+          "name": "Koch",
+          "code": "SS:unity:koch",
+          "children": [
+            {
+              "name": "Boaw",
+              "code": "SS:unity:koch:boaw"
+            },
+            {
+              "name": "Gany",
+              "code": "SS:unity:koch:gany"
+            },
+            {
+              "name": "Jaak",
+              "code": "SS:unity:koch:jaak"
+            },
+            {
+              "name": "Kuachlual",
+              "code": "SS:unity:koch:kuachlual"
+            },
+            {
+              "name": "Ngony",
+              "code": "SS:unity:koch:ngony"
+            },
+            {
+              "name": "Norbor",
+              "code": "SS:unity:koch:norbor"
+            },
+            {
+              "name": "Pakur",
+              "code": "SS:unity:koch:pakur"
+            }
+          ]
+        },
+        {
+          "name": "Leer",
+          "code": "SS:unity:leer",
+          "children": [
+            {
+              "name": "Adok",
+              "code": "SS:unity:leer:adok"
+            },
+            {
+              "name": "Bou",
+              "code": "SS:unity:leer:bou"
+            },
+            {
+              "name": "Guat",
+              "code": "SS:unity:leer:guat"
+            },
+            {
+              "name": "Juong Kang",
+              "code": "SS:unity:leer:juong-kang"
+            },
+            {
+              "name": "Leer",
+              "code": "SS:unity:leer:leer"
+            },
+            {
+              "name": "Padeah",
+              "code": "SS:unity:leer:padeah"
+            },
+            {
+              "name": "Pilieny",
+              "code": "SS:unity:leer:pilieny"
+            },
+            {
+              "name": "Yang",
+              "code": "SS:unity:leer:yang"
+            }
+          ]
+        },
+        {
+          "name": "Mayendit",
+          "code": "SS:unity:mayendit",
+          "children": [
+            {
+              "name": "Bor 2",
+              "code": "SS:unity:mayendit:bor-2"
+            },
+            {
+              "name": "Dablual",
+              "code": "SS:unity:mayendit:dablual"
+            },
+            {
+              "name": "Luom",
+              "code": "SS:unity:mayendit:luom"
+            },
+            {
+              "name": "Maal",
+              "code": "SS:unity:mayendit:maal"
+            },
+            {
+              "name": "Pabuong",
+              "code": "SS:unity:mayendit:pabuong"
+            },
+            {
+              "name": "Rubkuay",
+              "code": "SS:unity:mayendit:rubkuay"
+            },
+            {
+              "name": "Thaker",
+              "code": "SS:unity:mayendit:thaker"
+            },
+            {
+              "name": "Tharjiath",
+              "code": "SS:unity:mayendit:tharjiath"
+            },
+            {
+              "name": "Tutnyang",
+              "code": "SS:unity:mayendit:tutnyang"
+            }
+          ]
+        },
+        {
+          "name": "Mayom",
+          "code": "SS:unity:mayom",
+          "children": [
+            {
+              "name": "Bieh",
+              "code": "SS:unity:mayom:bieh"
+            },
+            {
+              "name": "Kuerbuone",
+              "code": "SS:unity:mayom:kuerbuone"
+            },
+            {
+              "name": "Kueryiek",
+              "code": "SS:unity:mayom:kueryiek"
+            },
+            {
+              "name": "Mankien",
+              "code": "SS:unity:mayom:mankien"
+            },
+            {
+              "name": "Ngop 2",
+              "code": "SS:unity:mayom:ngop-2"
+            },
+            {
+              "name": "Pup",
+              "code": "SS:unity:mayom:pup"
+            },
+            {
+              "name": "Riak",
+              "code": "SS:unity:mayom:riak"
+            },
+            {
+              "name": "Ruathnyibuol",
+              "code": "SS:unity:mayom:ruathnyibuol"
+            },
+            {
+              "name": "Wangbuor I",
+              "code": "SS:unity:mayom:wangbuor-i"
+            },
+            {
+              "name": "Wangbuor II",
+              "code": "SS:unity:mayom:wangbuor-ii"
+            },
+            {
+              "name": "Wangbuor III",
+              "code": "SS:unity:mayom:wangbuor-iii"
+            },
+            {
+              "name": "Wangkei",
+              "code": "SS:unity:mayom:wangkei"
+            }
+          ]
+        },
+        {
+          "name": "Panyijiar",
+          "code": "SS:unity:panyijiar",
+          "children": [
+            {
+              "name": "Ganyliel",
+              "code": "SS:unity:panyijiar:ganyliel"
+            },
+            {
+              "name": "Kol",
+              "code": "SS:unity:panyijiar:kol"
+            },
+            {
+              "name": "Mayom 2",
+              "code": "SS:unity:panyijiar:mayom-2"
+            },
+            {
+              "name": "Nyal",
+              "code": "SS:unity:panyijiar:nyal"
+            },
+            {
+              "name": "Pachaar",
+              "code": "SS:unity:panyijiar:pachaar"
+            },
+            {
+              "name": "Pachak",
+              "code": "SS:unity:panyijiar:pachak"
+            },
+            {
+              "name": "Pachienjok",
+              "code": "SS:unity:panyijiar:pachienjok"
+            },
+            {
+              "name": "Panyijiar",
+              "code": "SS:unity:panyijiar:panyijiar"
+            },
+            {
+              "name": "Thoarnhoum",
+              "code": "SS:unity:panyijiar:thoarnhoum"
+            },
+            {
+              "name": "Tiap",
+              "code": "SS:unity:panyijiar:tiap"
+            }
+          ]
+        },
+        {
+          "name": "Rubkona",
+          "code": "SS:unity:rubkona",
+          "children": [
+            {
+              "name": "Bentiu Town",
+              "code": "SS:unity:rubkona:bentiu-town"
+            },
+            {
+              "name": "Budaang",
+              "code": "SS:unity:rubkona:budaang"
+            },
+            {
+              "name": "Dhorbor",
+              "code": "SS:unity:rubkona:dhorbor"
+            },
+            {
+              "name": "Kaljak",
+              "code": "SS:unity:rubkona:kaljak"
+            },
+            {
+              "name": "Ngop",
+              "code": "SS:unity:rubkona:ngop"
+            },
+            {
+              "name": "Nhialdiu",
+              "code": "SS:unity:rubkona:nhialdiu"
+            },
+            {
+              "name": "Panhiany",
+              "code": "SS:unity:rubkona:panhiany"
+            },
+            {
+              "name": "Rubkotne",
+              "code": "SS:unity:rubkona:rubkotne"
+            },
+            {
+              "name": "Wathjaak",
+              "code": "SS:unity:rubkona:wathjaak"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Upper Nile",
+      "code": "SS:upper-nile",
+      "children": [
+        {
+          "name": "Baliet",
+          "code": "SS:upper-nile:baliet",
+          "children": [
+            {
+              "name": "Abwong",
+              "code": "SS:upper-nile:baliet:abwong"
+            },
+            {
+              "name": "Adong",
+              "code": "SS:upper-nile:baliet:adong"
+            },
+            {
+              "name": "Akoka",
+              "code": "SS:upper-nile:baliet:akoka"
+            },
+            {
+              "name": "Akotweng",
+              "code": "SS:upper-nile:baliet:akotweng"
+            },
+            {
+              "name": "Gel Achiel",
+              "code": "SS:upper-nile:baliet:gel-achiel"
+            },
+            {
+              "name": "Nyongkuach",
+              "code": "SS:upper-nile:baliet:nyongkuach"
+            },
+            {
+              "name": "Nyongrial",
+              "code": "SS:upper-nile:baliet:nyongrial"
+            },
+            {
+              "name": "Rom",
+              "code": "SS:upper-nile:baliet:rom"
+            },
+            {
+              "name": "Wunthow",
+              "code": "SS:upper-nile:baliet:wunthow"
+            }
+          ]
+        },
+        {
+          "name": "Fashoda",
+          "code": "SS:upper-nile:fashoda",
+          "children": [
+            {
+              "name": "Dethok",
+              "code": "SS:upper-nile:fashoda:dethok"
+            },
+            {
+              "name": "Kodok",
+              "code": "SS:upper-nile:fashoda:kodok"
+            },
+            {
+              "name": "Kodok Town",
+              "code": "SS:upper-nile:fashoda:kodok-town"
+            },
+            {
+              "name": "Lul",
+              "code": "SS:upper-nile:fashoda:lul"
+            }
+          ]
+        },
+        {
+          "name": "Longochuk",
+          "code": "SS:upper-nile:longochuk",
+          "children": [
+            {
+              "name": "Dajo",
+              "code": "SS:upper-nile:longochuk:dajo"
+            },
+            {
+              "name": "Guelguk",
+              "code": "SS:upper-nile:longochuk:guelguk"
+            },
+            {
+              "name": "Longochuk",
+              "code": "SS:upper-nile:longochuk:longochuk"
+            },
+            {
+              "name": "Malual",
+              "code": "SS:upper-nile:longochuk:malual"
+            },
+            {
+              "name": "Pamach",
+              "code": "SS:upper-nile:longochuk:pamach"
+            },
+            {
+              "name": "Wudier",
+              "code": "SS:upper-nile:longochuk:wudier"
+            }
+          ]
+        },
+        {
+          "name": "Luakpiny/Nasir",
+          "code": "SS:upper-nile:luakpiny-nasir",
+          "children": [
+            {
+              "name": "Dingkar",
+              "code": "SS:upper-nile:luakpiny-nasir:dingkar"
+            },
+            {
+              "name": "Jikmir",
+              "code": "SS:upper-nile:luakpiny-nasir:jikmir"
+            },
+            {
+              "name": "Kiech Kuon",
+              "code": "SS:upper-nile:luakpiny-nasir:kiech-kuon"
+            },
+            {
+              "name": "Kuerenge-Ke",
+              "code": "SS:upper-nile:luakpiny-nasir:kuerenge-ke"
+            },
+            {
+              "name": "Mading",
+              "code": "SS:upper-nile:luakpiny-nasir:mading"
+            },
+            {
+              "name": "Maker",
+              "code": "SS:upper-nile:luakpiny-nasir:maker"
+            },
+            {
+              "name": "Nasir",
+              "code": "SS:upper-nile:luakpiny-nasir:nasir"
+            },
+            {
+              "name": "Roam",
+              "code": "SS:upper-nile:luakpiny-nasir:roam"
+            }
+          ]
+        },
+        {
+          "name": "Maban",
+          "code": "SS:upper-nile:maban",
+          "children": [
+            {
+              "name": "Banashowa",
+              "code": "SS:upper-nile:maban:banashowa"
+            },
+            {
+              "name": "Boung",
+              "code": "SS:upper-nile:maban:boung"
+            },
+            {
+              "name": "Jinkuata",
+              "code": "SS:upper-nile:maban:jinkuata"
+            },
+            {
+              "name": "Jinmakda",
+              "code": "SS:upper-nile:maban:jinmakda"
+            },
+            {
+              "name": "Khor El Amer",
+              "code": "SS:upper-nile:maban:khor-el-amer"
+            }
+          ]
+        },
+        {
+          "name": "Maiwut",
+          "code": "SS:upper-nile:maiwut",
+          "children": [
+            {
+              "name": "Jekow",
+              "code": "SS:upper-nile:maiwut:jekow"
+            },
+            {
+              "name": "Jotoma",
+              "code": "SS:upper-nile:maiwut:jotoma"
+            },
+            {
+              "name": "Kigila",
+              "code": "SS:upper-nile:maiwut:kigila"
+            },
+            {
+              "name": "Maiwut",
+              "code": "SS:upper-nile:maiwut:maiwut"
+            },
+            {
+              "name": "Olang",
+              "code": "SS:upper-nile:maiwut:olang"
+            }
+          ]
+        },
+        {
+          "name": "Malakal",
+          "code": "SS:upper-nile:malakal",
+          "children": [
+            {
+              "name": "Central Malakal",
+              "code": "SS:upper-nile:malakal:central-malakal"
+            },
+            {
+              "name": "Eastern Malakal",
+              "code": "SS:upper-nile:malakal:eastern-malakal"
+            },
+            {
+              "name": "Lelo",
+              "code": "SS:upper-nile:malakal:lelo"
+            },
+            {
+              "name": "Northern Malakal",
+              "code": "SS:upper-nile:malakal:northern-malakal"
+            },
+            {
+              "name": "Ogot",
+              "code": "SS:upper-nile:malakal:ogot"
+            },
+            {
+              "name": "Southern Malakal",
+              "code": "SS:upper-nile:malakal:southern-malakal"
+            }
+          ]
+        },
+        {
+          "name": "Manyo",
+          "code": "SS:upper-nile:manyo",
+          "children": [
+            {
+              "name": "Adhidwoi",
+              "code": "SS:upper-nile:manyo:adhidwoi"
+            },
+            {
+              "name": "Kaka",
+              "code": "SS:upper-nile:manyo:kaka"
+            },
+            {
+              "name": "Magenist",
+              "code": "SS:upper-nile:manyo:magenist"
+            },
+            {
+              "name": "Wedakona",
+              "code": "SS:upper-nile:manyo:wedakona"
+            }
+          ]
+        },
+        {
+          "name": "Melut",
+          "code": "SS:upper-nile:melut",
+          "children": [
+            {
+              "name": "Bimachuk",
+              "code": "SS:upper-nile:melut:bimachuk"
+            },
+            {
+              "name": "Galdora",
+              "code": "SS:upper-nile:melut:galdora"
+            },
+            {
+              "name": "Melut",
+              "code": "SS:upper-nile:melut:melut"
+            },
+            {
+              "name": "Paloch",
+              "code": "SS:upper-nile:melut:paloch"
+            },
+            {
+              "name": "Panomdit",
+              "code": "SS:upper-nile:melut:panomdit"
+            },
+            {
+              "name": "Wunamum",
+              "code": "SS:upper-nile:melut:wunamum"
+            }
+          ]
+        },
+        {
+          "name": "Panyikang",
+          "code": "SS:upper-nile:panyikang",
+          "children": [
+            {
+              "name": "Anakdiar",
+              "code": "SS:upper-nile:panyikang:anakdiar"
+            },
+            {
+              "name": "Dheteim",
+              "code": "SS:upper-nile:panyikang:dheteim"
+            },
+            {
+              "name": "Kuel",
+              "code": "SS:upper-nile:panyikang:kuel"
+            },
+            {
+              "name": "Pakang",
+              "code": "SS:upper-nile:panyikang:pakang"
+            },
+            {
+              "name": "Panyidwoi",
+              "code": "SS:upper-nile:panyikang:panyidwoi"
+            },
+            {
+              "name": "Panyikang",
+              "code": "SS:upper-nile:panyikang:panyikang"
+            },
+            {
+              "name": "Tonga",
+              "code": "SS:upper-nile:panyikang:tonga"
+            }
+          ]
+        },
+        {
+          "name": "Renk",
+          "code": "SS:upper-nile:renk",
+          "children": [
+            {
+              "name": "Chemmedi",
+              "code": "SS:upper-nile:renk:chemmedi"
+            },
+            {
+              "name": "Geger",
+              "code": "SS:upper-nile:renk:geger"
+            },
+            {
+              "name": "Jalhak",
+              "code": "SS:upper-nile:renk:jalhak"
+            },
+            {
+              "name": "North Renk",
+              "code": "SS:upper-nile:renk:north-renk"
+            },
+            {
+              "name": "South Renk",
+              "code": "SS:upper-nile:renk:south-renk"
+            }
+          ]
+        },
+        {
+          "name": "Ulang",
+          "code": "SS:upper-nile:ulang",
+          "children": [
+            {
+              "name": "Doma",
+              "code": "SS:upper-nile:ulang:doma"
+            },
+            {
+              "name": "Kurmuot",
+              "code": "SS:upper-nile:ulang:kurmuot"
+            },
+            {
+              "name": "Ulang",
+              "code": "SS:upper-nile:ulang:ulang"
+            },
+            {
+              "name": "Yomding",
+              "code": "SS:upper-nile:ulang:yomding"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Warrap",
+      "code": "SS:warrap",
+      "children": [
+        {
+          "name": "Gogrial East",
+          "code": "SS:warrap:gogrial-east",
+          "children": [
+            {
+              "name": "Nyang",
+              "code": "SS:warrap:gogrial-east:nyang"
+            },
+            {
+              "name": "Pathuon East",
+              "code": "SS:warrap:gogrial-east:pathuon-east"
+            },
+            {
+              "name": "Pathuon West",
+              "code": "SS:warrap:gogrial-east:pathuon-west"
+            },
+            {
+              "name": "Toch East",
+              "code": "SS:warrap:gogrial-east:toch-east"
+            },
+            {
+              "name": "Toch North",
+              "code": "SS:warrap:gogrial-east:toch-north"
+            },
+            {
+              "name": "Toch West",
+              "code": "SS:warrap:gogrial-east:toch-west"
+            }
+          ]
+        },
+        {
+          "name": "Gogrial West",
+          "code": "SS:warrap:gogrial-west",
+          "children": [
+            {
+              "name": "Akon North",
+              "code": "SS:warrap:gogrial-west:akon-north"
+            },
+            {
+              "name": "Akon South",
+              "code": "SS:warrap:gogrial-west:akon-south"
+            },
+            {
+              "name": "Alek North",
+              "code": "SS:warrap:gogrial-west:alek-north"
+            },
+            {
+              "name": "Alek South",
+              "code": "SS:warrap:gogrial-west:alek-south"
+            },
+            {
+              "name": "Alek West",
+              "code": "SS:warrap:gogrial-west:alek-west"
+            },
+            {
+              "name": "Gogrial",
+              "code": "SS:warrap:gogrial-west:gogrial"
+            },
+            {
+              "name": "Kuac North",
+              "code": "SS:warrap:gogrial-west:kuac-north"
+            },
+            {
+              "name": "Kuac South",
+              "code": "SS:warrap:gogrial-west:kuac-south"
+            },
+            {
+              "name": "Riau",
+              "code": "SS:warrap:gogrial-west:riau"
+            }
+          ]
+        },
+        {
+          "name": "Tonj East",
+          "code": "SS:warrap:tonj-east",
+          "children": [
+            {
+              "name": "Ananatak",
+              "code": "SS:warrap:tonj-east:ananatak"
+            },
+            {
+              "name": "Makuac",
+              "code": "SS:warrap:tonj-east:makuac"
+            },
+            {
+              "name": "Malualcum",
+              "code": "SS:warrap:tonj-east:malualcum"
+            },
+            {
+              "name": "Maparah",
+              "code": "SS:warrap:tonj-east:maparah"
+            },
+            {
+              "name": "Mayen 2",
+              "code": "SS:warrap:tonj-east:mayen-2"
+            },
+            {
+              "name": "Pagor 2",
+              "code": "SS:warrap:tonj-east:pagor-2"
+            },
+            {
+              "name": "Palal",
+              "code": "SS:warrap:tonj-east:palal"
+            },
+            {
+              "name": "Paliang",
+              "code": "SS:warrap:tonj-east:paliang"
+            },
+            {
+              "name": "Pannhial",
+              "code": "SS:warrap:tonj-east:pannhial"
+            },
+            {
+              "name": "Paweng",
+              "code": "SS:warrap:tonj-east:paweng"
+            },
+            {
+              "name": "Wun-liit",
+              "code": "SS:warrap:tonj-east:wun-liit"
+            }
+          ]
+        },
+        {
+          "name": "Tonj North",
+          "code": "SS:warrap:tonj-north",
+          "children": [
+            {
+              "name": "Akop",
+              "code": "SS:warrap:tonj-north:akop"
+            },
+            {
+              "name": "Alabek",
+              "code": "SS:warrap:tonj-north:alabek"
+            },
+            {
+              "name": "Aliek",
+              "code": "SS:warrap:tonj-north:aliek"
+            },
+            {
+              "name": "Awuul",
+              "code": "SS:warrap:tonj-north:awuul"
+            },
+            {
+              "name": "Kirik",
+              "code": "SS:warrap:tonj-north:kirik"
+            },
+            {
+              "name": "Manloor",
+              "code": "SS:warrap:tonj-north:manloor"
+            },
+            {
+              "name": "Marial-lou",
+              "code": "SS:warrap:tonj-north:marial-lou"
+            },
+            {
+              "name": "Pagol",
+              "code": "SS:warrap:tonj-north:pagol"
+            },
+            {
+              "name": "Rual-bet",
+              "code": "SS:warrap:tonj-north:rual-bet"
+            },
+            {
+              "name": "Warrap",
+              "code": "SS:warrap:tonj-north:warrap"
+            }
+          ]
+        },
+        {
+          "name": "Tonj South",
+          "code": "SS:warrap:tonj-south",
+          "children": [
+            {
+              "name": "Jak",
+              "code": "SS:warrap:tonj-south:jak"
+            },
+            {
+              "name": "Manyang-ngok",
+              "code": "SS:warrap:tonj-south:manyang-ngok"
+            },
+            {
+              "name": "Thiet",
+              "code": "SS:warrap:tonj-south:thiet"
+            },
+            {
+              "name": "Tonj",
+              "code": "SS:warrap:tonj-south:tonj"
+            },
+            {
+              "name": "Wath-alel",
+              "code": "SS:warrap:tonj-south:wath-alel"
+            }
+          ]
+        },
+        {
+          "name": "Twic",
+          "code": "SS:warrap:twic",
+          "children": [
+            {
+              "name": "Ajak-kuac",
+              "code": "SS:warrap:twic:ajak-kuac"
+            },
+            {
+              "name": "Akoc",
+              "code": "SS:warrap:twic:akoc"
+            },
+            {
+              "name": "Aweeng",
+              "code": "SS:warrap:twic:aweeng"
+            },
+            {
+              "name": "Pannyok",
+              "code": "SS:warrap:twic:pannyok"
+            },
+            {
+              "name": "Turalei",
+              "code": "SS:warrap:twic:turalei"
+            },
+            {
+              "name": "Wunrok",
+              "code": "SS:warrap:twic:wunrok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Western Bahr el Ghazal",
+      "code": "SS:western-bahr-el-ghazal",
+      "children": [
+        {
+          "name": "Jur River",
+          "code": "SS:western-bahr-el-ghazal:jur-river",
+          "children": [
+            {
+              "name": "Kangi",
+              "code": "SS:western-bahr-el-ghazal:jur-river:kangi"
+            },
+            {
+              "name": "Kuajiena",
+              "code": "SS:western-bahr-el-ghazal:jur-river:kuajiena"
+            },
+            {
+              "name": "Marial Bai",
+              "code": "SS:western-bahr-el-ghazal:jur-river:marial-bai"
+            },
+            {
+              "name": "Rocrocdong",
+              "code": "SS:western-bahr-el-ghazal:jur-river:rocrocdong"
+            },
+            {
+              "name": "Udici",
+              "code": "SS:western-bahr-el-ghazal:jur-river:udici"
+            },
+            {
+              "name": "Wau Bai",
+              "code": "SS:western-bahr-el-ghazal:jur-river:wau-bai"
+            }
+          ]
+        },
+        {
+          "name": "Raja",
+          "code": "SS:western-bahr-el-ghazal:raja",
+          "children": [
+            {
+              "name": "Ere",
+              "code": "SS:western-bahr-el-ghazal:raja:ere"
+            },
+            {
+              "name": "Raga",
+              "code": "SS:western-bahr-el-ghazal:raja:raga"
+            },
+            {
+              "name": "Ringi",
+              "code": "SS:western-bahr-el-ghazal:raja:ringi"
+            },
+            {
+              "name": "Uyujuku",
+              "code": "SS:western-bahr-el-ghazal:raja:uyujuku"
+            }
+          ]
+        },
+        {
+          "name": "Wau",
+          "code": "SS:western-bahr-el-ghazal:wau",
+          "children": [
+            {
+              "name": "Bagari",
+              "code": "SS:western-bahr-el-ghazal:wau:bagari"
+            },
+            {
+              "name": "Besselia",
+              "code": "SS:western-bahr-el-ghazal:wau:besselia"
+            },
+            {
+              "name": "Kpaile",
+              "code": "SS:western-bahr-el-ghazal:wau:kpaile"
+            },
+            {
+              "name": "Wau North",
+              "code": "SS:western-bahr-el-ghazal:wau:wau-north"
+            },
+            {
+              "name": "Wau South",
+              "code": "SS:western-bahr-el-ghazal:wau:wau-south"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Western Equatoria",
+      "code": "SS:western-equatoria",
+      "children": [
+        {
+          "name": "Ezo",
+          "code": "SS:western-equatoria:ezo",
+          "children": [
+            {
+              "name": "Andari",
+              "code": "SS:western-equatoria:ezo:andari"
+            },
+            {
+              "name": "Bagidi",
+              "code": "SS:western-equatoria:ezo:bagidi"
+            },
+            {
+              "name": "Bariguna",
+              "code": "SS:western-equatoria:ezo:bariguna"
+            },
+            {
+              "name": "Ezo Centre",
+              "code": "SS:western-equatoria:ezo:ezo-centre"
+            },
+            {
+              "name": "Naandi",
+              "code": "SS:western-equatoria:ezo:naandi"
+            },
+            {
+              "name": "Yangiri",
+              "code": "SS:western-equatoria:ezo:yangiri"
+            }
+          ]
+        },
+        {
+          "name": "Ibba",
+          "code": "SS:western-equatoria:ibba",
+          "children": [
+            {
+              "name": "Ibba Centre",
+              "code": "SS:western-equatoria:ibba:ibba-centre"
+            },
+            {
+              "name": "Madebe",
+              "code": "SS:western-equatoria:ibba:madebe"
+            },
+            {
+              "name": "Manikakara",
+              "code": "SS:western-equatoria:ibba:manikakara"
+            },
+            {
+              "name": "Maruko",
+              "code": "SS:western-equatoria:ibba:maruko"
+            },
+            {
+              "name": "Nabanga",
+              "code": "SS:western-equatoria:ibba:nabanga"
+            }
+          ]
+        },
+        {
+          "name": "Maridi",
+          "code": "SS:western-equatoria:maridi",
+          "children": [
+            {
+              "name": "Kozi",
+              "code": "SS:western-equatoria:maridi:kozi"
+            },
+            {
+              "name": "Landili",
+              "code": "SS:western-equatoria:maridi:landili"
+            },
+            {
+              "name": "Mambe",
+              "code": "SS:western-equatoria:maridi:mambe"
+            },
+            {
+              "name": "Maridi",
+              "code": "SS:western-equatoria:maridi:maridi"
+            },
+            {
+              "name": "Ngamunde",
+              "code": "SS:western-equatoria:maridi:ngamunde"
+            }
+          ]
+        },
+        {
+          "name": "Mundri East",
+          "code": "SS:western-equatoria:mundri-east",
+          "children": [
+            {
+              "name": "Kediba",
+              "code": "SS:western-equatoria:mundri-east:kediba"
+            },
+            {
+              "name": "Lakamadi",
+              "code": "SS:western-equatoria:mundri-east:lakamadi"
+            },
+            {
+              "name": "Lozoh",
+              "code": "SS:western-equatoria:mundri-east:lozoh"
+            },
+            {
+              "name": "Minga",
+              "code": "SS:western-equatoria:mundri-east:minga"
+            },
+            {
+              "name": "Witto",
+              "code": "SS:western-equatoria:mundri-east:witto"
+            }
+          ]
+        },
+        {
+          "name": "Mundri West",
+          "code": "SS:western-equatoria:mundri-west",
+          "children": [
+            {
+              "name": "Amadi",
+              "code": "SS:western-equatoria:mundri-west:amadi"
+            },
+            {
+              "name": "Bangolo",
+              "code": "SS:western-equatoria:mundri-west:bangolo"
+            },
+            {
+              "name": "Kotobi",
+              "code": "SS:western-equatoria:mundri-west:kotobi"
+            },
+            {
+              "name": "Mundri",
+              "code": "SS:western-equatoria:mundri-west:mundri"
+            }
+          ]
+        },
+        {
+          "name": "Mvolo",
+          "code": "SS:western-equatoria:mvolo",
+          "children": [
+            {
+              "name": "Bagori",
+              "code": "SS:western-equatoria:mvolo:bagori"
+            },
+            {
+              "name": "Bahr El Grindi",
+              "code": "SS:western-equatoria:mvolo:bahr-el-grindi"
+            },
+            {
+              "name": "Dari",
+              "code": "SS:western-equatoria:mvolo:dari"
+            },
+            {
+              "name": "Kokori",
+              "code": "SS:western-equatoria:mvolo:kokori"
+            },
+            {
+              "name": "Lessi",
+              "code": "SS:western-equatoria:mvolo:lessi"
+            },
+            {
+              "name": "Mvolo",
+              "code": "SS:western-equatoria:mvolo:mvolo"
+            },
+            {
+              "name": "Yeri",
+              "code": "SS:western-equatoria:mvolo:yeri"
+            }
+          ]
+        },
+        {
+          "name": "Nagero",
+          "code": "SS:western-equatoria:nagero",
+          "children": [
+            {
+              "name": "Nagero",
+              "code": "SS:western-equatoria:nagero:nagero"
+            },
+            {
+              "name": "Namutina",
+              "code": "SS:western-equatoria:nagero:namutina"
+            }
+          ]
+        },
+        {
+          "name": "Nzara",
+          "code": "SS:western-equatoria:nzara",
+          "children": [
+            {
+              "name": "Basukangbi",
+              "code": "SS:western-equatoria:nzara:basukangbi"
+            },
+            {
+              "name": "Nzara Centre",
+              "code": "SS:western-equatoria:nzara:nzara-centre"
+            },
+            {
+              "name": "Ringasi",
+              "code": "SS:western-equatoria:nzara:ringasi"
+            },
+            {
+              "name": "Sakure",
+              "code": "SS:western-equatoria:nzara:sakure"
+            },
+            {
+              "name": "Sangua",
+              "code": "SS:western-equatoria:nzara:sangua"
+            }
+          ]
+        },
+        {
+          "name": "Tambura",
+          "code": "SS:western-equatoria:tambura",
+          "children": [
+            {
+              "name": "Mupoi",
+              "code": "SS:western-equatoria:tambura:mupoi"
+            },
+            {
+              "name": "Source Yubu",
+              "code": "SS:western-equatoria:tambura:source-yubu"
+            },
+            {
+              "name": "Tambura",
+              "code": "SS:western-equatoria:tambura:tambura"
+            }
+          ]
+        },
+        {
+          "name": "Yambio",
+          "code": "SS:western-equatoria:yambio",
+          "children": [
+            {
+              "name": "Bangasu",
+              "code": "SS:western-equatoria:yambio:bangasu"
+            },
+            {
+              "name": "Gangura",
+              "code": "SS:western-equatoria:yambio:gangura"
+            },
+            {
+              "name": "Nadiangere",
+              "code": "SS:western-equatoria:yambio:nadiangere"
+            },
+            {
+              "name": "Ri-rangu",
+              "code": "SS:western-equatoria:yambio:ri-rangu"
+            },
+            {
+              "name": "Yambio Town",
+              "code": "SS:western-equatoria:yambio:yambio-town"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expectedCounts": {
+    "admin1": 13,
+    "admin2": 79,
+    "admin3": 516
+  }
+}

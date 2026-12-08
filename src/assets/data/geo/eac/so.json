@@ -1,0 +1,545 @@
+{
+  "country": "Somalia",
+  "iso": "SO",
+  "source": "Open Admin Data Somalia (CC-BY-4.0) regions and districts, grouped into federal member states. Mudug districts are split between Puntland and Galmudug. Somaliland regions stay inside Somalia. https://github.com/open-admin-data/somalia-administrative-divisions",
+  "levels": [
+    {
+      "field": "county",
+      "levelType": "admin1",
+      "label": "State"
+    },
+    {
+      "field": "constituency",
+      "levelType": "admin2",
+      "label": "Region"
+    },
+    {
+      "field": "ward",
+      "levelType": "admin3",
+      "label": "District"
+    }
+  ],
+  "units": [
+    {
+      "name": "Banadir",
+      "code": "SO:banadir",
+      "children": [
+        {
+          "name": "Banadir",
+          "code": "SO:banadir:banadir",
+          "children": [
+            {
+              "name": "Bondhere",
+              "code": "SO:banadir:banadir:bondhere"
+            },
+            {
+              "name": "Cabdulasis",
+              "code": "SO:banadir:banadir:cabdulasis"
+            },
+            {
+              "name": "Daynile",
+              "code": "SO:banadir:banadir:daynile"
+            },
+            {
+              "name": "Dharkenley",
+              "code": "SO:banadir:banadir:dharkenley"
+            },
+            {
+              "name": "Hamar Jabjab",
+              "code": "SO:banadir:banadir:hamar-jabjab"
+            },
+            {
+              "name": "Hamar Weyne",
+              "code": "SO:banadir:banadir:hamar-weyne"
+            },
+            {
+              "name": "Hawl Wadaag",
+              "code": "SO:banadir:banadir:hawl-wadaag"
+            },
+            {
+              "name": "Heliwa",
+              "code": "SO:banadir:banadir:heliwa"
+            },
+            {
+              "name": "Hodan",
+              "code": "SO:banadir:banadir:hodan"
+            },
+            {
+              "name": "Kahda",
+              "code": "SO:banadir:banadir:kahda"
+            },
+            {
+              "name": "Karaan",
+              "code": "SO:banadir:banadir:karaan"
+            },
+            {
+              "name": "Shangaani",
+              "code": "SO:banadir:banadir:shangaani"
+            },
+            {
+              "name": "Shibis",
+              "code": "SO:banadir:banadir:shibis"
+            },
+            {
+              "name": "Waaberi",
+              "code": "SO:banadir:banadir:waaberi"
+            },
+            {
+              "name": "Wadajir (Medina)",
+              "code": "SO:banadir:banadir:wadajir-medina"
+            },
+            {
+              "name": "Wardhigley",
+              "code": "SO:banadir:banadir:wardhigley"
+            },
+            {
+              "name": "Yaaqshid",
+              "code": "SO:banadir:banadir:yaaqshid"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Galmudug",
+      "code": "SO:galmudug",
+      "children": [
+        {
+          "name": "Galgaduud",
+          "code": "SO:galmudug:galgaduud",
+          "children": [
+            {
+              "name": "Cabudwaaq",
+              "code": "SO:galmudug:galgaduud:cabudwaaq"
+            },
+            {
+              "name": "Cadaado",
+              "code": "SO:galmudug:galgaduud:cadaado"
+            },
+            {
+              "name": "Ceel Buur",
+              "code": "SO:galmudug:galgaduud:ceel-buur"
+            },
+            {
+              "name": "Ceel Dheer",
+              "code": "SO:galmudug:galgaduud:ceel-dheer"
+            },
+            {
+              "name": "Dhuusamarreeb",
+              "code": "SO:galmudug:galgaduud:dhuusamarreeb"
+            }
+          ]
+        },
+        {
+          "name": "Mudug",
+          "code": "SO:galmudug:mudug",
+          "children": [
+            {
+              "name": "Hobyo",
+              "code": "SO:galmudug:mudug:hobyo"
+            },
+            {
+              "name": "Xarardheere",
+              "code": "SO:galmudug:mudug:xarardheere"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hirshabelle",
+      "code": "SO:hirshabelle",
+      "children": [
+        {
+          "name": "Hiraan",
+          "code": "SO:hirshabelle:hiraan",
+          "children": [
+            {
+              "name": "Belet Weyne",
+              "code": "SO:hirshabelle:hiraan:belet-weyne"
+            },
+            {
+              "name": "Bulo Burto",
+              "code": "SO:hirshabelle:hiraan:bulo-burto"
+            },
+            {
+              "name": "Jalalaqsi",
+              "code": "SO:hirshabelle:hiraan:jalalaqsi"
+            }
+          ]
+        },
+        {
+          "name": "Middle Shabelle",
+          "code": "SO:hirshabelle:middle-shabelle",
+          "children": [
+            {
+              "name": "Adan Yabaal",
+              "code": "SO:hirshabelle:middle-shabelle:adan-yabaal"
+            },
+            {
+              "name": "Balcad",
+              "code": "SO:hirshabelle:middle-shabelle:balcad"
+            },
+            {
+              "name": "Cadale",
+              "code": "SO:hirshabelle:middle-shabelle:cadale"
+            },
+            {
+              "name": "Jowhar",
+              "code": "SO:hirshabelle:middle-shabelle:jowhar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Jubaland",
+      "code": "SO:jubaland",
+      "children": [
+        {
+          "name": "Gedo",
+          "code": "SO:jubaland:gedo",
+          "children": [
+            {
+              "name": "Baardheere",
+              "code": "SO:jubaland:gedo:baardheere"
+            },
+            {
+              "name": "Belet Xaawo",
+              "code": "SO:jubaland:gedo:belet-xaawo"
+            },
+            {
+              "name": "Ceel Waaq",
+              "code": "SO:jubaland:gedo:ceel-waaq"
+            },
+            {
+              "name": "Doolow",
+              "code": "SO:jubaland:gedo:doolow"
+            },
+            {
+              "name": "Garbahaarey",
+              "code": "SO:jubaland:gedo:garbahaarey"
+            },
+            {
+              "name": "Luuq",
+              "code": "SO:jubaland:gedo:luuq"
+            }
+          ]
+        },
+        {
+          "name": "Lower Juba",
+          "code": "SO:jubaland:lower-juba",
+          "children": [
+            {
+              "name": "Afmadow",
+              "code": "SO:jubaland:lower-juba:afmadow"
+            },
+            {
+              "name": "Badhaadhe",
+              "code": "SO:jubaland:lower-juba:badhaadhe"
+            },
+            {
+              "name": "Jamaame",
+              "code": "SO:jubaland:lower-juba:jamaame"
+            },
+            {
+              "name": "Kismaayo",
+              "code": "SO:jubaland:lower-juba:kismaayo"
+            }
+          ]
+        },
+        {
+          "name": "Middle Juba",
+          "code": "SO:jubaland:middle-juba",
+          "children": [
+            {
+              "name": "Bu'aale",
+              "code": "SO:jubaland:middle-juba:bu-aale"
+            },
+            {
+              "name": "Jilib",
+              "code": "SO:jubaland:middle-juba:jilib"
+            },
+            {
+              "name": "Saakow",
+              "code": "SO:jubaland:middle-juba:saakow"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Puntland",
+      "code": "SO:puntland",
+      "children": [
+        {
+          "name": "Bari",
+          "code": "SO:puntland:bari",
+          "children": [
+            {
+              "name": "Bandarbeyla",
+              "code": "SO:puntland:bari:bandarbeyla"
+            },
+            {
+              "name": "Bossaso",
+              "code": "SO:puntland:bari:bossaso"
+            },
+            {
+              "name": "Caluula",
+              "code": "SO:puntland:bari:caluula"
+            },
+            {
+              "name": "Iskushuban",
+              "code": "SO:puntland:bari:iskushuban"
+            },
+            {
+              "name": "Qandala",
+              "code": "SO:puntland:bari:qandala"
+            },
+            {
+              "name": "Qardho",
+              "code": "SO:puntland:bari:qardho"
+            }
+          ]
+        },
+        {
+          "name": "Mudug",
+          "code": "SO:puntland:mudug",
+          "children": [
+            {
+              "name": "Gaalkacyo",
+              "code": "SO:puntland:mudug:gaalkacyo"
+            },
+            {
+              "name": "Galdogob",
+              "code": "SO:puntland:mudug:galdogob"
+            },
+            {
+              "name": "Jariiban",
+              "code": "SO:puntland:mudug:jariiban"
+            }
+          ]
+        },
+        {
+          "name": "Nugaal",
+          "code": "SO:puntland:nugaal",
+          "children": [
+            {
+              "name": "Burtinle",
+              "code": "SO:puntland:nugaal:burtinle"
+            },
+            {
+              "name": "Eyl",
+              "code": "SO:puntland:nugaal:eyl"
+            },
+            {
+              "name": "Garoowe",
+              "code": "SO:puntland:nugaal:garoowe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Somaliland",
+      "code": "SO:somaliland",
+      "children": [
+        {
+          "name": "Awdal",
+          "code": "SO:somaliland:awdal",
+          "children": [
+            {
+              "name": "Baki",
+              "code": "SO:somaliland:awdal:baki"
+            },
+            {
+              "name": "Borama",
+              "code": "SO:somaliland:awdal:borama"
+            },
+            {
+              "name": "Lughaye",
+              "code": "SO:somaliland:awdal:lughaye"
+            },
+            {
+              "name": "Zeylac",
+              "code": "SO:somaliland:awdal:zeylac"
+            }
+          ]
+        },
+        {
+          "name": "Sanaag",
+          "code": "SO:somaliland:sanaag",
+          "children": [
+            {
+              "name": "Ceel Afweyn",
+              "code": "SO:somaliland:sanaag:ceel-afweyn"
+            },
+            {
+              "name": "Ceerigaabo",
+              "code": "SO:somaliland:sanaag:ceerigaabo"
+            },
+            {
+              "name": "Laasqoray",
+              "code": "SO:somaliland:sanaag:laasqoray"
+            }
+          ]
+        },
+        {
+          "name": "Sool",
+          "code": "SO:somaliland:sool",
+          "children": [
+            {
+              "name": "Caynabo",
+              "code": "SO:somaliland:sool:caynabo"
+            },
+            {
+              "name": "Laas Caanood",
+              "code": "SO:somaliland:sool:laas-caanood"
+            },
+            {
+              "name": "Taleex",
+              "code": "SO:somaliland:sool:taleex"
+            },
+            {
+              "name": "Xudun",
+              "code": "SO:somaliland:sool:xudun"
+            }
+          ]
+        },
+        {
+          "name": "Togdheer",
+          "code": "SO:somaliland:togdheer",
+          "children": [
+            {
+              "name": "Burco",
+              "code": "SO:somaliland:togdheer:burco"
+            },
+            {
+              "name": "Buuhoodle",
+              "code": "SO:somaliland:togdheer:buuhoodle"
+            },
+            {
+              "name": "Owdweyne",
+              "code": "SO:somaliland:togdheer:owdweyne"
+            },
+            {
+              "name": "Sheikh",
+              "code": "SO:somaliland:togdheer:sheikh"
+            }
+          ]
+        },
+        {
+          "name": "Woqooyi Galbeed",
+          "code": "SO:somaliland:woqooyi-galbeed",
+          "children": [
+            {
+              "name": "Berbera",
+              "code": "SO:somaliland:woqooyi-galbeed:berbera"
+            },
+            {
+              "name": "Gebiley",
+              "code": "SO:somaliland:woqooyi-galbeed:gebiley"
+            },
+            {
+              "name": "Hargeysa",
+              "code": "SO:somaliland:woqooyi-galbeed:hargeysa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "South West",
+      "code": "SO:south-west",
+      "children": [
+        {
+          "name": "Bakool",
+          "code": "SO:south-west:bakool",
+          "children": [
+            {
+              "name": "Ceel Barde",
+              "code": "SO:south-west:bakool:ceel-barde"
+            },
+            {
+              "name": "Rab Dhuure",
+              "code": "SO:south-west:bakool:rab-dhuure"
+            },
+            {
+              "name": "Tayeeglow",
+              "code": "SO:south-west:bakool:tayeeglow"
+            },
+            {
+              "name": "Waajid",
+              "code": "SO:south-west:bakool:waajid"
+            },
+            {
+              "name": "Xudur",
+              "code": "SO:south-west:bakool:xudur"
+            }
+          ]
+        },
+        {
+          "name": "Bay",
+          "code": "SO:south-west:bay",
+          "children": [
+            {
+              "name": "Baydhaba",
+              "code": "SO:south-west:bay:baydhaba"
+            },
+            {
+              "name": "Buur Hakaba",
+              "code": "SO:south-west:bay:buur-hakaba"
+            },
+            {
+              "name": "Diinsoor",
+              "code": "SO:south-west:bay:diinsoor"
+            },
+            {
+              "name": "Qansax Dheere",
+              "code": "SO:south-west:bay:qansax-dheere"
+            }
+          ]
+        },
+        {
+          "name": "Lower Shabelle",
+          "code": "SO:south-west:lower-shabelle",
+          "children": [
+            {
+              "name": "Afgooye",
+              "code": "SO:south-west:lower-shabelle:afgooye"
+            },
+            {
+              "name": "Baraawe",
+              "code": "SO:south-west:lower-shabelle:baraawe"
+            },
+            {
+              "name": "Kurtunwaarey",
+              "code": "SO:south-west:lower-shabelle:kurtunwaarey"
+            },
+            {
+              "name": "Marka",
+              "code": "SO:south-west:lower-shabelle:marka"
+            },
+            {
+              "name": "Qoryooley",
+              "code": "SO:south-west:lower-shabelle:qoryooley"
+            },
+            {
+              "name": "Sablaale",
+              "code": "SO:south-west:lower-shabelle:sablaale"
+            },
+            {
+              "name": "Wanla Weyn",
+              "code": "SO:south-west:lower-shabelle:wanla-weyn"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "expectedCounts": {
+    "admin1": 7,
+    "admin2": 19,
+    "admin3": 90
+  }
+}

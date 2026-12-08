@@ -16,7 +16,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { VerifiedBadge } from "@/components/shared/VerifiedBadge";
 import { formatNickHandle } from "@/lib/utils";
-import { hasKenyaFeedLevels } from "@/lib/onboarding";
+import { hasEacFeedLevels, hasKenyaFeedLevels } from "@/lib/onboarding";
 
 type PollTab = "active" | "trending" | "closed";
 
@@ -601,12 +601,14 @@ export default function PollsPage() {
   const [createOpen, setCreateOpen] = useState(false);
 
   const country = (userCountry ?? "").trim();
+  const eac = hasEacFeedLevels(country);
   const kenya =
-    !country ||
-    hasKenyaFeedLevels(country) ||
-    country.toUpperCase() === "KE";
-  const levelType = kenya ? currentLevel?.type ?? "home" : "national";
-  const levelValue = kenya
+    !eac &&
+    (!country ||
+      hasKenyaFeedLevels(country) ||
+      country.toUpperCase() === "KE");
+  const levelType = kenya || eac ? currentLevel?.type ?? "home" : "national";
+  const levelValue = kenya || eac
     ? currentLevel?.value ?? "Home"
     : country || "Kenya";
 

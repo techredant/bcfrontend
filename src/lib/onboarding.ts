@@ -57,12 +57,32 @@ export function hasKenyaFeedLevels(country?: string | null) {
   return (country ?? "").trim().toLowerCase() === "kenya";
 }
 
-/** Non-personal and non-Kenya personal accounts stay on National Home only. */
+/** Personal accounts in the seven non-Kenya EAC countries use admin1/admin2/admin3. */
+export function hasEacFeedLevels(country?: string | null) {
+  const key = (country ?? "").trim().toLowerCase();
+  return (
+    key === "uganda" ||
+    key === "tanzania" ||
+    key === "rwanda" ||
+    key === "burundi" ||
+    key === "south sudan" ||
+    key === "somalia" ||
+    key === "democratic republic of the congo" ||
+    key === "democratic republic of congo" ||
+    key === "dr congo" ||
+    key === "drc"
+  );
+}
+
+/** Non-personal accounts, and personal accounts outside Kenya and the EAC hierarchy, stay on Home. */
 export function shouldLockFeedToHome(
   accountType?: string | null,
   country?: string | null,
 ) {
-  return !isPersonalAccount(accountType ?? undefined) || !hasKenyaFeedLevels(country);
+  return (
+    !isPersonalAccount(accountType ?? undefined) ||
+    (!hasKenyaFeedLevels(country) && !hasEacFeedLevels(country))
+  );
 }
 
 export function resolveOnboardingRoute(
